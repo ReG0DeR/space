@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Перевантаження: пробник</title>
+<style>
+:root{color-scheme:light dark;--bg:#dff1f7;--ink:#06222e;--acc:#ff2e7e}
+@media (prefers-color-scheme:dark){:root{--bg:#06222e;--ink:#e8f6fb}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 "Space Grotesk",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;display:block}
+header{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font-size:20px;margin:0;line-height:1.1}
+.sub{font-size:13px;opacity:.75}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+#dots{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:8px}
+#dots button{min-width:44px;padding:0;font-size:14px}
+#dots button.cur{background:var(--acc);color:#fff}
+#hint{position:fixed;bottom:66px;left:0;right:0;text-align:center;font-size:14px;opacity:.8;padding:0 16px}
+#ov{position:fixed;inset:0;display:none;place-items:center;background:rgba(6,34,46,.55)}
+#ov.on{display:grid}
+#card{background:var(--bg);color:var(--ink);border-radius:20px;padding:24px;width:min(320px,88vw);text-align:center}
+#stars{font-size:44px;letter-spacing:6px;color:var(--acc);margin:8px 0}
+#card h2{margin:0 0 4px;font-size:26px}
+#card .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+</head><body>
+<canvas id="c"></canvas>
+<header><div><h1 id="nm">Перевантаження</h1><div class="sub" id="st">Завантаження…</div></div><button class="ghost" id="rs">Заново</button></header>
+<div id="hint">Свайпни по полиці вліво чи вправо: верхня грудка переїде на сусідню. Перебрала ліміт, і полиця висипає все вниз.</div>
+<div id="dots"></div>
+<div id="ov"><div id="card"><h2 id="ot"></h2><div id="stars"></div><div id="od"></div><div class="row"><button class="ghost" id="oa">Ще раз</button><button id="ob">Далі</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const LEVELS=[{"name":"Перший сніг","min":3,"grid":[[[3,"RRR"],[3,"R"],0],[0,[2,"R"],0]],"buckets":[0,["R",5],0]},{"name":"Дві стріхи","min":5,"grid":[[[1,"R"],[3,""],[1,"R"]],[[2,"R"],[3,"RRR"],[2,"R"]]],"buckets":[["R",3],0,["R",4]]},{"name":"Два кольори","min":5,"grid":[[[1,""],[2,"BB"],[3,"BB"]],[0,0,0],[0,[1,"R"],[2,"RR"]]],"buckets":[["R",1],["R",2],["B",4]]},{"name":"Сходинки","min":7,"grid":[[[1,"R"],[3,"RR"],[1,"R"]],[[2,"B"],[1,""],[1,"B"]],[0,[1,"R"],0]],"buckets":[0,["B",2],["R",5]]},{"name":"Лавина","min":8,"grid":[[[2,"RR"],[2,"R"],[1,""]],[[2,"RR"],[1,"R"],[2,"R"]],[[2,"R"],0,0],[0,[3,"R"],[1,"R"]]],"buckets":[0,["R",5],["R",5]]}];
+const COL={R:0xff5d8f,B:0x3aa0ff,G:0x2fc28a};
+const cv=document.getElementById('c');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,50);cam.position.set(0,0,10);
+scene.add(new THREE.HemisphereLight(0xffffff,0x88aacc,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.6);dl.position.set(2,4,6);scene.add(dl);
+const ballGeo=new THREE.SphereGeometry(0.17,20,14);
+const mats={};for(const k in COL)mats[k]=new THREE.MeshLambertMaterial({color:COL[k]});
+const snowMat=new THREE.MeshLambertMaterial({color:0xffffff});
+const XS=[-1.65,0,1.65],TIER=1.55,SW=1.36;
+let lvl=0,S=null,meshes=new Map(),shelves=[],labels=[],bucketObjs=[],busy=false,swipes=0,group=new THREE.Group(),parts=[];
+scene.add(group);
+let saved={};try{saved=JSON.parse(localStorage.getItem('pv-stars')||'{}')}catch(e){}
+function label(text,color){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.font='bold 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(text,64,34);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.scale.set(0.7,0.35,1);return s}
+function setLabel(sp,text,color){const old=sp.material.map;const n=label(text,color);sp.material.map=n.material.map;sp.material.needsUpdate=true;old.dispose()}
+const ink=()=>getComputedStyle(document.body).color;
+function yT(t){return (S.grid.length-1)/2*TIER - t*TIER + 0.5}
+function load(i){
+  lvl=i;const L=LEVELS[i];let id=0;
+  S={grid:L.grid.map(r=>r.map(x=>x?{cap:x[0],balls:x[1].split('').filter(Boolean).map(c=>({id:id++,c}))}:null)),buckets:L.buckets.map(b=>b?{color:b[0],need:b[1],count:0,balls:[]}:null),fail:false};
+  swipes=0;busy=false;
+  group.clear();meshes=new Map();shelves=[];labels=[];bucketObjs=[];
+  const T=S.grid.length;
+  S.grid.forEach((row,t)=>row.forEach((sh,c)=>{if(!sh)return;
+    const g=new THREE.Group();g.position.set(XS[c],yT(t),0);
+    const plank=new THREE.Mesh(new THREE.BoxGeometry(SW,0.12,0.5),new THREE.MeshLambertMaterial({color:0x8a5a3c}));plank.position.y=-0.06;g.add(plank);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(SW+0.06,0.06,0.52),snowMat);cap.position.y=-0.15;g.add(cap);
+    group.add(g);shelves.push({t,c,g});
+    const lb=label('',ink());lb.position.set(XS[c],yT(t)-0.42,0.5);group.add(lb);labels.push({t,c,sp:lb});
+    for(const b of sh.balls)addBall(b,XS[c],yT(t)+0.3);
+  }));
+  const by=yT(T-1)-TIER+0.35;
+  S.buckets.forEach((b,c)=>{const g=new THREE.Group();g.position.set(XS[c],by,0);
+    if(b){const m=new THREE.MeshLambertMaterial({color:COL[b.color],transparent:true,opacity:.35});
+      const box=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.75,0.5),m);box.position.y=-0.2;g.add(box);
+      const rim=new THREE.Mesh(new THREE.BoxGeometry(1.26,0.06,0.52),new THREE.MeshLambertMaterial({color:COL[b.color]}));rim.position.y=0.18;g.add(rim);}
+    else{const m=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.1,0.5),new THREE.MeshLambertMaterial({color:0x334455}));m.position.y=-0.5;g.add(m);}
+    group.add(g);const lb=label('',ink());lb.position.set(XS[c],by-0.82,0.5);group.add(lb);bucketObjs.push({g,lb,y:by});});
+  layout();fit();ui();
+  document.getElementById('nm').textContent=(i+1)+'. '+L.name;
+  document.getElementById('hint').style.display=i===0?'':'none';
+}
+function addBall(b,x,y){const m=new THREE.Mesh(ballGeo,mats[b.c]);m.position.set(x,y,0);m.userData.tgt=new THREE.Vector3(x,y,0);group.add(m);meshes.set(b.id,m)}
+function slot(k,x,y){return new THREE.Vector3(x+((k%4)-1.5)*0.31,y+0.17+Math.floor(k/4)*0.3,(k%2)*0.05)}
+function layout(){
+  S.grid.forEach((row,t)=>row.forEach((sh,c)=>{if(!sh)return;sh.balls.forEach((b,k)=>meshes.get(b.id).userData.tgt.copy(slot(k,XS[c],yT(t))))}));
+  S.buckets.forEach((b,c)=>{if(!b)return;b.balls.forEach((x,k)=>{const p=slot(k%8,XS[c],bucketObjs[c].y-0.55);p.y+=Math.floor(k/8)*0.06;meshes.get(x.id).userData.tgt.copy(p)})});
+  for(const l of labels){const sh=S.grid[l.t][l.c];const n=sh.balls.length;setLabel(l.sp,n+'/'+sh.cap,n>=sh.cap?'#ff2e7e':ink())}
+  S.buckets.forEach((b,c)=>{if(b)setLabel(bucketObjs[c].lb,Math.min(b.count,b.need)+'/'+b.need,b.count>=b.need?'#2fc28a':ink());else setLabel(bucketObjs[c].lb,'яма',ink())});
+}
+function ui(){const L=LEVELS[lvl];document.getElementById('st').textContent='Свайпи: '+swipes+' · 3 зірки за '+L.min;
+  document.getElementById('dots').innerHTML=LEVELS.map((l,i)=>'<button class="'+(i===lvl?'cur':'ghost')+'" data-i="'+i+'">'+(i+1)+(saved[i]?' '+'★'.repeat(saved[i]):'')+'</button>').join('')}
+document.getElementById('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){hideOv();load(+b.dataset.i)}});
+function simulate(t,c,dir){const ev=[];const sh=S.grid[t][c];if(!sh||!sh.balls.length)return null;const nc=c+dir;if(nc<0||nc>2)return null;
+  const b=sh.balls.pop();ev.push({k:'lift',t,c,b,nc});drop(t,nc,[b],ev);return ev}
+function drop(t,c,balls,ev){const T=S.grid.length;
+  if(t>=T){const bk=S.buckets[c];ev.push({k:'bucket',c,balls});if(!bk||balls.some(x=>x.c!==bk.color))S.fail=true;if(bk){bk.balls.push(...balls);bk.count+=balls.filter(x=>x.c===bk.color).length}return}
+  const sh=S.grid[t][c];if(!sh){drop(t+1,c,balls,ev);return}
+  sh.balls.push(...balls);ev.push({k:'land',t,c});
+  if(sh.balls.length>sh.cap){const d=sh.balls;sh.balls=[];ev.push({k:'tip',t,c,d});drop(t+1,c,d,ev)}}
+function won(){return !S.fail&&S.buckets.every(b=>!b||b.count>=b.need)}
+function snapshot(){return {g:S.grid.map(r=>r.map(s=>s?s.balls.map(b=>b.id):null)),b:S.buckets.map(b=>b?b.balls.map(x=>x.id):null)}}
+async function doSwipe(t,c,dir){
+  if(busy)return;const before=snapshot();const ev=simulate(t,c,dir);if(!ev)return;busy=true;swipes++;ui();
+  const vis={g:before.g.map(r=>r.map(x=>x?x.slice():null)),b:before.b.map(x=>x?x.slice():null)};
+  const apply=()=>{vis.g.forEach((row,tt)=>row.forEach((ids,cc)=>{if(ids)ids.forEach((id,k)=>meshes.get(id).userData.tgt.copy(slot(k,XS[cc],yT(tt))))}));
+    vis.b.forEach((ids,cc)=>{if(ids)ids.forEach((id,k)=>{const p=slot(k%8,XS[cc],bucketObjs[cc].y-0.55);p.y+=Math.floor(k/8)*0.06;meshes.get(id).userData.tgt.copy(p)})})};
+  let air=[];
+  for(const e of ev){
+    if(e.k==='lift'){vis.g[e.t][e.c].pop();air=[e.b.id];const m=meshes.get(e.b.id);m.userData.tgt.set(XS[e.nc],yT(e.t)+0.6,0.2);await wait(170)}
+    else if(e.k==='land'){vis.g[e.t][e.c].push(...air);apply();pulse(e.t,e.c);await wait(200)}
+    else if(e.k==='tip'){air=e.d.map(b=>b.id);vis.g[e.t][e.c]=[];tipShelf(e.t,e.c);
+      air.forEach((id,k)=>{const m=meshes.get(id);m.userData.tgt.set(XS[e.c]+((k%4)-1.5)*0.3,yT(e.t)-0.6-Math.floor(k/4)*0.2,0.2)});burst(XS[e.c],yT(e.t),0xffffff,10);await wait(230)}
+    else if(e.k==='bucket'){vis.b[e.c]=vis.b[e.c]||[];if(S.buckets[e.c])vis.b[e.c].push(...air);else air.forEach(id=>{const m=meshes.get(id);m.userData.tgt.set(XS[e.c],bucketObjs[e.c].y-2.5,0)});apply();
+      const bk=S.buckets[e.c];burst(XS[e.c],bucketObjs[e.c].y,bk&&e.balls.every(x=>x.c===bk.color)?COL[bk.color]:0x222222,14);await wait(200)}
+  }
+  layout();await wait(150);busy=false;
+  if(S.fail)return endOv(false);
+  if(won())return endOv(true);
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const tips=[];function tipShelf(t,c){const s=shelves.find(s=>s.t===t&&s.c===c);if(s)tips.push({g:s.g,t0:performance.now(),dir:c<1?-1:1})}
+const pulses=[];function pulse(t,c){const s=shelves.find(s=>s.t===t&&s.c===c);if(s)pulses.push({g:s.g,t0:performance.now()})}
+const pGeo=new THREE.SphereGeometry(0.05,6,4);
+function burst(x,y,color,n){const m=new THREE.MeshBasicMaterial({color});for(let i=0;i<n;i++){const p=new THREE.Mesh(pGeo,m);p.position.set(x,y,0.5);p.userData.v=new THREE.Vector3((Math.random()-.5)*4,Math.random()*3,0);p.userData.life=0.6;group.add(p);parts.push(p)}}
+function stars(){const m=LEVELS[lvl].min;return swipes<=m?3:swipes<=m+2?2:1}
+function endOv(ok){const o=document.getElementById('ov');o.classList.add('on');
+  document.getElementById('ot').textContent=ok?'Пройдено':'Не той кошик';
+  if(ok){const s=stars();saved[lvl]=Math.max(saved[lvl]||0,s);try{localStorage.setItem('pv-stars',JSON.stringify(saved))}catch(e){}
+    document.getElementById('stars').textContent='★'.repeat(s)+'☆'.repeat(3-s);document.getElementById('od').textContent='Свайпів: '+swipes+', найкраще можна за '+LEVELS[lvl].min;
+    for(let i=0;i<5;i++)setTimeout(()=>burst((Math.random()-.5)*4,(Math.random()-.2)*3,[0xff5d8f,0x3aa0ff,0xffffff][i%3],18),i*120)}
+  else{document.getElementById('stars').textContent='';document.getElementById('od').textContent='Сніг упав не туди: колір не збігся або потрапив у яму.'}
+  document.getElementById('ob').style.display=ok&&lvl<LEVELS.length-1?'':'none';ui()}
+function hideOv(){document.getElementById('ov').classList.remove('on')}
+document.getElementById('oa').onclick=()=>{hideOv();load(lvl)};
+document.getElementById('ob').onclick=()=>{hideOv();load(lvl+1)};
+document.getElementById('rs').onclick=()=>{hideOv();load(lvl)};
+let p0=null;
+function world(e){const r=cv.getBoundingClientRect();return new THREE.Vector3(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1,0).unproject(cam)}
+cv.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY,w:world(e)}});
+cv.addEventListener('pointerup',e=>{if(!p0)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y;const w=p0.w;p0=null;
+  if(Math.abs(dx)<25||Math.abs(dx)<Math.abs(dy)*0.8)return;
+  let best=null,bd=1e9;for(const s of shelves){const sx=XS[s.c],sy=yT(s.t);if(Math.abs(w.x-sx)<0.85&&w.y>sy-0.45&&w.y<sy+1.1){const d=Math.abs(w.y-(sy+0.3));if(d<bd){bd=d;best=s}}}
+  if(best)doSwipe(best.t,best.c,dx>0?1:-1)});
+function fit(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);if(!S)return;const T=S.grid.length;
+  const needH=(T+1)*TIER+2.4,needW=5.4;const asp=w/h;let hh=needH/2;if(hh*asp<needW/2)hh=needW/2/asp;
+  cam.left=-hh*asp;cam.right=hh*asp;cam.top=hh;cam.bottom=-hh;cam.position.y=-0.55;cam.updateProjectionMatrix()}
+addEventListener('resize',fit);
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  for(const m of meshes.values()){m.position.lerp(m.userData.tgt,1-Math.pow(0.0005,dt))}
+  for(let i=tips.length-1;i>=0;i--){const k=(now-tips[i].t0)/500;if(k>=1){tips[i].g.rotation.z=0;tips.splice(i,1)}else tips[i].g.rotation.z=-tips[i].dir*Math.sin(k*Math.PI)*0.55}
+  for(let i=pulses.length-1;i>=0;i--){const k=(now-pulses[i].t0)/220;if(k>=1){pulses[i].g.scale.y=1;pulses.splice(i,1)}else pulses[i].g.scale.y=1-Math.sin(k*Math.PI)*0.3}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.userData.life-=dt;p.userData.v.y-=9*dt;p.position.addScaledVector(p.userData.v,dt);if(p.userData.life<=0){group.remove(p);parts.splice(i,1)}}
+  ren.render(scene,cam);requestAnimationFrame(loop)}
+load(0);requestAnimationFrame(loop);
+}
+</script></body></html>
