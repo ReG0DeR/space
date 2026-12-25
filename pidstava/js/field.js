@@ -11,8 +11,9 @@ const LOOK=[
 // темніший низ рамки поля: одна чітка губа замість прозорої тіні
 const dark=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.5+[13,8,24][(i-1)/2]).toString(16).padStart(2,'0')).join('');
 const look=l=>LOOK[l>1000?Math.floor((l-1001)/5)%5:clamp(Math.floor((l-1)/10),0,4)];
-function castle(x,cx,y,s,L){const c1='rgba(30,22,52,.55)';x.fillStyle=c1;const R=(a,b,w,h)=>x.fillRect(cx+a*s,y+b*s,w*s,h*s);R(-1.2,-1,2.4,1);R(-1.6,-1.7,.55,1.7);R(1.05,-1.7,.55,1.7);R(-.4,-2,.8,2);for(let i=0;i<6;i++)R(-1.1+i*.4,-1.15,.2,.2);
- for(const[a,h,w]of[[-1.32,-1.7,.4],[1.32,-1.7,.4],[0,-2,.55]]){x.beginPath();x.moveTo(cx+(a-w)*s,y+h*s);x.lineTo(cx+a*s,y+(h-.8)*s);x.lineTo(cx+(a+w)*s,y+h*s);x.fill()}
+// силует одним контуром: шматки напівпрозорі, і де вони накладались, було темніше
+function castle(x,cx,y,s,L){x.fillStyle='rgba(30,22,52,.55)';const Q=(a,b,w,h)=>x.rect(cx+a*s,y+b*s,w*s,h*s),R=(a,b,w,h)=>x.fillRect(cx+a*s,y+b*s,w*s,h*s);x.beginPath();Q(-1.2,-1,2.4,1);Q(-1.6,-1.7,.55,1.7);Q(1.05,-1.7,.55,1.7);Q(-.4,-2,.8,2);for(let i=0;i<6;i++)Q(-1.1+i*.4,-1.15,.2,.2);
+ for(const[a,h,w]of[[-1.32,-1.7,.4],[1.32,-1.7,.4],[0,-2,.55]]){x.moveTo(cx+(a-w)*s,y+h*s);x.lineTo(cx+a*s,y+(h-.8)*s);x.lineTo(cx+(a+w)*s,y+h*s);x.closePath()}x.fill();
  x.fillStyle='#ffd87a';for(const[a,b]of[[-1.38,-1.25],[1.26,-1.25],[-.06,-1.5],[-.06,-.9]])R(a,b,.13,.22)}
 // sd: номер намету. Колір лише від нього, а не від місця на екрані, бо мапа гортається
 function tree(x,k,a,b,s,sd=0){x.save();x.translate(a,b);x.scale(s,s);x.fillStyle='rgba(15,10,30,.25)';x.beginPath();x.ellipse(0,.02,.42,.13,0,0,TAU);x.fill();const lw=.045;
@@ -48,10 +49,12 @@ function build(lvl){const L=look(lvl),D=V.dpr,k=[V.w,V.h,D,L.n,V.c].join();if(k=
  if(!V.land){g=x.createLinearGradient(0,0,0,V.sa.t+60);g.addColorStop(0,'rgba(18,12,40,.5)');g.addColorStop(1,'rgba(18,12,40,0)');x.fillStyle=g;x.fillRect(0,0,W,V.sa.t+60);}
  return bg}
 // погода поверх тла, рахується від часу, без жодного стану
-function air(x,lvl,t,calm){const L=look(lvl),W=V.w,H=V.h;if(calm||G.slow)return;const n=L.air==='rain'?46:16;
- if(L.air==='rain'){x.strokeStyle='rgba(200,225,245,.28)';x.lineWidth=1.3;x.beginPath();for(let i=0;i<n;i++){const s=.75+(i%5)*.12,a=(i*83.7+t*.05*s)%(W+60)-30,b=(i*137.3+t*.62*s)%(H+40)-20;x.moveTo(a,b);x.lineTo(a+2,b+15)}x.stroke();return}
- for(let i=0;i<n;i++){const q=i*97.3,s=.6+(i%4)*.2;
-  if(L.air==='fly'){const a=(q*3.1+Math.sin(t*.0006*s+i)*40)%W,b=V.oy*.4+(q*5.3)%(H-V.oy*.4)+Math.sin(t*.0011*s+i*2)*18,o=.35+.35*Math.sin(t*.004*s+i*1.7);x.fillStyle='rgba(255,224,120,'+Math.max(0,o).toFixed(2)+')';x.beginPath();x.arc(a,b,1.9,0,TAU);x.fill()}
-  else if(L.air==='snow'){const a=(q*3.1+t*.012*s+Math.sin(t*.001+i)*14)%(W+20)-10,b=(q*5.3+t*.036*s)%(H+20)-10;x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(a,b,1.2+s,0,TAU);x.fill()}
-  else{const a=(q*3.1+t*.02*s)%(W+30)-15,b=(q*5.3+t*.03*s)%(H+30)-15;x.save();x.translate(a,b+Math.sin(t*.002+i)*6);x.rotate(t*.0018*s+i);x.fillStyle=L.air==='leaf'?['#e88a3c','#d9603a','#f3b04f'][i%3]:G.Art.HOUSES[i%5].c;x.globalAlpha=.7;x.fillRect(-3,-1.8,6,3.6);x.restore()}}}
+function air(x,lvl,t,calm){const L=look(lvl),W=V.w,H=V.h;if(calm||G.slow)return;const n=L.air==='rain'?46:16,
+ // три шари, у кожного своя швидкість і свій візерунок: ні смуг, ні грон за будь-якої ширини. Частки ширини й висоти
+ fa=i=>((i-i%3)/3*[.618034,.754878,.414214][i%3]+i%3*.37)%1,fb=i=>((i-i%3)/3+.2+i%3*.31)/Math.ceil(n/3)%1;
+ if(L.air==='rain'){x.strokeStyle='rgba(200,225,245,.28)';x.lineWidth=1.3;x.beginPath();for(let i=0;i<n;i++){const s=.78+(i%3)*.2,a=(fa(i)*(W+60)+t*.05*s)%(W+60)-30,b=(fb(i)*(H+40)+t*.62*s)%(H+40)-20;x.moveTo(a,b);x.lineTo(a+2,b+15)}x.stroke();return}
+ for(let i=0;i<n;i++){const s=.65+(i%3)*.25;
+  if(L.air==='fly'){const a=(fa(i)*W+Math.sin(t*.0006*s+i)*40+W)%W,b=V.oy*.4+fb(i)*(H-V.oy*.4)+Math.sin(t*.0011*s+i*2)*18,o=.35+.35*Math.sin(t*.004*s+i*1.7);x.fillStyle='rgba(255,224,120,'+Math.max(0,o).toFixed(2)+')';x.beginPath();x.arc(a,b,1.9,0,TAU);x.fill()}
+  else if(L.air==='snow'){const a=(fa(i)*(W+20)+t*.012*s+Math.sin(t*.001+i)*14+W)%(W+20)-10,b=(fb(i)*(H+20)+t*.036*s)%(H+20)-10;x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(a,b,1.2+s,0,TAU);x.fill()}
+  else{const a=(fa(i)*(W+30)+t*.02*s)%(W+30)-15,b=(fb(i)*(H+30)+t*.03*s)%(H+30)-15;x.save();x.translate(a,b+Math.sin(t*.002+i)*6);x.rotate(t*.0018*s+i);x.fillStyle=L.air==='leaf'?['#e88a3c','#d9603a','#f3b04f'][i%3]:G.Art.HOUSES[i%5].c;x.globalAlpha=.7;x.fillRect(-3,-1.8,6,3.6);x.restore()}}}
 G.Field={LOOK,look,build,air,tree,castle,reset(){key=''}}})(globalThis.PID=globalThis.PID||{});

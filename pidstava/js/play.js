@@ -21,7 +21,7 @@ P.start=function(L,id,saved){L=tricked(L);L={...L,intro:!G.endless&&!saved&&!G.S
  P.st=R.init(L);P.hist=[P.st];P.log=[];P.evs=[];P.toBench=[];let ok=true;
  if(saved&&saved.t.length)try{for(const i of saved.t){if(!R.acts(level(L),P.st).some(m=>String(m)===String(i))){ok=false;break}const[z,e]=R.act(level(L),P.st,i);if(z.over)break;P.st=z;P.hist.push(z);P.log.push(i);P.evs.push(e)}}catch(e){ok=false}
  if(!ok){P.st=R.init(L);P.hist=[P.st];P.log=[];P.evs=[];P.extra=0;P.helps=0}
- P.u=L.u.map(mk);P.hero={x:0,y:0,z:0,rot:0,sx:1,sy:1,a:1,mood:'',moodT:0,lx:0,ly:0,hat:0,hv:0,blink:2000};P.walls=(L.w||[]).map((w,i)=>({x:w[0],y:w[1],v:id>=9000?0:id>1000?(id+i)%3:id>=31&&id<=40?2:id>=21&&id<=30?1:0,sh:0}));
+ P.u=L.u.map(mk);if(L.later&&!L.again)P.u.forEach(u=>{if(u.k!=='F')u.name=''});P.hero={x:0,y:0,z:0,rot:0,sx:1,sy:1,a:1,mood:'',moodT:0,lx:0,ly:0,hat:0,hv:0,blink:2000};P.walls=(L.w||[]).map((w,i)=>({x:w[0],y:w[1],v:id>=9000?0:id>1000?(id+i)%3:id>=31&&id<=40?2:id>=21&&id<=30?1:0,sh:0}));
  sync();P.busy=true;T.run(enter());P.save();G.Solver.ask(level(L),P.st)};
 P.save=function(){if(G.School.on)return;const S=G.S.d;S.game=P.over?null:{l:G.endless?P.id-1000:P.id,t:P.log.slice(),h:P.helps,x:P.extra,r:P.rew?1:0,e:G.endless?1:0};G.S.save()};
 function sync(){const s=P.st;P.u.forEach((u,i)=>{const live=s.live[i];T.t.forEach(q=>{if(q.o===u)q.done=true});Object.assign(u,{x:s.pos[i][0],y:s.pos[i][1],z:0,rot:0,sx:1,sy:1,a:1,st:live?'up':'gone',sh:s.sh[i],zz:s.zz[i],hp:s.hp[i],mood:'',helm:null,stars:0,bow:1,hank:0,red:0,pull:.15,hop:0});u.wait=0});
@@ -60,10 +60,10 @@ P.press=function(px,py){P.idle=0;if(P.over)return;if(P.busy){if(G.School.on)retu
    P.u.filter(u=>R.canTap(P.L,P.st,u.i)).sort((a,b)=>dist(a,h)-dist(b,h)).slice(0,3).forEach((u,i)=>hop(u,.2,200+i*40))}
   else{const q=P.u.filter(u=>u.st==='up'&&u.k!=='B'&&u.k!=='F').sort((a,b)=>Math.hypot(V.X(a.x,a.y)-px,V.Y(a.x,a.y)-py)-Math.hypot(V.X(b.x,b.y)-px,V.Y(b.x,b.y)-py));const k=P.u.find(u=>u.k==='K'&&u.st==='up'&&Math.hypot(V.X(u.x,u.y)-px,V.Y(u.x,u.y)-py)<V.c*.7);if(k){hop(k,.12,200);say(k,'kingtap')}else q.slice(0,2).forEach(u=>hop(u,.16,200))}}};
 P.move=function(px,py){if(!P.down||P.busy)return;P.idle=0;choose(find(px,py),false)};
-P.release=function(px,py,cancel){if(!P.down)return;P.down=false;const i=P.sel;choose(-1,false);if(cancel||i<0||P.busy||P.over||G.School.on&&(!G.School.canPlay()||G.School.quiz(i)))return;if(P.mode&&picks()){choice(i);return}const m=P.moveFor(i);P.mode=null;P.play(m)};
+P.release=function(px,py,cancel){if(!P.down)return;P.down=false;const i=P.sel;choose(-1,false);if(i<0&&P.near&&!G.S.d.seen.off){G.S.d.seen.off=1}P.near=false;if(cancel||i<0||P.busy||P.over||G.School.on&&(!G.School.canPlay()||G.School.quiz(i)))return;if(P.mode&&picks()){choice(i);return}const m=P.moveFor(i);P.mode=null;P.play(m)};
 P.choose=choose;
-function choose(i,first){if(i===P.sel)return;const o=P.u[P.sel];if(o)T.tw(o,{sx:1,sy:1},180,E.back);P.sel=i;P.held=0;P.prev=null;if(i>=0){const u=P.u[i];T.tw(u,{sx:1.1,sy:.88},60);first?A.touch():A.slide();A.vib(6);if(P.mode&&picks()){P.prev=null;return}
-  const[,ev]=R.act(level(P.L),P.st,P.moveFor(i));P.prev=G.School.asking()?null:ev;P.hint=-1}else if(!first&&o)A.slide()}
+function choose(i,first){if(i===P.sel)return;const o=P.u[P.sel];if(o)T.tw(o,{sx:1,sy:1},180,E.back);P.sel=i;if(i>=0)P.near=true;P.held=0;P.prev=P.soon=null;if(i>=0){const u=P.u[i];T.tw(u,{sx:1.1,sy:.88},60);first?A.touch():A.slide();A.vib(6);if(P.mode&&picks()){P.prev=null;return}
+  const[z,ev]=R.act(level(P.L),P.st,P.moveFor(i)),ask=G.School.asking();P.prev=ask?null:ev;P.soon=ask?null:z.live;P.hint=-1}else if(!first&&o)A.slide()}
 
 P.play=function(i){const L=level(P.L);if(!R.acts(L,P.st).some(m=>String(m)===String(i)))return;P.idle=0;P.hint=-1;P.hintM=null;P.mode=null;P.busy=true;P.firstTap=false;P.fast=false;T.rate=1;clean(true);const[z,ev]=R.act(L,P.st,i);P.stale=P.deadShown?2:P.dead?1:0;P.log.push(i);P.st=z;P.hist.push(z);P.evs.push(ev);P.last=ev;P.over=null;P.dead=P.deadShown=false;P.ribbon=null;G.Solver.ask(L,z);
  const over=z.over;if(over==='win'&&!G.School.on)G.S.d.game=null;else P.save();if(G.School.on)G.School.played();else if(over==='win')G.won&&G.won();P.proc=T.run(chain(ev,over))};
@@ -159,10 +159,12 @@ P.whoBase=function(){let n=0;for(const e of P.evs.slice(0,-1))for(const q of e)i
 const NAMED={'Гнат':0,'Марта':29,'Панас':8,'Марко':26};P.NAMED=NAMED;const homeOf=n=>{for(const L of G.LEVELS)for(const u of L.u)if(u.name===n&&u.k!=='F')return Math.max(0,u.c);return 3};P.homeOf=homeOf;const SEQ=[11,2,3,4,5,6,7,1,9,10].concat([...Array(60)].map((_,i)=>i).filter(i=>i<1||i>7&&i!==9&&i!==10&&i!==11)).filter(i=>!Object.values(NAMED).includes(i));
 P.nameOf=p=>p===26?'Марко':G.Oblychchya.NAMES[p%60];
 P.whoId=function(k,name){if(name in NAMED)return NAMED[name];if(G.School.on)return SEQ[(P.id*13+k)%SEQ.length];const B=G.S.d.band,mine=B.filter(b=>b.l===P.id&&!G.endless);return SEQ[((mine.length?B.indexOf(mine[0]):B.length)+k)%SEQ.length]};
+// повернулись по людину, а її збили
+P.missed=function(){const L=P.L,q=L&&L.again&&L.u.find(u=>u.name&&u.k!=='F');if(!q||G.S.d.band.some(b=>b.p===NAMED[q.name])||P.joined().some(b=>b.p===NAMED[q.name]))return null;return{'Марта':['Марту збили','її'],'Панас':['Панаса збили','його']}[q.name]||null};
 P.joined=function(){const r=[];for(const e of P.evs)for(const q of e)if(q.t==='join')for(const i of q.ids)r.push({p:P.whoId(r.length,P.L.u[i].name),c:P.L.u[i].k==='F'?homeOf(P.L.u[i].name):Math.max(0,P.L.u[i].c),l:P.id});return r};
 function*win(n,ev){P.over='win';const h=P.hero,x=V.cx;T.rate=1;A.win(n);A.vib([30,20,60]);fx.white(.24,'#fff3cf');const cols=housesOf().map(c=>HO[c].c).concat(['#fff',PINK]);
  fx.part(x-V.fw*.42,V.oy+V.fh*.2,34,{k:'conf',c:cols,v:430,a:-1.1,w:1.1,g:380,l:1500,s:5,dr:.8});fx.part(x+V.fw*.42,V.oy+V.fh*.2,34,{k:'conf',c:cols,v:430,a:-2.04,w:1.1,g:380,l:1500,s:5,dr:.8});
- if(!G.School.on)fx.word('Перемога!',V.cx,P.freeRow(),{size:42,c:'#ffd23e',ms:1500,rot:-.05});
+ if(!G.School.on)fx.word(P.missed()?P.missed()[0]:'Перемога!',V.cx,P.freeRow(),{size:42,c:'#ffd23e',ms:1500,rot:-.05});
  h.mood='joy';h.moodT=9e9;h.hv+=14;for(let i=0;i<2;i++){hop(h,.45,330);P.u.forEach(u=>{if(u.st==='pal'){u.arms=1;u.face='joy';hop(u,.3,300)}});yield 340}T.tw(h,{sy:.75,sx:1.1},140);T.tw(h,{sy:1,sx:1},260,E.back,220);yield 420;clean();G.onWin&&G.onWin(n)}
 function*lose(ev){P.over='lose';const h=P.hero;T.rate=1;clean();T.after(700,()=>{P.trail.forEach(t=>t.fade=T.now);P.mark.forEach(t=>t.fade=T.now)});const fr=ev.some(e=>e.t==='lose'&&e.friend),q=P.u.filter(u=>u.st==='up'&&u.k!=='B'&&u.k!=='F').sort((a,b)=>dist(a,h)-dist(b,h));P.first=-1;
  const c=P.u.find(u=>u.k==='K'&&u.st==='up')||q[0];if(c&&!fr){hop(c,.4,300);say(c,c.k==='K'?'laugh':'lose',{ms:1500});if(c.k==='K')c.mood='joy'}h.mood=fr?'sad':'wide';h.moodT=9e9;yield 420;A.lose();if(!fr){P.net=.01;T.tw(P,{net:1},calm()?120:260,E.in);yield 270;fx.kick(5);A.vib(30);T.tw(h,{sx:1.15,sy:.8},70);T.tw(h,{sx:1,sy:.92},180,E.out,70);h.mood='sad'}
@@ -188,6 +190,6 @@ P.step=function(dt){const h=P.hero;if(!h)return;P.idle+=dt;if(P.down)P.held+=dt;
   if(u.st!=='up')continue;if(u.wait>0){u.wait-=dt;continue}const a=Math.atan2(V.Y(u.tx,u.ty)-V.Y(u.x,u.y),V.X(u.tx,u.ty)-V.X(u.x,u.y));let d=a-u.aim;d=Math.atan2(Math.sin(d),Math.cos(d));u.aim+=d*Math.min(1,dt/(u.foe?28:75));u.lx+=(Math.cos(a)-u.lx)*Math.min(1,dt/60);u.ly+=(Math.sin(a)-u.ly)*Math.min(1,dt/60);
   if(!P.busy){const want=P.first===u.i&&!P.over?.72:.12;u.pull+=(want-u.pull)*Math.min(1,dt/120)}}
  for(const w of P.walls)w.sh*=Math.exp(-dt/140);for(let i=P.gone.length-1;i>=0;i--){const g=P.gone[i];g.t+=dt;g.vy+=dt*.9;g.x+=g.vx*dt/1000;g.y+=g.vy*dt/1000;g.r+=g.vx*dt*.00006*TAU;if(g.t>750)P.gone.splice(i,1)}
- if(P.ribbon&&P.ribbon.tip){if((P.ribbon.t+=dt)>14000||P.ribbon.t>900&&P.down)P.ribbon=null}else if(P.ribbon&&P.ribbon.k!=='why'&&(P.ribbon.t+=dt)>4200)P.ribbon=null;else if(P.ribbon&&P.ribbon.t<900)P.ribbon.t+=dt;
+ if(P.ribbon&&P.ribbon.tip){if((P.ribbon.t+=dt)>14000&&!P.down)P.ribbon=null}else if(P.ribbon&&P.ribbon.k!=='why'&&(P.ribbon.t+=dt)>4200)P.ribbon=null;else if(P.ribbon&&P.ribbon.t<900)P.ribbon.t+=dt;
  if(!P.busy&&!P.over&&!P.down&&Math.random()<dt/2600&&P.idle>1500){const q=P.u.filter(u=>u.st==='up'&&u.k!=='B'&&!u.zz);if(q.length){const u=q[Math.random()*q.length|0];u.blink=120;if(Math.random()<.35)hop(u,.07,160)}}};
 G.P=P})(globalThis.PID=globalThis.PID||{});
