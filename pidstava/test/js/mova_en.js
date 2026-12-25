@@ -1223,7 +1223,9 @@ PID.T.add("en",{
  "pochatok.trymay": "Hold",
 "pochatok.shcho-bude": "What happens?",
 "uroky.rl.10.0": "Hold to see it coming",
-"pochatok.dali": "Next",
+"chomu.lyshylys-odnoho-koloru": "{a} of one color are left. Caught!",
+ "chomu.lyshylys-odnakovi": "Same colors are left. Caught!",
+ "pochatok.dali": "Next",
  "pochatok.shche-raz": "Try again",
  "polia.k.0.f": [ "First Stop", "Three on a Hill", "Narrow Path", "Who Stands Where", "Under the Willow", "The Old Fence", "Three Guards", "The Crooked Step", "Behind the Gardens", "The Big Argument"
 ],

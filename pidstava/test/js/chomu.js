@@ -159,10 +159,17 @@ const back=P.back;P.back=function(n){
  if(P.busy&&!P.over)return back(n);run=null;Ch.cur=null;Ch.re=null;return back(n)};
 
 // ---- «Як так вийшло?»: останній хід по кроках, уперед і назад ----
+// програш: остання сторінка каже, через кого спіймали, і обводить саме їх. Хто пішов до тебе, про того тут мовчимо
+function caught(M,z){const L=P.level(),s=P.st,g=L.goal,fr=P.last.some(e=>e.t==='lose'&&e.friend),up=M.U.map((_,i)=>i).filter(i=>s.live[i]),dot=t=>/[.!?…]$/.test(t)?t:t+'.',say=z.filter(e=>!e.join).map(e=>e.s).slice(-1),by={};
+ for(const i of up)if(!'BMKF'.includes(M.U[i].k||'-'))(by[M.U[i].c]=by[M.U[i].c]||[]).push(i);const same=Object.values(by).filter(v=>v.length>1),king=up.filter(i=>M.U[i].k==='K');let ids=same.flat(),mark=[],t='';
+ if(!fr){if(!g&&!king.length&&ids.length){const N=G.T.list('why.cnt');t=same.length>1||!N[ids.length]?G.T('chomu.lyshylys-odnakovi'):G.T('chomu.lyshylys-odnoho-koloru',{a:cap(N[ids.length])})}
+  else{t=G.Why.text(L,s,false);mark=king.length?king:g&&g.i!==undefined&&s.live[g.i]?[g.i]:[]}}
+ if(t&&!(say[0]&&say[0].startsWith(t.replace(/[.!?…]$/,''))))say.push(dot(t));ids=mark.length?mark.concat(king.length?ids:[]):ids;
+ return{k:'end',s:say.join(' '),st:{...(z.length?z[z.length-1].st:M.fin),live:s.live.map((v,i)=>v||!!(z.length&&z[z.length-1].st.live[i]))},all:1,join:ids.length?ids:undefined,lose:1,mark,ids}}
 const can=()=>P.last&&P.last[0]&&P.last[0].t==='swap'&&P.hist.length>1&&!Sc.on;
 Ch.open=function(){if(!can()||P.busy&&!P.over)return;const s0=P.hist[P.hist.length-2],M=tell(P.level(),s0,P.last);if(!M)return;const L=M.steps.slice(),z=M.end;
  // один крок на постріл, а наприкінці весь хід разом і чим скінчилось
- if(z.length)L.push({k:'end',s:z.map(e=>e.s).join(' '),st:z[z.length-1].st,all:1,join:z[z.length-1].join});if(!L.length)return;
+ const no=P.over==='lose'||P.st.over==='lose';if(no)L.push(caught(M,z));else if(z.length)L.push({k:'end',s:z.map(e=>e.s).join(' '),st:z[z.length-1].st,all:1,join:z[z.length-1].join});if(!L.length)return;
  const pos=M.pos.map(p=>({x:p[0],y:p[1]})),sh=M.steps.map(q=>({a:pos[q.a],ai:q.a,b:q.at?(G.drawKit.hitOf?G.drawKit.hitOf(pos[q.a],pos[q.goal],q.at):{x:q.at[0],y:q.at[1]}):pos[q.v],bi:q.v,c:M.U[q.a].c,wall:q.at,bolt:q.bolt,own:q.own}));Ch.re={M,L,k:0,t:0,sh,lanes:null,key:''};A.touch()};
 Ch.shut=()=>{Ch.re=null};
 Ch.go=d=>{const r=Ch.re;if(!r)return;const k=r.k+d;if(k>=r.L.length){Ch.shut();return}if(k<0)return;r.k=k;r.t=d<0?900:0;r.l1=r.l2=r.l3=null};
@@ -181,8 +188,9 @@ function replay(x){const r=Ch.re,q=r.L[r.k],M=r.M,u=V.u,c=V.c,D0=V.dpr,K=G.drawK
  const hitNow=new Set(),sh=st.sh.slice(),hp=st.hp.slice();let off=-1;if(aim){const j=P.last;for(let i=q.i1+1;i<j.length&&!['angry','heart','shot','sorry','calm','join','shame'].includes(j[i].t);i++){const e=j[i];if(e.t==='fall'||e.t==='boom')hitNow.add(e.i);else if(t>1000&&e.t==='clang'){sh[e.i]=false;off=e.i}else if(t>1000&&e.t==='king')hp[e.i]=e.hp}}const done=aim&&t>1000,ids=M.pos.map((_,i)=>i).filter(i=>P.hist[P.hist.length-2].live[i]).sort((a,b)=>Y(M.pos[a])-Y(M.pos[b]));
  const focus=new Set(aim?[q.a,q.goal,q.v,q.refI,q.near?q.near.i:-1]:q.join||ids);
  for(const i of ids){const u0=P.u[i],p=M.pos[i],down=!st.live[i]||done&&hitNow.has(i);u0._o=down&&M.U[i].k!=='B'?{st:'sit',stars:0,rot:0,helm:null}:{tx:0,bow:1,aim:0};const g=aim&&i===q.a?M.pos[q.goal]:null,h=g||M.to;u0._o.aim=Math.atan2(Y(h)-Y(p),X(h)-X(p));u0._o.lx=Math.cos(u0._o.aim);u0._o.ly=Math.sin(u0._o.aim);u0._o.pull=aim&&i===q.a&&t<700?.8:.15;if(aim&&i===q.a&&M.U[i].k==='K')u0._o.kb=1;if(!(down&&M.U[i].k==='B'))pawn(x,i,{...st,sh,hp},M,down?.5:focus.has(i)?1:.62);delete u0._o}
- {const p=M.to;x.save();x.translate(X(p),Y(p));x.scale(c*1.06,c*1.06);Art.blit(x,Art.shadow&&Art.hero(0));Art.face(x,0,0,'joy');x.restore()}
+ {const p=M.to;x.save();x.translate(X(p),Y(p));x.scale(c*1.06,c*1.06);Art.blit(x,Art.shadow&&Art.hero(0));Art.face(x,0,0,q.lose?'sad':'joy');x.restore()}
  for(let i=0;i<(q.all||q.k==='end'?after:n+1);i++){const z=r.sh[i],o=r.lanes[i],me=i===n,f=me?clamp((t-420)/330,0,1):1;if(!o||f<=0)continue;x.globalAlpha=me||q.all?1:.3;const col=Art.H(z.c).l;if(o.p)K.lane(x,o.p,f,col,4.5*Math.max(1,c/62),[.1,10*Math.max(1,c/62)],0);if(f>=1){K.num(x,o.n[0],o.n[1],i+1,col);if(z.wall&&K.stopped)K.stopped(x,z,me?(t-750)/200:1,col)}x.globalAlpha=1}
+ if(q.lose){const at=i=>({...M.U[i],i,x:M.pos[i][0],y:M.pos[i][1]}),k=clamp((t-250)/260,0,1);if(G.Poch&&!q.mark.length)G.Poch.stay(x,q.ids.map(at),k,1);x.save();x.globalAlpha*=k;for(const i of q.mark)for(const[z,w]of[[INK,.13],['#ff4f6d',.07]]){x.strokeStyle=z;x.lineWidth=w*c;x.beginPath();x.arc(X(M.pos[i]),Y(M.pos[i])-c*.08,c*.58,0,TAU);x.stroke()}x.restore()}
  if(off>=0&&t<1600){const p=M.pos[off],k=(t-1000)/600;x.save();x.globalAlpha=1-k*k;x.translate(X(p)-c*.1+(calm()?0:c*.7*k),Y(p)+c*.15-(calm()?0:Math.sin(k*2.6)*c*.75));x.rotate(calm()?0:k*4);x.scale(c,c);Art.blit(x,Art.shield(M.U[off].c));x.restore()}
  if(Ch.cross)Ch.cross();if(!M.steps.length&&G.Pokaz)G.Pokaz.still(x,t,1);
  const B=busy(M,st.live,M.to,r.lanes.slice(0,n+1).map(o=>o&&o.n));if(aim&&t>150)labels(x,M,q,r,B);else if(!M.steps.length){r.l2=r.l2||{c:'#ffe07a'};r.l2.busy=B;label(x,M.O,G.T('chomu.tvoie-stare-mistse'),r.l2)}
