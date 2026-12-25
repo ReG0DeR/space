@@ -1,0 +1,15 @@
+// Навчання без вікон: рука, що показує раз, і одне слово там, де картинки мало.
+(function(G){
+'use strict';
+const{V,P,U,S,clamp}=G;const Le={cur:null,t:0};
+const seen=k=>S.d.seen[k],mark=k=>{if(!seen(k)){S.d.seen[k]=1;S.save()}};
+Le.pick=function(id){Le.cur=null;Le.t=0;const tk=P.trick();if(tk&&!seen(tk)){Le.cur={k:'btn',wait:500};return Le.cur}if(seen('skip'))return null;if(id===1&&!S.d.done[1])Le.cur={k:'tap',wait:1100};else if(id===2&&!S.d.done[2])Le.cur={k:'tap2',wait:3800};else if(!seen('hold')&&id>=2&&id<=8)Le.cur={k:'hold',wait:id===4?900:2600};return Le.cur};
+Le.done=k=>mark(k);
+// на кого показати: хід, що справді виграє, коли він відомий
+function target(){const L=P.level(),r=G.Solver.get(L,P.st);const i=r&&r.length?r[0]:G.R.legal(L,P.st)[0];return P.u[i]}
+Le.step=function(dt){if(P.down&&P.held>420&&P.sel>=0)mark('hold');const c=Le.cur;if(!c||G.Scr.at!=='play'||G.Scr.sheet)return;if(P.busy||P.over||P.down){Le.t=0;if(!P.firstTap&&c.k!=='tap2')Le.cur=null;if(P.down&&c.k==='tap')Le.t=-4000;return}Le.t+=dt};
+Le.draw=function(x){const c=Le.cur;if(!c||P.busy||P.over||P.down||G.Scr.sheet||Le.t<c.wait||c.k==='hold'&&(seen('hold')||G.Scr.title))return;if(c.k==='btn'){const q=G.Scr.trickAt;if(!q||P.mode){if(P.mode)Le.cur=null;return}const t=Le.t-c.wait,z=(t%1500)/1500,dn=z>.42&&z<.62;x.save();x.globalAlpha=clamp(t/250,0,1);U.hand(x,q[0]+3,q[1]+q[2]*(dn?.1:.3),q[2]*.95,dn?-1:0);x.restore();return}
+ const u=target();if(!u||u.st!=='up')return;const t=Le.t-c.wait,hold=c.k==='hold',per=hold?2600:1500,q=(t%per)/per,a=clamp(t/250,0,1),px=V.X(u.x,u.y),py=V.Y(u.x,u.y),s=V.c*.82;
+ const dn=hold?q>.22&&q<.86:q>.42&&q<.62,k=dn?-1:0;x.save();x.globalAlpha=a*(hold||t<per*6?1:.8);if(dn){x.strokeStyle='#fff';x.lineWidth=3;const e=hold?clamp((q-.22)/.5,0,1):(q-.42)/.2;x.globalAlpha=a*(hold?.95:1-e);x.beginPath();x.arc(px,py,hold?V.c*.5:V.c*(.3+e*.5),-Math.PI/2,-Math.PI/2+Math.PI*2*(hold?e:1));x.stroke();x.globalAlpha=a}
+ U.hand(x,px+4,py+V.c*.16+(dn?0:V.c*.16),s,k);if(hold){const y=py-V.c*1.05<V.oy?py+V.c*1.75:py-V.c*1.0;U.text(x,'Притримай',clamp(px,70,V.w-70),y,20,{w:800,c:'#fff',st:G.Art.INK})}x.restore()};
+G.Learn=Le})(globalThis.PID=globalThis.PID||{});
