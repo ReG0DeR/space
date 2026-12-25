@@ -11,7 +11,7 @@ const X={shake:0,sx:0,sy:0,flash:0,flashC:'#fff',dim:0,
  ring(x,y,c,r0,r1,ms,w=3,o){rings.push({x,y,c,r0,r1,ms,w,t:0,...o})},
  // вигук над полем
  word(s,x,y,o={}){pops.push({s,x,y,t:0,ms:o.ms||900,size:o.size||34,c:o.c||'#fff',c2:o.c2||G.Art.INK,k:'w',rot:o.rot||0,id:o.id});if(o.id)for(let i=pops.length-2;i>=0;i--)if(pops[i].id===o.id)pops.splice(i,1)},
- bubble(s,u,o={}){if(G.P.busy&&!o.many)for(let i=pops.length-1;i>=0;i--)if(pops[i].k==='b')pops.splice(i,1);for(let i=pops.length-1;i>=0;i--)if(pops[i].k==='b'&&(pops[i].u===u||pops.filter(p=>p.k==='b').length>2))pops.splice(i,1);pops.push({s,u,t:0,ms:o.ms||900,size:o.size||14,k:'b',c:o.c||'#fff'})},
+ bubble(s,u,o={}){if(G.School.on)return;if(G.P.busy&&!o.many)for(let i=pops.length-1;i>=0;i--)if(pops[i].k==='b')pops.splice(i,1);for(let i=pops.length-1;i>=0;i--)if(pops[i].k==='b'&&(pops[i].u===u||pops.filter(p=>p.k==='b').length>2))pops.splice(i,1);pops.push({s,u,t:0,ms:o.ms||900,size:o.size||14,k:'b',c:o.c||'#fff'})},
  kick(n){if(!G.S.d.set.calm)X.shake=Math.max(X.shake,n)},
  white(a,c='#fff'){if(!G.S.d.set.calm)X.flash=Math.max(X.flash,Math.min(.3,a)),X.flashC=c},
  step(dt){const s=dt/1000;for(const p of P)if(p.on){if(p.d>0){p.d-=dt;continue}p.l-=dt;if(p.l<=0){p.on=false;continue}p.vy+=p.g*s;if(p.dr){const k=Math.exp(-p.dr*s);p.vx*=k;p.vy*=k}p.x+=p.vx*s;p.y+=p.vy*s;p.r+=p.vr*s}

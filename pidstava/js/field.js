@@ -8,15 +8,18 @@ const LOOK=[
  {n:'Дощ',sky:['#25344b','#3f5a72','#7f9aa6'],hill:['#2f4658','#2a3d4b'],ground:'#334b52',a:'#4d6a6c',b:'#496567',rim:'#263a40',edge:'#6b7884',deco:'pine',air:'rain'},
  {n:'Ярмарок',sky:['#2a5fa8','#63a6da','#d8efe6'],hill:['#4b8a7a','#3e7566'],ground:'#4a6b4c',a:'#6b8a60',b:'#66845b',rim:'#37523a',edge:'#b06a4a',deco:'tent',air:'conf'},
  {n:'Сніг і світанок',sky:['#4a5a96','#b79ac4','#ffd9c0'],hill:['#8c96c0','#7480ab'],ground:'#8c9abb',a:'#a3b0cb',b:'#9caac6',rim:'#66749b',edge:'#7a6a86',deco:'snowpine',air:'snow'}];
+// темніший низ рамки поля: одна чітка губа замість прозорої тіні
+const dark=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.5+[13,8,24][(i-1)/2]).toString(16).padStart(2,'0')).join('');
 const look=l=>LOOK[l>1000?Math.floor((l-1001)/5)%5:clamp(Math.floor((l-1)/10),0,4)];
 function castle(x,cx,y,s,L){const c1='rgba(30,22,52,.55)';x.fillStyle=c1;const R=(a,b,w,h)=>x.fillRect(cx+a*s,y+b*s,w*s,h*s);R(-1.2,-1,2.4,1);R(-1.6,-1.7,.55,1.7);R(1.05,-1.7,.55,1.7);R(-.4,-2,.8,2);for(let i=0;i<6;i++)R(-1.1+i*.4,-1.15,.2,.2);
  for(const[a,h,w]of[[-1.32,-1.7,.4],[1.32,-1.7,.4],[0,-2,.55]]){x.beginPath();x.moveTo(cx+(a-w)*s,y+h*s);x.lineTo(cx+a*s,y+(h-.8)*s);x.lineTo(cx+(a+w)*s,y+h*s);x.fill()}
  x.fillStyle='#ffd87a';for(const[a,b]of[[-1.38,-1.25],[1.26,-1.25],[-.06,-1.5],[-.06,-.9]])R(a,b,.13,.22)}
-function tree(x,k,a,b,s){x.save();x.translate(a,b);x.scale(s,s);x.fillStyle='rgba(15,10,30,.25)';x.beginPath();x.ellipse(0,.02,.42,.13,0,0,TAU);x.fill();const lw=.045;
+// sd: номер намету. Колір лише від нього, а не від місця на екрані, бо мапа гортається
+function tree(x,k,a,b,s,sd=0){x.save();x.translate(a,b);x.scale(s,s);x.fillStyle='rgba(15,10,30,.25)';x.beginPath();x.ellipse(0,.02,.42,.13,0,0,TAU);x.fill();const lw=.045;
  if(k==='lamp'){sh(x,'#5b4636',x=>rr(x,-.04,-1.15,.08,1.17,.03),lw);sh(x,'#5b4636',x=>rr(x,-.04,-1.15,.3,.07,.03),lw);x.fillStyle='rgba(255,205,100,.22)';x.beginPath();x.arc(.2,-.85,.42,0,TAU);x.fill();sh(x,'#ffd267',el(.2,-.85,.13,.17),lw);x.fillStyle='#fff3c4';x.beginPath();x.ellipse(.17,-.87,.05,.09,0,0,TAU);x.fill()}
  else if(k==='tree'){sh(x,'#5a3a2c',x=>rr(x,-.07,-.55,.14,.57,.04),lw);sh(x,'#c85a34',el(-.2,-.7,.3),lw);sh(x,'#d9713a',el(.2,-.75,.28),lw);sh(x,'#eb8a42',el(0,-.95,.32),lw);x.fillStyle='#ffb565';x.beginPath();x.ellipse(-.1,-1.05,.12,.08,-.4,0,TAU);x.fill()}
  else if(k==='pine'||k==='snowpine'){const w=k==='snowpine';sh(x,'#4a3428',x=>rr(x,-.06,-.25,.12,.27,.03),lw);for(let i=0;i<3;i++){const y=-.2-i*.33,q=.42-i*.1;sh(x,w?'#4f7d86':'#2f5f57',poly(-q,y,q,y,0,y-.5),lw);if(w){x.fillStyle='#fff';x.beginPath();x.moveTo(0,y-.47);x.lineTo(q*.55,y-.2);x.quadraticCurveTo(q*.2,y-.12,0,y-.2);x.quadraticCurveTo(-q*.3,y-.1,-q*.55,y-.2);x.closePath();x.fill()}}}
- else if(k==='tent'){const c=G.Art.HOUSES[(Math.abs(a*7+b*3)|0)%5].c;sh(x,'#fff3dc',poly(-.42,0,-.36,-.5,.36,-.5,.42,0),lw);x.fillStyle=c;for(const q of[-.3,0,.3]){x.beginPath();poly(q-.07,0,q-.06,-.5,q+.06,-.5,q+.07,0)(x);x.fill()}sh(x,c,poly(-.46,-.46,0,-.98,.46,-.46),lw);sh(x,'#ffd23e',poly(0,-.98,0,-1.22,.22,-1.12),lw*.8)}
+ else if(k==='tent'){const c=G.Art.HOUSES[Math.abs(sd|0)%5].c;sh(x,'#fff3dc',poly(-.42,0,-.36,-.5,.36,-.5,.42,0),lw);x.fillStyle=c;for(const q of[-.3,0,.3]){x.beginPath();poly(q-.07,0,q-.06,-.5,q+.06,-.5,q+.07,0)(x);x.fill()}sh(x,c,poly(-.46,-.46,0,-.98,.46,-.46),lw);sh(x,'#ffd23e',poly(0,-.98,0,-1.22,.22,-1.12),lw*.8)}
  x.restore()}
 let bg=null,key='';
 function build(lvl){const L=look(lvl),D=V.dpr,k=[V.w,V.h,D,L.n,V.c].join();if(k===key&&bg)return bg;key=k;
@@ -24,7 +27,7 @@ function build(lvl){const L=look(lvl),D=V.dpr,k=[V.w,V.h,D,L.n,V.c].join();if(k=
  const hor=V.land?H*.2:Math.max(V.sa.t+44,V.oy-V.c*.75);let g=x.createLinearGradient(0,0,0,Math.max(60,hor+30));L.sky.forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,W,H);
  if(L.air==='fly'||L.air==='snow'){x.fillStyle='rgba(255,250,220,.7)';for(let i=0;i<40;i++){x.globalAlpha=.2+r()*.6;x.fillRect(r()*W,r()*hor*.7,1.4,1.4)}x.globalAlpha=1}
  // замок стоїть на обрії й росте з кожним розділом
- const cs=Math.min(hor*.2,24)*(1+LOOK.indexOf(L)*.09);castle(x,W*.22,hor-4,cs,L);
+ const cs=Math.min(hor*.2,24)*(1+LOOK.indexOf(L)*.09);if(!V.land)castle(x,W*.22,hor-4,cs,L);
  L.hill.forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);const y=hor-12+i*12;x.lineTo(0,y);for(let a=0;a<=8;a++)x.quadraticCurveTo(W*(a-.5)/8,y-(a+i)%3*9-3,W*a/8,y-(a+i+1)%2*6);x.lineTo(W,H);x.fill()});
  g=x.createLinearGradient(0,hor,0,H);g.addColorStop(0,L.ground);g.addColorStop(1,L.rim);x.fillStyle=g;x.fillRect(0,hor+12,W,H);
  for(let i=0;i<70;i++){x.fillStyle=r()<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.09)';x.beginPath();x.ellipse(r()*W,hor+16+r()*(H-hor),6+r()*22,2+r()*5,0,0,TAU);x.fill()}
@@ -33,17 +36,16 @@ function build(lvl){const L=look(lvl),D=V.dpr,k=[V.w,V.h,D,L.n,V.c].join();if(k=
  if(!V.land){for(let i=0;i<9;i++){const y=V.oy+V.c*(.75+i*1.1);const gap=x0;if(gap>V.c*.55){for(let q=0;q<Math.floor(gap/(V.c*1.1))+1;q++){list.push([x0-V.c*(.75+q*1.15)-r()*8,y+r()*18]);list.push([x1+V.c*(.75+q*1.15)+r()*8,y+r()*18])}}}
   for(let i=0;i<5;i++)if(H-V.oy-V.fh>90)list.push([W*(i+.2+r()*.6)/5,V.oy+V.fh+V.c*(1.1+r()*.6)])}
 
- const ft=V.land?1e9:V.footY-28*V.u;list.filter(q=>q[1]<ft).sort((a,b)=>a[1]-b[1]).forEach(q=>tree(x,L.deco,q[0],q[1],ds*(q[2]||1)));
+ const ft=V.land?1e9:V.footY-28*V.u;list.filter(q=>q[1]<ft).sort((a,b)=>a[1]-b[1]).forEach((q,i)=>tree(x,L.deco,q[0],q[1],ds*(q[2]||1),i*7+(i>>2)));
  // двір: шахівниця з товстим краєм
  const m=V.c*.13,X=V.ox-m,Y=V.oy-m,WW=V.fw+2*m,HH=V.fh+2*m,rad=V.c*.34;
- x.fillStyle='rgba(12,8,28,.35)';x.beginPath();rr(x,X-3,Y+V.c*.16,WW+6,HH+4,rad);x.fill();
- x.fillStyle=L.rim;x.beginPath();rr(x,X-2,Y,WW+4,HH+V.c*.12,rad);x.fill();x.fillStyle=L.edge;x.beginPath();rr(x,X-2,Y-2,WW+4,HH+2,rad);x.fill();
+ x.fillStyle=dark(L.edge);x.beginPath();rr(x,X-2,Y-2,WW+4,HH+2+V.c*.11,rad);x.fill();x.fillStyle=L.edge;x.beginPath();rr(x,X-2,Y-2,WW+4,HH+2,rad);x.fill();
  x.save();x.beginPath();rr(x,V.ox-1,V.oy-1,V.fw+2,V.fh+2,rad*.75);x.clip();x.fillStyle=L.a;x.fillRect(V.ox-2,V.oy-2,V.fw+4,V.fh+4);const nx=Math.round(V.fw/V.c),ny=Math.round(V.fh/V.c);
  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){if((i+j)&1){x.fillStyle=L.b;x.fillRect(V.ox+i*V.c,V.oy+j*V.c,V.c,V.c)}
   if(r()<.5){x.strokeStyle=r()<.5?'rgba(255,255,255,.10)':'rgba(0,0,0,.12)';x.lineWidth=1.5;x.lineCap='round';const a=V.ox+(i+.15+r()*.7)*V.c,b=V.oy+(j+.2+r()*.7)*V.c;x.beginPath();x.moveTo(a-3,b-4);x.lineTo(a,b);x.lineTo(a+3,b-5);x.stroke()}}
  g=x.createLinearGradient(0,V.oy,0,V.oy+V.c*.5);g.addColorStop(0,'rgba(10,8,30,.22)');g.addColorStop(1,'rgba(10,8,30,0)');x.fillStyle=g;x.fillRect(V.ox,V.oy,V.fw,V.c*.5);x.restore();
  // м'яка тінь під верхньою й нижньою смугою, щоб написи читались
- g=x.createLinearGradient(0,0,0,V.sa.t+60);g.addColorStop(0,'rgba(18,12,40,.5)');g.addColorStop(1,'rgba(18,12,40,0)');x.fillStyle=g;x.fillRect(0,0,W,V.sa.t+60);
+ if(!V.land){g=x.createLinearGradient(0,0,0,V.sa.t+60);g.addColorStop(0,'rgba(18,12,40,.5)');g.addColorStop(1,'rgba(18,12,40,0)');x.fillStyle=g;x.fillRect(0,0,W,V.sa.t+60);}
  return bg}
 // погода поверх тла, рахується від часу, без жодного стану
 function air(x,lvl,t,calm){const L=look(lvl),W=V.w,H=V.h;if(calm||G.slow)return;const n=L.air==='rain'?46:16;

@@ -17,7 +17,7 @@ function hairBack(x,s,c){const{sh,el,rr}=A();
  if(s===9)both(q=>sh(x,c,el(q*.27,-.17,.115)))}
 function hairFront(x,s,c){const{sh,el}=A();
  const cap=(d,ex)=>sh(x,c,x=>{x.moveTo(-.272,-.0);x.bezierCurveTo(-.31,-.37,.31,-.37,.272,-.0);ex(x);x.closePath()},.04);
- if(s===0)sh(x,c,x=>{x.moveTo(-.27,-.03);const n=9;for(let i=0;i<=n;i++){const a=Math.PI*(1.03+i*.94/n);x.lineTo(Math.cos(a)*(i%2?.4:.27),Math.sin(a)*(i%2?.4:.25)-.02)}x.quadraticCurveTo(.12,-.15,0,-.1);x.quadraticCurveTo(-.12,-.15,-.27,-.03);x.closePath()},.04);
+ if(s===0)sh(x,c,x=>{x.moveTo(-.27,-.03);const n=8;for(let i=0;i<=n;i++){const a=Math.PI*(1.03+i*.94/n);x.lineTo(Math.cos(a)*(i%2?.4:.27),Math.sin(a)*(i%2?.4:.25)-.02)}x.quadraticCurveTo(.12,-.15,0,-.1);x.quadraticCurveTo(-.12,-.15,-.27,-.03);x.closePath()},.04);
  if(s===1)cap(0,x=>{x.quadraticCurveTo(.2,-.17,0,-.2);x.quadraticCurveTo(-.2,-.17,-.272,0)});
  if(s===2)cap(0,x=>{x.quadraticCurveTo(.22,-.12,.12,-.15);x.quadraticCurveTo(-.08,-.02,-.2,-.09);x.quadraticCurveTo(-.24,-.06,-.272,0)});
  if(s===3)sh(x,0,x=>{x.moveTo(-.03,-.24);x.quadraticCurveTo(-.08,-.38,.05,-.39);x.moveTo(.03,-.24);x.quadraticCurveTo(.07,-.33,.15,-.31)},.04,c);
@@ -60,7 +60,7 @@ function person(x,c,id,o){o=o||{};const{sh,el,H,emblem}=A(),h=H(c),s=SK[spec(id)
  sh(x,'#fff7e6',el(0,.16,.105),0);x.save();x.translate(0,.165);emblem(x,c,.075,h.d);x.restore();
  if(!up){if(o.helm){x.save();x.translate(.27,.17);x.scale(.62,.62);x.rotate(.15);A().blit(x,A().helm('',c));x.restore()}both(arm)}
  // хустка кольорів блазня: тепер свій
- if(o.own!==0){sh(x,'#ff3f86',x=>{x.moveTo(-.17,-.035);x.quadraticCurveTo(0,.07,.17,-.035);x.lineTo(.15,.03);x.quadraticCurveTo(0,.12,-.15,.03);x.closePath()},.032);sh(x,'#ffd23e',x=>{x.moveTo(.08,.05);x.lineTo(.2,.15);x.lineTo(.09,.17);x.closePath()},.028)}
+ if(o.own!==0){sh(x,'#ff3f86',x=>{x.moveTo(-.17,-.035);x.quadraticCurveTo(0,.07,.17,-.035);x.lineTo(.15,.03);x.quadraticCurveTo(0,.12,-.15,.03);x.closePath()},.032)}
  x.save();x.translate(0,-.2);x.rotate(o.tilt||0);head(x,c,id,o);x.restore();x.restore()}
 const O={person,head,spec,NAMES};(g.PID=g.PID||{}).Oblychchya=O;
 })(typeof globalThis!=='undefined'?globalThis:this);

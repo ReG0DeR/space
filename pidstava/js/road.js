@@ -19,7 +19,7 @@ const falls=e=>e.reduce((a,x)=>a+(x.t==='fall'?1:0),0);
 // шукає поле шматочками; віддає рівень
 const FIRST={s:[5,4,3],w:2,S:1,x:0,n:'За троном'};
 // після п'ятнадцятого поля до теми додається ще хтось, щоб дорога не ходила колом
-const PLUS=[null,{w:2,n:' під мурами'},{B:1,n:' з барилом'},{Z:2,n:' уві сні'},{A:1,n:' з арбалетом'},{H:1,n:' верхи'}];
+const PLUS=[null,{w:2,n:' під стінами'},{B:1,n:' з бочкою'},{Z:2,n:' уві сні'},{A:1,n:' з арбалетом'},{H:1,n:' верхи'}];
 const vary=(t,k)=>{const p=PLUS[k%PLUS.length];if(!p)return t;const o={...t,n:t.n+p.n};for(const q in p)if(q!=='n')o[q]=(o[q]||0)+p[q];return o};
 function*find(n,k0){const hard=n%3===0,t=vary(hard?TH[(n/3-1)%TH.length]:n===1?FIRST:T[(n-1)%T.length],hard||n<16?0:1+(n-16+Math.floor((n-16)/15))%5);let best=null,bs=-1;for(let k=k0||0;k<(k0!==undefined?k0+1:hard?400:260);k++){const L=make(n*9973+k*31,t);if(k%2===0)yield;if(!L)continue;let s=R.init(L);const cap=hard?4000:t.K?1500:2500;const g=G.Solver.bfs({...L,taps:hard?4:3},s,cap,0);let q;for(;;){q=g.next();if(q.done)break;yield}const sol=q.value;if(k0!==undefined){if(sol)return fin(L,sol,n,k,t);return null}if(!sol||sol.length<(hard?3:2))continue;
   let ok=true,last=0,first=0,gap=9;for(const i of sol){const[z,e,gs]=R.tap(L,s,i);gap=Math.min(gap,...gs);last=falls(e);if(!first)first=last;s=z}
