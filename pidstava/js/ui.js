@@ -44,7 +44,7 @@ const U={begin(){hits=[]},
   else if(n==='calm'){x.lineWidth=.24;for(const y of[-.45,.0,.45]){x.moveTo(-.8,y);x.quadraticCurveTo(-.4,y-.3,0,y);x.quadraticCurveTo(.4,y+.3,.8,y)}x.stroke()}
   else if(n==='lock'){x.lineWidth=.24;x.arc(0,-.2,.4,Math.PI,0);x.stroke();x.beginPath();rr(x,-.62,-.15,1.24,.95,.2);x.fill()}
   else if(n==='next'){x.lineWidth=.36;x.moveTo(-.7,0);x.lineTo(.6,0);x.moveTo(.1,-.55);x.lineTo(.68,0);x.lineTo(.1,.55);x.stroke()}
-  else if(n==='whistle'){x.lineWidth=.22;x.arc(.2,.2,.5,0,TAU);x.moveTo(-.2,-.15);x.lineTo(-.95,-.3);x.lineTo(-.95,-.65);x.lineTo(.4,-.45);x.stroke();x.beginPath();x.arc(.2,.2,.16,0,TAU);x.fill()}
+  else if(n==='whistle'){x.translate(.04,.12);x.scale(1.12,1.12);x.moveTo(-.95,-.42);x.lineTo(-.3,-.42);x.lineTo(-.14,-.12);x.lineTo(.02,-.42);x.lineTo(.3,-.42);x.arc(.3,.16,.58,-Math.PI/2,Math.PI*.98);x.lineTo(-.34,.02);x.lineTo(-.95,.02);x.closePath();x.moveTo(.5,.16);x.arc(.3,.16,.2,0,TAU,true);x.fill('evenodd');x.lineWidth=.17;x.beginPath();x.moveTo(-.14,-.62);x.lineTo(-.14,-.98);x.moveTo(-.5,-.62);x.lineTo(-.68,-.9);x.moveTo(.22,-.62);x.lineTo(.4,-.9);x.stroke()}
   else if(n==='trade'){x.lineWidth=.26;x.moveTo(-.8,-.35);x.lineTo(.55,-.35);x.moveTo(.8,.35);x.lineTo(-.55,.35);x.stroke();x.beginPath();x.moveTo(.95,-.35);x.lineTo(.4,-.75);x.lineTo(.4,.05);x.closePath();x.moveTo(-.95,.35);x.lineTo(-.4,-.05);x.lineTo(-.4,.75);x.closePath();x.fill()}
   else if(n==='ask'){x.lineWidth=.34;x.arc(0,-.32,.46,Math.PI*1.02,Math.PI*2.35);x.quadraticCurveTo(.02,.05,0,.32);x.stroke();x.beginPath();x.arc(0,.8,.2,0,TAU);x.fill()}
   else if(n==='check'){x.lineWidth=.36;x.moveTo(-.65,.05);x.lineTo(-.15,.55);x.lineTo(.75,-.5);x.stroke()}

@@ -1,12 +1,15 @@
 // Розв'язувач шматочками: рахує між кадрами, щоб телефон не завмирав. Питає правила, своїх не має.
 (function(G){
 'use strict';const R=G.R;const memo=new Map();let job=null;
-function*bfs(L,s0,cap,tricks){const depth=L.taps?L.taps-s0.taps:9,M={...L,taps:0};let fr=[[{...s0,over:null,tr:tricks?s0.tr:0},[]]],n=0;const seen=new Set();
- for(let d=0;d<depth;d++){const nx=[];if(tricks&&M.trick==='ob')for(const[s,p]of fr.slice())if(s.tr)for(const m of R.acts(M,s))if(Array.isArray(m)){fr.push([R.act(M,s,m)[0],p.concat([m])]);if(fr.length%40===0)yield}
+function*bfs(L,s0,cap,tricks,dr){const depth=L.taps?L.taps-s0.taps:9,M={...L,taps:0};let fr=[[{...s0,over:null,tr:tricks?s0.tr:0,dr:dr?s0.dr:0},[]]],n=0;const seen=new Set();
+ for(let d=0;d<depth;d++){const nx=[];if(dr)for(const[s,p]of fr.slice())if(s.dr)for(const m of R.friends(M,s)){fr.push([R.friend(M,s,m)[0],p.concat([m])]);if(fr.length%40===0)yield}
+  if(tricks&&M.trick==='ob')for(const[s,p]of fr.slice())if(s.tr)for(const m of R.acts(M,s))if(Array.isArray(m)){fr.push([R.act(M,s,m)[0],p.concat([m])]);if(fr.length%40===0)yield}
   for(const[s,p]of fr)for(const m of tricks?R.acts(M,s):R.legal(M,s)){if(m[0]==='ob')continue;const[z]=R.act(M,s,m);if(z.over==='win')return p.concat([m]);n++;if(n%12===0)yield;if(z.over)continue;if(n>cap)return undefined;if(d<depth-1){const k=R.key(z);if(!seen.has(k)){seen.add(k);nx.push([z,p.concat([m])])}}}fr=nx;if(!fr.length)return null}return null}
 // спершу шукаємо без фокусів героя, тоді з ними
-function*find(L,s){const r=yield*bfs(L,s,45000,0);return r===null&&s.tr&&L.trick?yield*bfs(L,s,45000,1):r}
-const kk=(L,s)=>L.id+(L.trick||'')+'|'+L.taps+'|'+s.taps+'|'+R.key(s);
+function*find(L,s){let r=yield*bfs(L,s,45000,0);if(r===null&&s.tr&&L.trick)r=yield*bfs(L,s,45000,1);
+ // друг останній: якщо можна й без нього, лампа веде без нього
+ if(r===null&&s.dr&&L.dr){r=yield*bfs(L,s,45000,0,1);if(r===null&&s.tr&&L.trick)r=yield*bfs(L,s,45000,1,1)}return r}
+const kk=(L,s)=>L.id+(L.trick||'')+(L.dr||'')+'|'+L.taps+'|'+s.taps+'|'+R.key(s);
 const S={bfs,find,
  // відповідь у пам'яті: список дотиків, null нема, undefined не знаємо
  get:(L,s)=>memo.get(kk(L,s)),known:(L,s)=>memo.has(kk(L,s)),

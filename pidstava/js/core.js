@@ -29,7 +29,10 @@ const V={w:390,h:664,dpr:2,sa:{t:0,r:0,b:0,l:0},land:false,c:50,ox:0,oy:0,
    const fh=V.c*9,free=ah-V.c*9.35;V.ox=(w-V.c*7)/2;V.oy=sa.t+8*u+V.head+V.chips+V.c*.42+Math.max(0,free*.55);V.fw=V.c*7;V.fh=fh;
    V.px=sa.l+10;V.pw=w-sa.l-sa.r-20;V.chipY=V.oy-V.c*.52-V.chips*.5-2;V.footY=h-Math.max(sa.b,10)-V.foot*.5-2;V.headY=sa.t+8+V.head/2;
    const m=Math.max(0,(w-700)/2);V.px+=m;V.pw-=2*m}
-  else{const side=clamp(w*.25,150,280);V.side=side;V.c=Math.floor(Math.min((w-sa.l-sa.r-side-16)/9,(h-sa.t-sa.b-14)/7.5,92));V.fw=V.c*9;V.fh=V.c*7;
+  else{const side=clamp(w*.25,150,280);V.side=side;
+   // велике вікно на комп'ютері: поле більше, а поле й табличка тримаються разом посередині; зайва ширина йде в береги, краєвид тягнеться на все вікно
+   if(h>=560){const m=Math.max(0,(w-sa.l-sa.r-side-40-Math.min((h-sa.t-sa.b-14)/7.5,118)*9)/2);V.sa=sa={...sa,l:sa.l+m,r:sa.r+m}}
+   V.c=Math.floor(Math.min((w-sa.l-sa.r-side-16)/9,(h-sa.t-sa.b-14)/7.5,h>=560?118:92));V.fw=V.c*9;V.fh=V.c*7;
    const aw=w-sa.l-sa.r-side;V.ox=sa.l+Math.max(4,(aw-V.fw)/2);V.oy=sa.t+Math.max(V.c*.42,(h-sa.t-sa.b-V.fh)/2+V.c*.14);V.px=w-sa.r-side+4;V.pw=side-14;V.headY=sa.t+10+V.head/2;V.chipY=V.headY+V.head+10*u}
   V.cx=V.ox+V.fw/2;V.cy=V.oy+V.fh/2},
  X:(x,y)=>V.ox+((V.land?y:x)+.5)*V.c,
@@ -49,6 +52,7 @@ const S={d:blank(),ok:true,
    if(Array.isArray(q.band))b.band=q.band.filter(x=>x&&Number.isInteger(x.p)&&Number.isInteger(x.c)).slice(0,400).map(x=>({p:x.p,c:x.c,l:x.l|0}));
    if(q.set&&typeof q.set==='object')for(const k in b.set)if(k in q.set)b.set[k]=q.set[k]?1:0;
    if(q.seen&&typeof q.seen==='object')for(const k in q.seen)b.seen[k]=1;
+   if(q.selo&&typeof q.selo==='object')b.selo={n:int(q.selo.n,0,1e6,0),v:int(q.selo.v,0,1e6,0)};
    if(q.end&&typeof q.end==='object')b.end={n:int(q.end.n,1,1e6,1),k:int(q.end.k,0,9999,-1)};
    if(q.game&&typeof q.game==='object'&&Array.isArray(q.game.t)&&q.game.t.length<30&&q.game.t.every(m=>Number.isInteger(m)||Array.isArray(m)&&m.length<4))b.game={l:int(q.game.l,1,1e6,0),t:q.game.t,h:q.game.h|0,x:q.game.x|0,r:q.game.r?1:0,e:q.game.e?1:0}}}catch(e){}
   S.d=b;return b},

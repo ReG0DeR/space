@@ -8,11 +8,12 @@
 //  trick: 'sv' свисток | 'ob' обмін: фокус героя, раз на рівень. name: іменна людина. jo у стані: хто перейшов до героя
 //  c: дім 0..4 (чернець -1, друг -2, бочка -1)
 //  k: нема лучник | S щитник | H вершник | A арбалетник | Z соня | M чернець | K король | F звʼязаний друг | B бочка
+//  goal: мета, інша ніж «прибери всіх» (розділ МЕТИ нижче). Нема goal, усе як було
 //  hp: скільки стріл тримає король (1..3).  love: спільний номер пари закоханих.  old:1 вимикає правило одинака (лише для звірки з першою версією)
 const W=7,H=9,R=.38,BLAST=1.5;
 const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function init(L){return{live:L.u.map(()=>true),sh:L.u.map(u=>u.k==='S'),zz:L.u.map(u=>u.k==='Z'),hp:L.u.map(u=>u.k==='K'?u.hp||1:0),pos:L.u.map(u=>[u.x,u.y]),hero:L.hero.slice(),taps:0,tr:L.trick?1:0,jo:[],over:null}}
-const clone=s=>({live:s.live.slice(),sh:s.sh.slice(),zz:s.zz.slice(),hp:s.hp.slice(),pos:s.pos.slice(),hero:s.hero.slice(),taps:s.taps,tr:s.tr,jo:s.jo.slice(),over:s.over});
+function init(L){return{live:L.u.map(u=>!u.sp),sh:L.u.map(u=>u.k==='S'),zz:L.u.map(u=>u.k==='Z'),hp:L.u.map(u=>u.k==='K'?u.hp||1:0),pos:L.u.map(u=>[u.x,u.y]),hero:L.hero.slice(),taps:0,tr:L.trick?1:0,dr:L.dr?1:0,ov:null,jo:[],over:null}}
+const clone=s=>({live:s.live.slice(),sh:s.sh.slice(),zz:s.zz.slice(),hp:s.hp.slice(),pos:s.pos.slice(),hero:s.hero.slice(),taps:s.taps,tr:s.tr,dr:s.dr,ov:s.ov,jo:s.jo.slice(),over:s.over});
 const isFoe=u=>u.k!=='B'&&u.k!=='F';
 const isMan=isFoe;
 const archer=u=>!'BMKF'.includes(u.k||'-');
@@ -24,12 +25,18 @@ function line(L,s,a,b,skip){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,r=[];i
 const block=(L,s,a,b,skip)=>line(L,s,a,b,skip)[0]||null;
 // найближчий із списку до точки; нічия: вищий на екрані, потім лівіший. G збирає відрив від другого
 function nearest(s,ids,p,G){let b=-1,bd=99,sd=99;for(const i of ids){const d=D(s.pos[i],p);if(d<bd-1e-9||Math.abs(d-bd)<1e-9&&(s.pos[i][1]<s.pos[b][1]||s.pos[i][1]===s.pos[b][1]&&s.pos[i][0]<s.pos[b][0])){sd=bd;bd=d;b=i}else if(d<sd)sd=d}if(G&&b>=0)G.push(sd-bd);return b}
-const canTap=(L,s,x)=>!s.over&&s.live[x]&&isFoe(L.u[x])&&L.u[x].k!=='K';
+// ---- МЕТИ ---- L.goal={k, ...}
+//  want {i}: перемога, щойно людина i перейшла до героя; впала, то програш
+//  gate {at:[x,y], r}: герой має стати поруч із ворітьми (до 1.5 клітинки); мінятись може лише з тими, хто не далі r. Хто стоїть поруч (не далі r) у мить перемоги, іде з ним
+//  walk {i, path:[[x,y]...]}: звʼязаний друг i щоходу робить крок шляхом, якщо клітинка вільна; дійшов до кінця, то перемога; зачепили, то програш
+//  dawn {n}: протриматись n ходів. Нема з ким мінятись раніше, то програш. Після n ходів усі, хто вцілів, переходять до героя
+const near=(L,s,x)=>!L.goal||L.goal.k!=='gate'||D(s.hero,s.pos[x])<=L.goal.r+1e-9;
+const canTap=(L,s,x)=>!s.over&&s.live[x]&&isFoe(L.u[x])&&L.u[x].k!=='K'&&near(L,s,x);
 const legal=(L,s)=>L.u.map((_,i)=>i).filter(i=>canTap(L,s,i));
 const men=(L,s)=>L.u.reduce((a,u,i)=>a+(s.live[i]&&isFoe(u)?1:0),0);
 // дотик по x. Повертає [стан, події, відриви «найближчий проти другого»]
 // F: свисток, першим стріляє саме F (лише з canWhistle)
-function tap(L,s0,x,F=-1){const s=clone(s0),ev=[],gap=[],U=L.u;s.taps++;const O=s.hero,X=s.pos[x];s.hero=X;s.pos[x]=O;ev.push({t:'swap',x,from:X,to:O});
+function tap(L,s0,x,F=-1){const s=clone(s0),ev=[],gap=[],U=who(L,s);s.taps++;const O=s.hero,X=s.pos[x];s.hero=X;s.pos[x]=O;ev.push({t:'swap',x,from:X,to:O});
  const can=i=>archer(U[i])&&!s.zz[i],mst=i=>can(i)||U[i].k==='K';// король сам не починає, але мстить за свій дім
  const ids=f=>U.map((_,i)=>i).filter(i=>s.live[i]&&f(U[i],i));
  let friend=false,king=false;
@@ -70,23 +77,61 @@ function tap(L,s0,x,F=-1){const s=clone(s0),ev=[],gap=[],U=L.u;s.taps++;const O=
   else{if(U[v].c===U[sh].c){ev.push({t:'sorry',a:sh,i:v});break}
    next=nearest(s,ids((u,i)=>i!==sh&&mst(i)&&u.c===U[v].c),s.pos[v],gap);if(next<0){ev.push({t:'calm',c:U[v].c});break}ev.push({t:'angry',i:next,v})}
   tgt=sh;sh=next}
+ const g0=L.goal,men0=g0?men(L,s):0;
  // 3. кінець: упав останній король, усі живі кидають луки й ідуть до героя. На полі без короля йде до героя той, хто лишився сам на весь дім
  const kings=ids(u=>u.k==='K').length,had=U.some(u=>u.k==='K');
  if(!friend&&!L.old&&!kings){const arm=ids(u=>archer(u)),cnt={};arm.forEach(i=>(cnt[U[i].c]=cnt[U[i].c]||[]).push(i));
   const g=had?arm.slice():Object.values(cnt).filter(a=>a.length===1).map(a=>a[0]);if(g.length===arm.length)ids(u=>u.k==='M').forEach(i=>g.push(i));
   if(g.length){g.forEach(i=>{s.live[i]=false;s.jo.push(i)});L.u.forEach((u,i)=>{if(u.k==='F'&&s.live[i]&&!men(L,s)){s.live[i]=false;s.jo.push(i);g.push(i)}});ev.push({t:'join',ids:g,...(had?{king:1}:{})})}}
- if(friend)s.over='lose';else if(!men(L,s))s.over='win';
+ let why;if(g0)why=aim(L,s,g0,men0,friend,ev);
+ if(friend)s.over='lose';else if(s.over);else if(!men(L,s))s.over='win';
  else if(L.taps&&s.taps>=L.taps||!legal(L,s).length)s.over='lose';
- if(s.over)ev.push({t:s.over,...(friend?{friend:1}:{})});return[s,ev,gap]}
+ if(s.over)ev.push({t:s.over,...(friend?{friend:1}:{}),...(why?{goal:why}:{})});return[s,ev,gap]}
+// чи досягнуто мети: ставить s.over, віддає назву мети
+function aim(L,s,g,men0,friend,ev){if(friend)return;const free=p=>!(s.hero[0]===p[0]&&s.hero[1]===p[1])&&!L.u.some((u,i)=>s.live[i]&&s.pos[i][0]===p[0]&&s.pos[i][1]===p[1]);
+ if(g.k==='want'){if(s.jo.includes(g.i))s.over='win';else if(!s.live[g.i])s.over='lose';else return;return'want'}
+ const clear=!men(L,s),put=q=>{const j=ev.length&&ev.at(-1).t==='join'?ev.length-1:ev.length;ev.splice(j,0,...q)}; // поле чисте: дорога вільна, до мети доходять самі
+ if(g.k==='gate'){if(D(s.hero,g.at)<=1.5){const a=L.u.map((_,i)=>i).filter(i=>s.live[i]&&isMan(L.u[i])&&D(s.pos[i],s.hero)<=g.r+1e-9);s.over='win';ev.push({t:'gate'});if(a.length){a.forEach(i=>{s.live[i]=false;s.jo.push(i)});ev.push({t:'join',ids:a,gate:1})}return'gate'}if(clear){s.hero=[[3,0],[2,0],[4,0]].find(p=>!(L.w||[]).some(w=>w+''===p+'')&&(L.u.every((u,i)=>!s.live[i]||s.pos[i]+''!==p+'')))||s.hero;s.over='win';put([{t:'gate',clear:1,to:s.hero.slice()}]);return'gate'}return}
+ if(g.k==='walk'){if(clear){const q=g.path.slice(g.path.findIndex(p=>p+''===s.pos[g.i]+'')+1).filter(p=>p+''!==s.hero+'');if(q.length)s.pos[g.i]=q.at(-1).slice();put(q.map(p=>({t:'walk',i:g.i,to:p.slice(),clear:1})));if(s.live[g.i]){s.live[g.i]=false;s.jo.push(g.i);ev.push({t:'join',ids:[g.i],walk:1})}s.over='win';return'walk'}if(!s.live[g.i])return;const P=s.pos[g.i],k=g.path.findIndex(p=>p[0]===P[0]&&p[1]===P[1]),q=g.path[k+1];if(q&&free(q)){s.pos[g.i]=q.slice();ev.push({t:'walk',i:g.i,to:q.slice()});if(k+2===g.path.length){s.over='win';s.live[g.i]=false;s.jo.push(g.i);ev.push({t:'join',ids:[g.i],walk:1});return'walk'}}else if(q)ev.push({t:'stay',i:g.i});return}
+ if(g.k==='dawn'){if(s.taps>=g.n&&men0){const a=L.u.map((_,i)=>i).filter(i=>s.live[i]&&isMan(L.u[i]));if(a.length){a.forEach(i=>{s.live[i]=false;s.jo.push(i)});ev.push({t:'join',ids:a,dawn:1})}s.over='win';return'dawn'}if(!men(L,s)){s.over='lose';return'dawn'}}}
 // свисток: кого можна покликати, коли підставляєш x
 const canWhistle=(L,s,x)=>s.tr&&L.trick==='sv'?L.u.map((_,i)=>i).filter(i=>i!==x&&s.live[i]&&archer(L.u[i])&&!s.zz[i]&&!block(L,s,s.pos[i],s.hero,[i,x])):[];
 // обмін: двоє чужих міняються місцями, ніхто не стріляє, дотик не витрачається
 const canTrade=(L,s,i)=>s.tr&&L.trick==='ob'&&canTap(L,s,i);
 function trade(L,s0,a,b){const s=clone(s0);s.tr=0;[s.pos[a],s.pos[b]]=[s.pos[b],s.pos[a]];return[s,[{t:'trade',a,b}],[]]}
+// ---- ДРУГ ---- L.dr: ключ фокуса з js/gurt.js, рівень готує arm(L,ключ). Раз на рівень, ходу не забирає, ніхто не стріляє.
+//  ['yush',i] юшка: найближчий до героя лицар переходить до нього | ['vizo',x,y] віз: герой переїздить на вільне місце до двох кроків
+//  ['koly',i] засинає, як соня | ['bary',x,y] барило на вільне місце | ['shch',i] щит | ['mlyn',i] летить геть від героя, доки не впреться
+//  ['farb',i] стає такого кольору, як чужий сусід упритул (вгорі, збоку чи внизу) | ['svat',a,b] двоє сусідів різних кольорів закохані
+//  у стані: dr чи є ще фокус, ov {i:{c,love}} нові кольори й пари. Барило лежить у L.u запасом із sp:1
+//  іменних і людину з мети юшка не кличе: по них є свої рівні
+const arm=(L,dr)=>dr?{...L,dr,u:dr==='bary'&&!L.u.some(u=>u.sp)?L.u.concat({x:-9,y:-9,c:-1,k:'B',sp:1}):L.u}:L;
+const who=(L,s)=>s.ov?L.u.map((u,i)=>s.ov[i]?{...u,...s.ov[i]}:u):L.u;
+const empty=(L,s,x,y)=>x>=0&&x<W&&y>=0&&y<H&&!(s.hero[0]===x&&s.hero[1]===y)&&!(L.w||[]).some(w=>w[0]===x&&w[1]===y)&&!L.u.some((_,i)=>s.live[i]&&s.pos[i][0]===x&&s.pos[i][1]===y);
+const cells=(L,s,r)=>{const o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(empty(L,s,x,y)&&D([x,y],s.hero)<=r)o.push([x,y]);return o};
+// куди штовхає млин: уздовж довшої осі від героя, до перешкоди
+function shove(L,s,i){const p=s.pos[i],dx=p[0]-s.hero[0],dy=p[1]-s.hero[1],d=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];let q=p;while(empty(L,s,q[0]+d[0],q[1]+d[1]))q=[q[0]+d[0],q[1]+d[1]];return q}
+const pairs=(L,s,f)=>{const U=who(L,s),o=[];for(let a=0;a<U.length;a++)if(s.live[a]&&archer(U[a]))for(let b=0;b<U.length;b++)if(b!==a&&s.live[b]&&U[a].c!==U[b].c&&D(s.pos[a],s.pos[b])<=1.5&&f(U,a,b,o))o.push([a,b]);return o};
+const one=(L,s,f)=>L.u.map((_,i)=>i).filter(i=>s.live[i]&&f(L.u[i],i)).map(i=>[i]);
+const put=(s,i,o)=>{s.ov={...s.ov,[i]:{...(s.ov||{})[i],...o}}};
+// від кого фарба: найближчий лицар чи король іншого кольору
+function hue(L,s,a){const U=who(L,s);return nearest(s,U.map((_,i)=>i).filter(i=>s.live[i]&&(archer(U[i])||U[i].k==='K')&&U[i].c!==U[a].c),s.pos[a])}
+const FR={
+ yush:{can:(L,s)=>{const i=nearest(s,one(L,s,(u,i)=>archer(u)&&!u.name&&!(L.goal&&L.goal.i===i)).map(q=>q[0]),s.hero);return i<0?[]:[[i]]},go(L,s,i){s.live[i]=false;s.sh[i]=false;s.jo.push(i)}},
+ vizo:{can:(L,s)=>cells(L,s,2.3),go(L,s,x,y){s.hero=[x,y]}},
+ koly:{can:(L,s)=>one(L,s,(u,i)=>archer(u)&&!s.zz[i]),go(L,s,i){s.zz[i]=true}},
+ bary:{can:(L,s)=>cells(L,s,99),go(L,s,x,y){const i=L.u.findIndex(u=>u.sp);s.live[i]=true;s.pos[i]=[x,y]}},
+ shch:{can:(L,s)=>one(L,s,(u,i)=>archer(u)&&!s.zz[i]&&!s.sh[i]),go(L,s,i){s.sh[i]=true}},
+ mlyn:{can:(L,s)=>one(L,s,(u,i)=>isFoe(u)&&u.k!=='K'&&shove(L,s,i)!==s.pos[i]),go(L,s,i){s.pos[i]=shove(L,s,i)}},
+ farb:{can:(L,s)=>one(L,s,(u,i)=>archer(u)&&hue(L,s,i)>=0&&D(s.pos[i],s.pos[hue(L,s,i)])<=1.01),go(L,s,a){put(s,a,{c:who(L,s)[hue(L,s,a)].c})}},
+ svat:{can:(L,s)=>pairs(L,s,(U,a,b)=>a>b&&archer(U[b])&&!U[a].love&&!U[b].love),go(L,s,a,b){put(s,a,{love:99});put(s,b,{love:99})}}};
+// усі ходи друга з цього стану
+const friends=(L,s)=>s.dr&&!s.over&&FR[L.dr]?FR[L.dr].can(L,s).map(q=>[L.dr,...q]):[];
+function friend(L,s0,m){const s=clone(s0);s.dr=0;FR[m[0]].go(L,s,m[1],m[2]);return[s,[{t:'druh',k:m[0],a:m[1],b:m[2],...(m[0]==='mlyn'?{to:s.pos[m[1]]}:m[0]==='farb'?{b:hue(L,s0,m[1]),c:who(L,s)[m[1]].c}:{})},...(m[0]==='yush'?[{t:'join',ids:[m[1]]}]:[])],[]]}
 // хід: число = дотик; ['sv',x,F] = свисток і дотик; ['ob',a,b] = обмін
-const act=(L,s,m)=>Array.isArray(m)?m[0]==='sv'?tap(L,s,m[1],m[2]):trade(L,s,m[1],m[2]):tap(L,s,m);
+const act=(L,s,m)=>Array.isArray(m)?FR[m[0]]?friend(L,s,m):m[0]==='sv'?tap(L,s,m[1],m[2]):trade(L,s,m[1],m[2]):tap(L,s,m);
 function acts(L,s){const t=legal(L,s),r=t.slice();if(s.tr&&!s.over){if(L.trick==='sv')for(const x of t)for(const f of canWhistle(L,s,x))r.push(['sv',x,f]);if(L.trick==='ob')for(let i=0;i<t.length;i++)for(let j=0;j<i;j++)r.push(['ob',t[i],t[j]])}return r}
-const key=s=>s.live.map(v=>v?1:0).join('')+s.sh.map(v=>v?1:0).join('')+s.zz.map(v=>v?1:0).join('')+s.tr+'t'+s.hero+'h'+s.hp.join('')+'|'+s.pos.map((p,i)=>s.live[i]?p:'').join(';');
+const key=s=>s.live.map(v=>v?1:0).join('')+s.sh.map(v=>v?1:0).join('')+s.zz.map(v=>v?1:0).join('')+s.tr+'t'+s.hero+'h'+s.hp.join('')+'|'+s.pos.map((p,i)=>s.live[i]?p:'').join(';')+(s.dr?'d':'')+(s.ov?'o'+JSON.stringify(s.ov):'');
 // найкоротший шлях до перемоги. Повертає список дотиків, null нема в межах depth, undefined вперлись у ліміт
 // want: номер людини, яка має перейти до героя. Обмін дотиком не рахується
 function solve(L,s0=init(L),{depth=L.taps?L.taps-s0.taps:9,cap=60000,want=-1}={}){const M={...L,taps:0};let fr=[[s0,[]]],n=0;const seen=new Set();
@@ -96,5 +141,5 @@ function solve(L,s0=init(L),{depth=L.taps?L.taps-s0.taps:9,cap=60000,want=-1}={}
 // «Назад, де ще не пізно»: hist це стани від початку рівня; повертає номер останнього, з якого ще можна виграти
 function rescue(L,hist){for(let i=hist.length-1;i>=0;i--){const s={...hist[i],over:null};if(L.taps&&s.taps>=L.taps)continue;if(solve(L,s,{cap:20000})!==null)return i}return 0}
 
-G.R={W,init,isFoe,isMan,archer,block,nearest,canTap,legal,men,tap,canWhistle,canTrade,trade,act,acts,key,solve,rescue,R,BLAST,H};
+G.R={W,init,isFoe,isMan,archer,block,nearest,near,canTap,legal,men,tap,canWhistle,canTrade,trade,arm,who,empty,shove,hue,friends,friend,act,acts,key,solve,rescue,R,BLAST,H};
 })(globalThis.PID=globalThis.PID||{});

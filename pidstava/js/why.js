@@ -4,7 +4,7 @@
 const COL=['руді','сині','фіолетові','зелені','жовті'],GEN=['рудих','синіх','фіолетових','зелених','жовтих'],CNT=['','один','двоє','троє','четверо','п’ятеро','шестеро','семеро','восьмеро','дев’ятеро','десятеро'],NUM=['нуль','один','два','три','чотири','п’ять','шість'];
 const foc=n=>n===1?'хід':n<5?'ходи':'ходів';
 const W={
- text(L,s,friend){const U=L.u,al=U.map((_,i)=>i).filter(i=>s.live[i]);if(friend){const f=U.findIndex((u,i)=>u.k==='F'&&!s.live[i]&&!(s.jo||[]).includes(i));const n=f>=0&&U[f].name;return n?'Зачепили друга: на лінії '+n:'Зачепили друга'}
+ text(L,s,friend){const U=R.who(L,s),al=U.map((_,i)=>i).filter(i=>s.live[i]);if(friend){const f=U.findIndex((u,i)=>u.k==='F'&&!s.live[i]&&!(s.jo||[]).includes(i));const n=f>=0&&U[f].name;return n?'Зачепили друга: на лінії '+n:'Зачепили друга'}
   if(L.must&&s.tr)return L.trick==='ob'?'Сам дотик не врятує. Спершу поміняй двох місцями':'Сам дотик не врятує. Спершу свисни';
   const arm=al.filter(i=>R.archer(U[i])),by={};arm.forEach(i=>by[U[i].c]=(by[U[i].c]||0)+1);const hs=Object.keys(by),king=al.some(i=>U[i].k==='K');
   if(king){if(!arm.length)return'Лишився сам король, і стріляти нікому';const kc=[...new Set(al.filter(i=>U[i].k==='K').map(i=>U[i].c))];if(hs.length===1&&kc.length===1&&+hs[0]===kc[0])return'Лишились самі лицарі короля, а вони в нього не ціляться';return'Короля звідси вже ніяк не дістати'}

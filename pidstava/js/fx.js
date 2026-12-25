@@ -28,8 +28,19 @@ const X={shake:0,sx:0,sy:0,flash:0,flashC:'#fff',dim:0,
  star(x,r){x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;x[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}x.closePath();x.fill()},
  drawPops(x){for(const p of pops){const u=p.t/p.ms;if(p.k==='w'){const s=p.t<150?E.back(p.t/150):1+u*.04,al=u>.75?(1-u)*4:1;x.save();x.globalAlpha=al;const f=p.size*V.u;x.font=G.font(f,800);x.textAlign='center';x.textBaseline='middle';const w=x.measureText(p.s).width+f*.4,k=Math.min(1,(V.w-20)/w);
     const px=clamp(p.x,w*k/2+6,V.w-w*k/2-6);x.translate(px,p.y-u*10);x.rotate(p.rot);x.scale(s*k,s*k);x.lineJoin='round';x.lineWidth=f*.24;x.strokeStyle=p.c2;x.strokeText(p.s,0,f*.05);x.fillStyle=p.c;x.fillText(p.s,0,0);x.restore()}}},
- drawBubbles(x){for(const p of pops)if(p.k==='b'){const u=p.t/p.ms,s=p.t<130?E.back(p.t/130):1,al=u>.85?(1-u)*6.6:1,c=V.c;const a=V.X(p.u.x,p.u.y),b=V.Y(p.u.x,p.u.y)-(p.u.z||0)*c-c*.78;x.save();x.globalAlpha=al;const f=Math.max(14,p.size*V.u);x.font=G.font(f,700);const w=x.measureText(p.s).width+f*1.1,h=f*1.7,px=clamp(a,w/2+9,V.w-w/2-9),py=Math.max(V.sa.t+h/2+4,b-h/2);
-   x.translate(px,py+h/2);x.scale(s,s);x.translate(0,-h/2);x.fillStyle=p.c;x.strokeStyle=G.Art.INK;x.lineWidth=2.4;x.lineJoin='round';const q=clamp(a-px,-w/2+10,w/2-10);x.beginPath();G.Art.rr(x,-w/2,-h/2,w,h,h*.42);x.stroke();x.beginPath();x.moveTo(q-6,h/2-2);x.lineTo(q,h/2+7);x.lineTo(q+6,h/2-2);x.stroke();x.beginPath();G.Art.rr(x,-w/2,-h/2,w,h,h*.42);x.fill();x.beginPath();x.moveTo(q-6,h/2-2);x.lineTo(q,h/2+7);x.lineTo(q+6,h/2-2);x.fill();
+ // місце хмаринки: над головою, збоку чи під ногами, де вона закриває найменше чужих облич. Обираємо раз, щоб не стрибала
+ place(p,a,b,w,h){const c=V.c,B=[V.ox-c*.2,V.oy-c*.12,V.ox+V.fw+c*.2,V.oy+V.fh+c*.1],ov=(X,Y,l,t,r,d)=>Math.max(0,Math.min(X+w/2,r)-Math.max(X-w/2,l))*Math.max(0,Math.min(Y+h/2,d)-Math.max(Y-h/2,t));
+  const up=b-c*.78-h/2,sx=w/2+c*.52,C=[[a,up,0],[a+w*.38,up,.05],[a-w*.38,up,.05],[a+sx,b-c*.3,.12],[a-sx,b-c*.3,.12],[a,b+c*.62+h/2,.16],[a+w*.38,b+c*.62+h/2,.2],[a-w*.38,b+c*.62+h/2,.2],[a,up-c*.5,.22]];let best=null,m=1e9;
+  for(const q of C){const X=w>B[2]-B[0]-8?(B[0]+B[2])/2:clamp(q[0],B[0]+w/2+4,B[2]-w/2-4),Y=clamp(q[1],B[1]+h/2,B[3]-h/2);let n=q[2]*c*c*.4+(Math.abs(X-q[0])+Math.abs(Y-q[1]))*c*.02;
+   for(const u of G.P.u){if(u.st==='gone')continue;const k=u===p.u?2.5:1,x=V.X(u.x,u.y),y=V.Y(u.x,u.y);n+=k*ov(X,Y,x-c*.34,y-c*.8,x+c*.34,y+c*.06)+.2*ov(X,Y,x-c*.3,y+c*.06,x+c*.3,y+c*.34)}
+   if(!G.P.u.includes(p.u))n+=2.5*ov(X,Y,a-c*.34,b-c*.74,a+c*.34,b+c*.06);
+   for(const o of pops)if(o!==p&&o.k==='b'&&o.at)n+=2*ov(X,Y,o.at[4]-o.at[2]/2-4,o.at[5]-h/2-4,o.at[4]+o.at[2]/2+4,o.at[5]+h/2+4);
+   if(n<m){m=n;best=[X-a,Y-b,w,V.c,X,Y]}}
+  return p.at=best},
+ drawBubbles(x){for(const p of pops)if(p.k==='b'){const u=p.t/p.ms,s=p.t<130?E.back(p.t/130):1,al=u>.85?(1-u)*6.6:1,c=V.c;const a=V.X(p.u.x,p.u.y),b=V.Y(p.u.x,p.u.y)-(p.u.z||0)*c;x.save();x.globalAlpha=al;const f=Math.max(14,p.size*V.u);x.font=G.font(f,700);const w=x.measureText(p.s).width+f*1.1,h=f*1.7,at=p.at&&p.at[3]===c?p.at:X.place(p,a,b,w,h);
+   const px=clamp(a+at[0],w/2+4,V.w-w/2-4),py=Math.max(V.sa.t+h/2+4,b+at[1]),dx=a-px,dy=b-c*.3-py,side=Math.abs(dx)>w/2+4&&Math.abs(dy)<h,below=!side&&dy<0; // хвостик до того, хто говорить
+   const tail=()=>{x.beginPath();if(side){const g=Math.sign(dx),e=g*w/2,y=clamp(dy,-h*.18,h*.18);x.moveTo(e-g*2,y-6);x.lineTo(e+g*7,y);x.lineTo(e-g*2,y+6)}else{const q=clamp(dx,-w/2+13,w/2-13),g=below?-1:1;x.moveTo(q-6,g*(h/2-2));x.lineTo(q,g*(h/2+7));x.lineTo(q+6,g*(h/2-2))}};
+   const oy=side?0:below?-h/2:h/2,ox=side?Math.sign(dx)*w/2:0;x.translate(px+ox,py+oy);x.scale(s,s);x.translate(-ox,-oy);x.fillStyle=p.c;x.strokeStyle=G.Art.INK;x.lineWidth=2.4;x.lineJoin='round';x.beginPath();G.Art.rr(x,-w/2,-h/2,w,h,h*.42);x.stroke();tail();x.stroke();x.beginPath();G.Art.rr(x,-w/2,-h/2,w,h,h*.42);x.fill();tail();x.fill();
    x.fillStyle=G.Art.INK;x.textAlign='center';x.textBaseline='middle';x.fillText(p.s,0,f*.06);x.restore()}},
  busy:()=>pops.length||rings.length||P.some(p=>p.on)
 };
