@@ -77,7 +77,8 @@ const unsure=()=>!!Dr.doubt&&Dr.doubt===P.st&&!P.busy&&!P.over;
 // ---- поле й екран у різні боки ----
 const inv=(px,py)=>{const a=(px-V.ox)/V.c-.5,b=(py-V.oy)/V.c-.5;return V.land?{x:6-b,y:a}:{x:a,y:b}};
 // місце для хмаринки шукає fx.place, та блазня й друга вона не бачить: показуємо їх їй, а ще місце, куди блазень зараз поїде
-const fpl=fx.place;fx.place=(p,a,b,w,h)=>{const U0=P.u,ex=[...Array(8).fill(P.hero),Dr.vis,Dr.to,Dr.to].filter(z=>z&&z!==p.u);P.u=U0.concat(ex);try{return fpl(p,a,b,w,h)}finally{P.u=U0}};
+// коли хмаринка вистрибує, вона на мить ширша: лишаємо їй місце від краю вікна
+const fpl=fx.place;fx.place=(p,a,b,w,h)=>{const U0=P.u,ex=[...Array(8).fill(P.hero),Dr.vis,Dr.to,Dr.to].filter(z=>z&&z!==p.u);P.u=U0.concat(ex);try{const q=fpl(p,a,b,w,h),lo=w*.56+9,X=clamp(a+q[0],lo,Math.max(lo,V.w-lo));q[0]=X-a;q[4]=X;return q}finally{P.u=U0}};
 function bub(s,u,ms=900){const fr=u==='friend';if(fr){if(Dr.vis)u=Dr.vis.home||Dr.vis;else{if(!Dr.at)return;u={...inv(Dr.at[0],Dr.at[1]),z:0}}}fx.bubble(s,u,{ms,many:fr?1:0})}
 // ---- показ фокуса на полі: викликає ланцюг у play.js ----
 const COL=['Руде','Синє','Фіолетове','Зелене','Жовте'];
@@ -161,7 +162,7 @@ Dr.swap=function(x){if(!free()||Scr.title&&Scr.title.t<300)return;const c=spot()
  if(q.some(z=>!seen('d_'+z.id))){x.fillStyle='#ff4f93';x.beginPath();x.arc(-r*.7,-r*.68,r*.24,0,TAU);x.fill();x.stroke()}x.restore();const h=Math.max(22,r+2);U.hit('swap',a-h,y-h,h*2,h*2,()=>{mark('sw');A.touch();Dr.open()});
  // порада стоїть у рядку під полем, а кнопка світиться: на полі слова щоразу когось закривали б
  if(!seen('sw')&&seen('du')&&!Scr.title&&!Dr.hey&&!P.ribbon&&!P.down){Dr.hey=1;P.ribbon={s:'Тут можна змінити друга',t:200,k:'sw',tip:'swap'}}
- if(P.ribbon&&P.ribbon.k==='sw'&&!P.down){G.School.glow(x,[a-h,y-h,h*2,h*2]);const z=(C.now%1500)/1500,dn=z>.42&&z<.62;U.hand(x,a+3,y+r*(dn?.1:.4),r*2,dn?-1:0)}};
+ if(P.ribbon&&P.ribbon.k==='sw'&&!P.down){G.School.glow(x,[a-h,y-h,h*2,h*2]);const z=(C.now%1500)/1500,dn=z>.42&&z<.62;const mr=a+r*2.3>V.w?-1:1;x.save();x.translate(a+3*mr,y+r*(dn?.1:.4));x.scale(mr,1);U.hand(x,0,0,r*2,dn?-1:0);x.restore()}};
 const myTurn=()=>Dr.has()&&(!seen('du')&&Dr.good!==false||!!Dr.hint||!!Dr.m||!!Dr.doubt);
 const learn=G.Learn.draw;G.Learn.draw=function(x){const c=G.Learn.cur;if(Dr.m||P.mode&&c&&c.k!=='btn'||c&&c.k==='btn'&&(myTurn()||unsure())){if(G.Learn.glow)G.Learn.glow(x);return}
  // друг мовчить, бо його фокус тут зайвий: решта порад іде своїм ходом

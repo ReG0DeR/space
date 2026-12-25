@@ -99,6 +99,7 @@ Sc.draw=function(x){const q=c(),u=V.u,land=V.land;if(!Sc.cur)return;const b=46*u
  const tk=P.L&&P.L.trick;if(tk&&P.st&&P.st.tr&&(q.want==='trick'||q.want==='pick'||P.mode)){U.btn(x,'trick',land?lx:lx-b-10*u,fy,b,b,{icon:tk==='sv'?'whistle':'trade',kind:'pink',ring:!!P.mode,r:b/2,pulse:q.want==='trick',dis:P.busy,f:()=>{if(q.want==='trick'){P.useTrick();Sc.tricked()}}})}
  const canNext=!q.want;let bw=0;if(canNext){const cx=V.px+w/2+0,bh=50*u;bw=land?w-8:Math.min(210*u,w*.56);const by=land&&side?fy-b-16*u:fy;U.btn(x,'next',cx,by,bw,bh,{label:q.go||'Далі',icon:q.go?'play':undefined,kind:'gold',pulse:Sc.t>2500,fs:17.5,f:Sc.next})}
  for(const k of q.m||[])if(['chips','cards','undo','trick'].includes(k)){const r=rect(k);if(r)glow(x,r)}
+ if(G.Chomu.mute&&G.Chomu.mute()){Sc.box=null;return}
  // текст: зверху над полем, боком у правому стовпчику
  const bot=land?(canNext?fy-(side?b+16*u:0)-34*u:fy-b/2-8*u):V.oy+V.c*1.5,top=q.chips?(land?(G.Scr.rects&&G.Scr.rects.chips?G.Scr.rects.chips[1]+G.Scr.rects.chips[3]:V.headY)+10*u:V.chipY+V.chips*.43+7*u):q.cards?V.headY+(land?64:26)*u:V.headY+(land?18:24)*u;
  let fz=land?16:18;const pad=land?9*u:14*u,hh=q.h?(land?24:28)*u:0;let h;for(;;){h=U.wrap(x,q.s,0,0,fz,w-2*pad,{dry:1,w:700});if(h+hh+pad*1.3<=bot-top||fz<=15)break;fz-=.5}

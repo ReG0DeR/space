@@ -18,7 +18,7 @@ T.restart=d=>{LS.clear();LS.setItem('stamp',D.stamp);if(d)LS.setItem(K,JSON.stri
 T.all=()=>T.restart(fin());T.clean=()=>T.restart(null);
 
 // ---- переходи: чекаємо, доки гра домалює свій перехід, виходимо з усього, що було на екрані, і ставимо своє ----
-let todo=null,auto=null;
+let todo=null,auto=null,later=false;
 T.now=f=>{const g=Scr.go,w=Scr.wipe;Scr.go=q=>q();Scr.wipe=null;try{f()}finally{Scr.go=g;Scr.wipe=w}};
 const via=T.via=f=>{todo=f};
 function go1(f){auto=null;const g=Scr.go;Scr.go=(q,p)=>g(()=>{q();T.now(f)},p);try{G.Menu.map()}finally{Scr.go=g}}
@@ -72,7 +72,7 @@ const frame=G.frame;G.frame=function(t){const dt=prev?t-prev:0;prev=t;clock+=Mat
  // панелька відкрита: гра стоїть, час для неї не йде
  if(T.open)shift+=dt;else{cnt++;if(!mark||dt>400){mark=t;cnt=0}else if(t-mark>=1000){T.fps=Math.round(cnt*1000/(t-mark));lows.push(T.fps);if(lows.length>15)lows.shift();T.low=Math.min(...lows);mark=t;cnt=0}}
  if(T.open)mark=0;
- try{frame(t-shift);if(!T.open&&!Scr.wipe){if(todo){const f=todo;todo=null;go1(f)}else play()}}catch(e){err(e);throw e}finally{try{draw()}catch(e){err(e)}}};
+ try{frame(t-shift);if(!T.open&&!Scr.wipe){if(todo){const f=todo;todo=null;go1(f)}else if(later){later=false;T.show()}else play()}}catch(e){err(e);throw e}finally{try{draw()}catch(e){err(e)}}};
 const key=G.key;G.key=function(k){if(!T.open)return key(k);const a=doc&&doc.activeElement,mine=a&&a.tagName==='BUTTON';if(/^\d$/.test(k))T.digit(+k);else if(k==='Backspace')T.digit(-1);else if(k==='Escape')T.close();else if(k==='Enter'&&!mine){const h=T.hits.find(h=>h.main);if(h)h.f()}else return false;return true};
 const wheel=G.wheel;G.wheel=d=>{if(!T.open)wheel(d)};
 
@@ -131,7 +131,7 @@ T.adresa=q=>{const p=new Map();for(const z of String(q||'').replace(/^\?/,'').sp
  return{mine,clean:has('novyi'),go(){if(has('liudy'))T.setPeople(n('liudy'));if(has('etap')){const s=ET[p.get('etap')],q=T.stages().find(z=>z.s===s);if(s===1&&!q)T.selo();else if(q)T.setPeople(q.n);else T.say('У цій версії ще нема такого етапу: '+p.get('etap'))}
   if(has('budivlia')){const b=T.buds().find(b=>b.id===p.get('budivlia'));if(b)T.build(b);else T.say('Нема такої будівлі. Є: '+T.buds().map(b=>b.id).join(', '))}
   if(has('riven')){const f=has('liudy')?todo:null,l=n('riven');(has('vpershe')?T.first:has('vyhrai')?T.win:T.riven)(l);if(f){const z=todo;via(()=>{f();T.now(z)})}if(l<1||l>N)T.say('Рівнів тут '+N+', тож відкриваю '+lv(l)+'-й')}
-  if(has('vechir'))T.evening(n('vechir'));if(has('pole'))T.road(n('pole'));if(has('finale'))T.finale();if(has('panel'))T.show()}}};
+  if(has('vechir'))T.evening(n('vechir'));if(has('pole'))T.road(n('pole'));if(has('finale'))T.finale();later=has('panel')}}};
 
 // ---- запуск ----
 T.start=function(){const loc=W.location||{},A=T.adresa(loc.search);

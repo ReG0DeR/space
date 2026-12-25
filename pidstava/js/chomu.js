@@ -15,6 +15,7 @@ const acc=u=>u.name&&NAME[u.name]?NAME[u.name][0]:u.k==='K'?'короля':u.k==
 const fem=u=>!!(u.name&&NAME[u.name]&&NAME[u.name][1]||u.k==='B');
 // Один хід словами. L рівень, s0 стан до ходу, ev події рушія. Повертає {x,O,to,U,steps,end} або null, коли стріляти не мали (фокус друга, обмін).
 // Крок: k чому; a хто; ref звідки міряємо; goal у кого цілить; v у кого влучив; at стіна; near хто ближче, та не стріляє; s чому саме він; s2 що сталось; tag коротко; i0,i1 номери подій; st поле перед пострілом
+const joinSay=(e,un)=>e.quiet?'Ніхто не бачить. Кидає лук і йде до тебе.':e.king?'Короля нема, і решта переходить до тебе.':e.dawn?'Світає! Хто встояв, переходить до тебе.':e.gate?'Хто стоїть поруч, іде з тобою.':e.walk?'Друг дійшов до краю!':e.ids.length===1&&un(e.ids[0]).k!=='M'?cap(nom(un(e.ids[0])))+(fem(un(e.ids[0]))?' лишилась сама і':' лишився один свого кольору й')+' переходить до тебе.':'Хто лишився один свого кольору, той переходить до тебе.';
 function tell(L,s0,ev){if(!ev||!ev.length||ev[0].t!=='swap')return null;const W=R.who(L,s0),x=ev[0].x,O=ev[0].to,s={live:s0.live.slice(),sh:s0.sh.slice(),zz:s0.zz.slice(),hp:s0.hp.slice(),pos:s0.pos.slice(),hero:ev[0].from};s.pos[x]=O;
  const snap=()=>({live:s.live.slice(),sh:s.sh.slice(),zz:s.zz.slice(),hp:s.hp.slice()}),steps=[],end=[],un=i=>W[i],M={x,O,to:ev[0].from,U:W,pos:s.pos,steps,end};
  let why=null,cur=null,boomV=-1,wh=-1;const fin=(i,t)=>end.push({k:'end',s:t,i0:i,st:snap(),e:ev[i]});
@@ -43,20 +44,21 @@ function tell(L,s0,ev){if(!ev||!ev.length||ev[0].t!=='swap')return null;const W=
    const g=un(cur.goal);if(e.wall)cur.s2='Цілить у '+acc(g)+', але на дорозі стіна. Стріла застрягла, і все стихло.';
    else if(e.v!==cur.goal){const v=un(e.v);cur.s2=v.k==='B'?'На дорозі бочка. Вона вибухає, і падають усі поруч.':'Цілить у '+acc(g)+', але на дорозі '+nom(v)+(': влучає в '+(fem(v)?'неї.':'нього.'));cur.stray=1;cur.sb='Цілить у '+acc(g)+', але на дорозі '+(v.k==='H'?'вершник':nom(v))+'. '}
    if(e.through&&e.through.length)cur.s2=(cur.sb||'')+'Арбалет пробиває всіх на лінії.'}
-  else if(e.t==='own'){const u=un(e.i);steps.push({k:'own',a:e.i,ref:O,refI:-1,goal:e.i,v:e.i,own:1,i0:i,i1:i,st:snap(),s:'Старого місця більше ніхто не бачить. '+cap(nom(u))+' ловить власну стрілу.',tag:''});cur=steps[0]}
+  else if(e.t==='own'){const u=un(e.i);steps.push({k:'own',a:e.i,ref:O,refI:-1,goal:e.i,v:e.i,own:1,i0:i,i1:i,st:snap(),s:'Твого старого місця більше ніхто не бачить.',s2:cap(nom(u))+(fem(u)?' цілила туди, а тепер сама там стоїть.':' цілив туди, а тепер сам там стоїть.')+' Влучає в себе!',tag:'Сам у себе'});cur=steps[0]}
   else if(e.t==='nobody')fin(i,'Твого старого місця ніхто не бачить, тож ніхто не стріляє.');
-  else if(e.t==='fall'){s.live[e.i]=false;s.sh[e.i]=false;if(cur&&e.i===cur.v&&un(e.i).k==='K')cur.s2=(cur.sb||'')+(cur.sb?'Він падає!':'Король падає!');if(un(e.i).k==='F')fin(i,'Влучили в друга. Рівень програно.')}
-  else if(e.t==='king'){s.hp[e.i]=e.hp;if(cur&&e.i===cur.v){cur.kingUp=1;cur.s2=(cur.sb||'')+(cur.sb?'Корона злетіла, та він стоїть.':'Корона злетіла, але король ще стоїть.')}}
-  else if(e.t==='clang'){s.sh[e.i]=false;if(cur)cur.s2=(cur.sb||'')+'Стріла збиває лише щит.'}
+  else if(e.t==='fall'){s.live[e.i]=false;s.sh[e.i]=false;if(cur&&cur.boom&&un(e.i).k==='K')cur.kb=2;if(cur&&e.i===cur.v&&un(e.i).k==='K')cur.s2=(cur.sb||'')+(cur.sb?'Він падає!':'Король падає!');if(un(e.i).k==='F')fin(i,'Влучили в друга. Рівень програно.')}
+  else if(e.t==='king'){s.hp[e.i]=e.hp;if(cur&&cur.boom)cur.kb=1;if(cur&&e.i===cur.v){cur.kingUp=1;cur.s2=(cur.sb||'')+(cur.sb?'Корона злетіла, та він стоїть.':'Корона злетіла, але король ще стоїть.')}}
+  else if(e.t==='clang'){s.sh[e.i]=false;if(cur)cur.s2=cur.own?'Стріляє сам у себе, та щит рятує.':(cur.sb||'')+'Стріла збиває лише щит.'}
   else if(e.t==='boom'){s.live[e.i]=false;let b=-1;for(const j of e.hit)if(!'BFKM'.includes(un(j).k||'-')&&(b<0||D(s.pos[j],s.pos[cur.v])<D(s.pos[b],s.pos[cur.v])))b=j;cur.boom=(cur.boom||[]).concat(e.i);const n=ev.slice(i).find(z=>z.t==='angry'||z.t==='heart');boomV=n?n.v:-1;if(!cur.stray)cur.s2='Бочка вибухає, і падають усі поруч.'}
   else if(e.t==='horse'){if(e.hit.length)cur.s2=cur.sb?'На дорозі вершник. Він падає, а кінь збиває людей.':'Вершник падає, а кінь мчить далі й збиває людей.'}
   else if(e.t==='wake')s.zz[e.i]=false;
-  else if(e.t==='sorry')fin(i,cap(nom(un(e.a)))+' влучає у свого. За таке не мстять, і все стихає.');
+  else if(e.t==='sorry')fin(i,un(cur.v).k==='B'?'Найближче до бочки був свій. За таке не мстять, і все стихає.':cap(nom(un(e.a)))+' влучає у свого. За таке не мстять, і все стихає.');
   else if(e.t==='shame')fin(i,'Влучили в ченця. Усім соромно, і все стихає.');
-  else if(e.t==='calm'){const v=un(cur.v);fin(i,boomV>=0&&0?'':MANY[e.c]?MANY[e.c]+' більше нема, мстити нікому. Усе стихає.':'Мстити нікому. Усе стихає.')}
-  else if(e.t==='join'){const n=e.ids.length;if(!end.length&&cur&&cur.boom&&!s.live[cur.a])fin(i,'Вибух звалив і самого стрільця, тож мстити нема кому. Усе стихає.');
-   fin(i,e.king?'Короля нема, і решта переходить до тебе.':e.dawn?'Світає! Хто встояв, переходить до тебе.':e.gate?'Хто стоїть поруч, іде з тобою.':e.walk?'Друг дійшов до краю!':n===1&&un(e.ids[0]).k!=='M'?cap(nom(un(e.ids[0])))+(fem(un(e.ids[0]))?' лишилась сама і':' лишився один свого кольору й')+' переходить до тебе.':'Хто лишився один свого кольору, той переходить до тебе.');end[end.length-1].join=e.ids;e.ids.forEach(j=>s.live[j]=false)}}
+  else if(e.t==='calm'){const v=un(cur.v);fin(i,W.some((u,j)=>s.live[j]&&s.zz[j]&&u.c===e.c)?'Решта його кольору спить, мстити нікому. Усе стихає.':boomV>=0&&0?'':MANY[e.c]?MANY[e.c]+' більше нема, мстити нікому. Усе стихає.':'Мстити нікому. Усе стихає.')}
+  else if(e.t==='join'){if(!end.length&&cur&&cur.boom&&!s.live[cur.a])fin(i,'Вибух звалив і самого стрільця, тож мстити нема кому. Усе стихає.');
+   fin(i,joinSay(e,un));end[end.length-1].join=e.ids;e.ids.forEach(j=>s.live[j]=false)}}
  if(!end.length&&cur&&cur.boom&&!s.live[cur.a])fin(ev.length-1,'Вибух звалив і самого стрільця. Мстити ні в кого, усе стихає.');
+ else if(!end.length&&cur&&cur.kb)cur.s2=cur.kb===2?'Вибух бочки валить короля. Усе стихає.':'Вибух бочки збиває корону, але король ще стоїть. Усе стихає.';
  else if(!end.length&&cur&&cur.boom)cur.s2=(cur.sb?'На дорозі бочка. Вона':'Бочка')+' вибухає, та поруч нікого. Усе стихає.';
  for(const q of steps)if(q.late&&!q.s2)q.s2=q.late;
  M.fin=snap();return M}
@@ -92,7 +94,7 @@ Ch.pale=(i,d)=>{const z=now();return!z||quick()&&P.held<1700?d:z.i<0||z.i===i?1:
 const X=p=>V.X(p[0],p[1]),Y=p=>V.Y(p[0],p[1]);
 // мішень така сама, як у перегляді (draw.js, why)
 function spotMark(x,p,a){const c=V.c;x.save();x.globalAlpha*=a;for(const[r,col]of[[.56,INK],[.52,'#ff4f6d'],[.38,'#fff3dc'],[.24,'#ff4f6d']]){x.fillStyle=col;x.beginPath();x.ellipse(X(p),Y(p)+c*.3,c*r,c*r*.42,0,0,TAU);x.fill()}x.restore()}
-function circle(x,q,k,M,bare){if(!q.ref||q.own)return;const c=V.c,lw=Math.max(1,c/62),a=X(q.ref),b=Y(q.ref)-c*.05,far=M.pos[q.a],r=q.only||q.k==='whistle'?c*.62:Math.max(c*.5,Math.hypot(X(far)-a,Y(far)-c*.05-b)),e=E.out(clamp(k,0,1)),col=q.refI>=0?Art.H(M.U[q.refI].c).l:'#fff3c4';x.save();x.beginPath();x.rect(V.ox-c*.15,V.oy-c*.4,V.fw+c*.3,V.fh+c*.55);x.clip();
+function circle(x,q,k,M,bare){if(!q.ref||q.own)return;const c=V.c,lw=Math.max(1,c/62),a=X(q.ref),b=Y(q.ref)-c*.05,far=M.pos[q.a],r=q.only||q.k==='whistle'?c*.62:Math.max(c*.5,Math.hypot(X(far)-a,Y(far)-c*.05-b)),e=E.out(clamp(k,0,1)),col=q.refI>=0?Art.H(M.U[q.refI].c).l:'#fff3c4';x.save();x.beginPath();rr(x,V.ox,V.oy,V.fw,V.fh,c*.25);x.clip();
  x.save();x.beginPath();rr(x,V.ox,V.oy,V.fw,V.fh,c*.25);x.clip();x.globalAlpha=.13;x.fillStyle=col;x.beginPath();x.arc(a,b,r*e,0,TAU);x.fill();x.restore();x.globalAlpha=.95;x.strokeStyle='rgba(30,18,46,.8)';x.lineWidth=5.5*lw;x.beginPath();x.arc(a,b,r*e,0,TAU);x.stroke();x.strokeStyle=col;x.lineWidth=3*lw;x.setLineDash([9*lw,7*lw]);x.lineDashOffset=calm()?0:-C.now*.012;x.stroke();x.setLineDash([]);
  if(bare){x.restore();return}if(q.refI<0)spotMark(x,q.ref,1);
  // хто ближче, та не може: сіра лінія до перешкоди й хрестик на ній
@@ -120,7 +122,7 @@ function labels(x,M,q,o,B){const live=q.st?q.st.live:[],go=(k,p,s,c,me)=>{const 
 // чого не можна закривати: голови й луки живих, блазень, числа біля стріл
 function busy(M,live,heroAt,nums){const c=V.c,B=[];for(const u of P.u)if(u.name&&u.st==='up'){const w=u.name.length*4.6*V.u+4;B.push([V.X(u.x,u.y)-w,V.Y(u.x,u.y)+c*.5-9*V.u,V.X(u.x,u.y)+w,V.Y(u.x,u.y)+c*.5+9*V.u,20])}M.pos.forEach((p,i)=>{if(live[i])B.push([X(p)-c*.36,Y(p)-c*.8,X(p)+c*.36,Y(p)+c*.34])});for(const w of P.walls)B.push([V.X(w.x,w.y)-c*.3,V.Y(w.x,w.y)-c*.3,V.X(w.x,w.y)+c*.3,V.Y(w.x,w.y)+c*.3]);if(heroAt)B.push([X(heroAt)-c*.4,Y(heroAt)-c*.8,X(heroAt)+c*.4,Y(heroAt)+c*.35]);for(const n of nums||[])if(n)B.push([n[0]-c*.24,n[1]-c*.24,n[0]+c*.24,n[1]+c*.24]);return B}
 // смужка зі словами. Стоїть над полем, а боком у правому стовпчику, тож палець і рука її не закривають
-function box(){const u=V.u,ch=V.chips*.86;if(!V.land){const b1=V.chipY-ch/2-5*u,t1=V.headY+15*u;Ch.hides=b1-t1<54*u;if(!Ch.hides)return[V.px+2,t1,V.pw-4,b1-t1];const l=G.Menu.edge(),t=V.sa.t+5*u;return[l,t,V.px+V.pw-2-l,b1-t]}const g=Scr.gap;if(g&&g[1]-g[0]>120*u)return[V.px,g[0]+4,V.pw,g[1]-g[0]-8,1];const t=V.sa.t+6;return[V.px,t,V.pw,Math.max(70*u,(Scr.rects&&Scr.rects.chips?Scr.rects.chips[1]:V.chipY)-6-t)]}
+function box(){const u=V.u,ch=V.chips*.86;if(!V.land){const b1=V.chipY-ch/2-5*u,t1=V.headY+15*u;Ch.hides=b1-t1<54*u;if(!Ch.hides)return[V.px+2,t1,V.pw-4,b1-t1];const e=G.Menu&&G.Menu.edge,l=e?e():V.px+50*u,t=V.sa.t+5*u;return[l,t,V.px+V.pw-(e?2:0)-l,b1-t]}const g=Scr.gap;Ch.hides=!(g&&g[1]-g[0]>120*u);if(!Ch.hides)return[V.px,g[0]+4,V.pw,g[1]-g[0]-8,1];const t=V.sa.t+6;return[V.px,t,V.pw,Math.max(70*u,(Scr.rects&&Scr.rects.chips?Scr.rects.chips[1]:V.chipY)-6-t)]}
 function strip(x,s,o={}){const u=V.u,b=o.box||box(),pad=(V.land?8:11)*u;let f=o.f||(V.land?V.h>=560?17:15:16);const min=V.land?11.5:12;let h;for(;;){h=U.wrap(x,s,0,0,f,b[2]-2*pad,{dry:1,w:700});if(h+8*u<=b[3]||f<=min)break;f-=.5}
  const H=Math.min(Math.max(h+9*u,o.min||0),Math.max(b[3],h+6*u)),y=b[4]?b[1]:Math.max(b[1]-2*u,b[1]+(b[3]-H)/2);x.save();x.globalAlpha*=o.a===undefined?1:o.a;x.fillStyle='#fff3dc';x.strokeStyle=INK;x.lineWidth=3;x.beginPath();rr(x,b[0],y,b[2],H,14*u);x.stroke();x.fill();U.wrap(x,s,b[0]+b[2]/2,y+H/2,f,b[2]-2*pad,{c:INK,w:700,mid:1});x.restore();Ch.box=[b[0],y,b[2],H,f*u]}
 Ch.label=label;Ch.labels=labels;Ch.seen=null;
@@ -129,7 +131,7 @@ Ch.holdWord=function(x,px,py){const c=V.c,s='Притисни й тримай';x
 Ch.strip=strip;Ch.circle=circle;Ch.busy=busy;
 
 // Під бійцями. fx.drawHot кличуть і до затемнення, і після; коло потрібне лише після
-let calls=0;const hot=fx.drawHot;fx.drawHot=function(x){hot(x);calls++;Ch.cross=null;if(P.sel>=0&&P.prev&&!P.busy){if(P.dimv>.02&&calls<2)return;const z=now();if(z&&z.i>=0&&P.held>=z.t0)circle(x,z.q,(P.held-z.t0)/500,hm,1)}else if(Ch.cur&&P.busy&&Ch.cur.q.a!==undefined&&!Ch.cur.done&&(Sc.on||Ch.cur.ms>300))circle(x,Ch.cur.q,(T.now-Ch.cur.t)/420,Ch.cur.M)};
+let calls=0;const hot=fx.drawHot;fx.drawHot=function(x){x.save();x.beginPath();rr(x,V.ox,V.oy,V.fw,V.fh,V.c*.25);x.clip();hot(x);x.restore();calls++;Ch.cross=null;if(P.sel>=0&&P.prev&&!P.busy){if(P.dimv>.02&&calls<2)return;const z=now();if(z&&z.i>=0&&P.held>=z.t0)circle(x,z.q,(P.held-z.t0)/500,hm,1)}else if(Ch.cur&&P.busy&&Ch.cur.q.a!==undefined&&!Ch.cur.done&&(Sc.on||Ch.cur.ms>300))circle(x,Ch.cur.q,(T.now-Ch.cur.t)/420,Ch.cur.M)};
 const field=G.drawField;G.drawField=function(x){calls=0;Ch.cross=null;field(x);if(Ch.cross)Ch.cross();
  const z=now();if(z){const q=z.q,live=P.st.live,nums=(P.lanes||[]).slice(0,z.i<0||quick()?99:z.i+1).map(o=>o&&o.n);if(q.a!==undefined){const u=P.u[P.sel],c=V.c,fx0=V.X(u.x,u.y),fy=V.Y(u.x,u.y),B=busy(hm,live,null,nums).concat([[fx0-c*.6,fy-c*.7,fx0+c*.7,fy+c*2]],P.down?palm(fx0,fy):[]);if(P.bub){const a=fx0+P.bub[0]*c,b=fy+P.bub[1]*c;B.push([a-c*.48,b-c*.48,a+c*.48,b+c*.48])}
    if(P.held-z.t0>200)labels(x,hm,q,z,B)}}
@@ -141,7 +143,10 @@ const field=G.drawField;G.drawField=function(x){calls=0;Ch.cross=null;field(x);i
 let run=null,w0=null;const known=k=>{const n=my().n[k]||0;return n<3?1:n<8?.75:.5},WAIT=[1000,600,120];
 function show(M,q,s,ms,keep){const c=Ch.cur;Ch.cur={q,s,M,t:T.now,ms,l1:keep&&c?c.l1:null,l2:keep&&c?c.l2:null,l3:keep&&c?c.l3:null,done:!!keep}}
 function*rest(){const c=Ch.cur;if(!c)return;while(T.now-c.t<c.ms*(P.fast?.3:1))yield 40}
-Ch.gate=function(ev,i){if(i===0){run=null;Ch.cur=null;if(!on())return null;const s0=P.hist[P.hist.length-2],M=s0&&tell(P.level(),s0,ev);if(!M)return null;run={M,seen:w0&&w0.x===ev[0].x&&w0.n===P.log.length-1?w0.k:0};w0=null;my().c++;return null}if(!run)return null;const M=run.M,seen=run.seen,q=M.steps.find(z=>z.i0===i),f=M.steps.find(z=>z.i1===i-1&&z.s2&&!z.at),e=M.end.find(z=>z.i0===i);if(!q&&!f&&!e)return null;
+Ch.gate=function(ev,i){
+ // фокус друга чи обмін: пострілів нема, та хтось міг лишитись сам. Кажемо, чому він іде
+ if(ev[0].t!=='swap'){run=null;w0=null;if(i===0)Ch.cur=null;const e=ev[i];if(e.t!=='join'||e.yush||!on())return null;const U=R.who(P.level(),P.st);return(function*(){Ch.cur={q:{k:'end'},s:joinSay(e,i=>U[i]),t:T.now,ms:100,done:true}})()}
+ if(i===0){run=null;Ch.cur=null;if(!on())return null;const s0=P.hist[P.hist.length-2],M=s0&&tell(P.level(),s0,ev);if(!M)return null;run={M,seen:w0&&w0.x===ev[0].x&&w0.n===P.log.length-1?w0.k:0};w0=null;my().c++;return null}if(!run)return null;const M=run.M,seen=M.steps[0]&&M.steps[0].own?0:run.seen,q=M.steps.find(z=>z.i0===i),f=M.steps.find(z=>z.i1===i-1&&z.s2&&!z.at),e=M.end.find(z=>z.i0===i);if(!q&&!f&&!e)return null;
  return(function*(){if(f&&M.steps.indexOf(f)>=seen){show(M,f,f.s2,M.steps.indexOf(f)<2?450*known('2'+f.k):100,1);count('2'+f.k);yield P.fast?30:60}
   if(q){const n=M.steps.indexOf(q),saw=n<seen;yield*rest();show(M,q,saw?'':q.at?q.s2:tieFix(q),saw?110:n<2?WAIT[n]*known(q.k):WAIT[2]);if(!P.fast)T.rate=saw?1.3:n<2?1:1.6;if(!saw)count(q.k);if(P.lit){P.lit.add(P.u[q.a]);if(q.refI>=0)P.lit.add(P.u[q.refI])}yield*rest();if(Ch.cur){Ch.cur.done=true;Ch.cur.ms=0}}
   if(e){yield*rest();show(M,e,e.s,100)}})()};
@@ -200,7 +205,9 @@ const step=Scr.step;Scr.step=function(dt){step(dt);watch();if(Ch.re)Ch.re.t+=dt;
  const m=G.Menu&&G.Menu.mouse;if(!P.down){let i=-1;if(m&&on()&&Scr.at==='play'&&!Scr.sheet&&!Ch.re&&!P.busy&&!P.over&&!P.mode&&!(G.Druh.m)&&!U.find(m.x,m.y))for(const u of P.u)if(R.canTap(P.level(),P.st,u.i)&&u.st==='up'&&Math.hypot(V.X(u.x,u.y)-m.x,V.Y(u.x,u.y)-V.c*.1-m.y)<V.c*.5)i=u.i;
   if(i!==Ch.hov){Ch.hov=i;Ch.ht=0;if(Ch.hp){Ch.hp=false;if(!P.busy)P.choose(-1,true)}}else if(i>=0){Ch.ht+=dt;if(!Ch.hp&&Ch.ht>650){Ch.hp=true;const h=P.hint;P.choose(i,true);P.hint=h;P.held=80}else if(Ch.hp&&P.sel===i)P.held+=dt}}else{Ch.hp=false;Ch.hov=-1;Ch.ht=0}};
 // чи стоять зараз слова там, де мета й ходи: тоді screens.js тих двох не малює
-Ch.up=()=>{if(V.land||Scr.at!=='play'||Scr.wipe||Scr.sheet||Ch.re)return false;box();if(!Ch.hides)return false;if(now())return!(Sc.on&&(Sc.alt||Sc.cur||{}).want!=='free');const k=Ch.cur;return!!(k&&k.s&&!P.over&&!P.deadShown&&!Scr.title&&(P.busy||T.now-k.t<2600))};
+Ch.up=()=>{if(Scr.at!=='play'||Scr.wipe||Scr.sheet||Ch.re)return false;box();if(!Ch.hides)return false;if(now())return!(Sc.on&&(Sc.alt||Sc.cur||{}).want!=='free');const k=Ch.cur;return!!(k&&k.s&&!P.over&&!P.deadShown&&!Scr.title&&(P.busy||T.now-k.t<(V.land?1700:2600)))};
+// вільне поле в навчанні: картка завдання потрібна до ходу. Хід зроблено, далі говорять самі постріли; боком місце на обидві не вистачає й поки тримаєш
+Ch.mute=()=>Sc.on&&(Sc.alt||Sc.cur||{}).want==='free'&&on()&&(P.log.length>0||V.land&&!!now());
 const draw=Scr.draw;Scr.draw=function(x,dt){draw(x,dt);if(Scr.at!=='play'||Scr.wipe)return;if(Ch.re){const f=P.first;P.first=-1;replay(x);P.first=f;return}if(Scr.sheet)return;const z=now();if(Sc.on&&(Sc.alt||Sc.cur||{}).want!=='free')return;if(z){strip(x,P.held>=z.t2?z.q.s2:tieFix(z.q));return}
  const k=Ch.cur;if(!k||P.over||P.deadShown&&!P.busy)return;if(!k.s)return;const a=P.busy?1:clamp(((V.land?1700:2600)-(T.now-k.t))/300,0,1);if(a>0&&!Scr.title)strip(x,k.s,{a});else if(!P.busy)Ch.cur=null};
 // Esc і «назад» закривають перегляд; картка-питання
