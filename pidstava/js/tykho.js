@@ -139,8 +139,11 @@ let quiet=0;const ready=()=>quiet>(P.over==='win'?900:600);
   if(P.busy&&Ti.rec&&(Ti.rec.k==='heart'||Ti.rec.k==='wake')&&P.trail.length>2)for(const L of[P.trail,P.mark])L.forEach((t,i)=>{if(i<L.length-1&&!t.fade)t.fade=T.now});
   // вершник виїхав на поле: кінь ірже й підстрибує
   const q=Sc.cur;if(q.key==='H'&&!P.busy&&!Scr.wipe&&!q.hi&&Sc.t>300){q.hi=1;const u=P.u[q.u];A.horse();if(!calm())for(let i=0;i<3;i++){T.tw(u,{z:.3},130,E.out,i*280);T.tw(u,{z:0},150,E.in,i*280+130)}}}}}
+// перша спроба не порада: руки нема, над лицарем знак питання, унизу кнопка «Що буде?»
+function what(x,u){if(!u||u.st!=='up')return;const c=V.c,k=clamp((Sc.t-650)/250,0,1),b=calm()?0:Math.sin(C.now*.005)*c*.05,a=V.X(u.x,u.y),y=V.Y(u.x,u.y);x.save();x.globalAlpha*=k;for(const[z,w]of[[INK,.13],['#fff',.065]]){x.strokeStyle=z;x.lineWidth=w*c;x.setLineDash([c*.22,c*.18]);x.lineDashOffset=calm()?0:-C.now*.02;x.beginPath();x.arc(a,y-c*.06,c*.62,0,TAU);x.stroke()}x.setLineDash([]);const up=y-c*1.25<V.oy-c*.6,qx=a+(up?(a>V.ox+V.fw/2?-1:1)*c*1.05:0),qy=up?y-c*.1:y-c*1.12+b;x.beginPath();x.arc(qx,qy,c*.36,0,TAU);x.fillStyle='#fff3dc';x.strokeStyle=INK;x.lineWidth=c*.08;x.stroke();x.fill();U.icon(x,'ask',qx,qy,c*.2,INK);x.restore()}
+const tryIt=()=>{const q=Sc.cur;if(q&&q.no&&!P.busy&&!Scr.wipe)P.play(q.u)};
 const hand=(x,a,b,dn,s=.95)=>U.hand(x,a+4,b+V.c*(dn?.16:.34),V.c*s,dn?-1:0);
-{const h=Sc.hand;Sc.hand=function(x){if(!mine()){h(x);return}still(x);const q=Sc.cur;if(P.busy||P.down||Scr.wipe||Sc.t<650)return;const z=(C.now%1400)/1400,dn=z>.42&&z<.7;
+{const h=Sc.hand;Sc.hand=function(x){if(!mine()){h(x);return}still(x);const q=Sc.cur;if(P.busy||P.down||Scr.wipe||Sc.t<650)return;if(q.no){what(x,P.u[q.u]);return}const z=(C.now%1400)/1400,dn=z>.42&&z<.7;
  if(q.want==='tap'||q.want==='pick'){const u=P.u[q.u];if(u&&u.st==='up')hand(x,V.X(u.x,u.y),V.Y(u.x,u.y),dn)}
  else if(q.want==='friend'&&Dr.m&&!Dr.m.dn){const t=aim();if(t)hand(x,V.X(t[0],t[1]),V.Y(t[0],t[1]),dn)}}}
 {const o=Dr.draw;Dr.draw=function(x){if(mine()){Dr.over(x);return}o(x)}}
@@ -152,6 +155,7 @@ const hand=(x,a,b,dn,s=.95)=>U.hand(x,a+4,b+V.c*(dn?.16:.34),V.c*s,dn?-1:0);
  const fy=land?V.h-V.sa.b-16-b/2:V.footY,cx=V.px+w/2,tk=P.L&&P.L.trick;
  if(tk&&P.st&&P.st.tr&&(q.want==='trick'||q.want==='pick'||P.mode)){U.btn(x,'trick',cx,fy,b,b,{icon:tk==='sv'?'whistle':'trade',kind:'pink',ring:!!P.mode,r:b/2,pulse:q.want==='trick',dis:P.busy,f:()=>{if(q.want==='trick'){P.useTrick();Sc.tricked()}}});if(q.want==='trick'&&Sc.t>650)U.hand(x,cx+3,fy+b*(dn?.05:.25),b*.95,dn?-1:0)}
  if(Ti.fr&&!q.end){Dr.btn(x,cx,fy,b);if(q.want==='friend'&&!Dr.m&&!P.busy&&Sc.t>650)U.hand(x,cx+3,fy+b*(dn?.05:.25),b*.95,dn?-1:0)}
+ if(q.no&&!P.busy&&!Scr.wipe&&Sc.t>650){const m=G.Menu.gold(0);x.save();x.globalAlpha*=clamp((Sc.t-650)/200,0,1);U.btn(x,'next',land?cx:m.x,m.y,land?Math.min(m.w,w):m.w*.78,m.h,{icon:'ask',label:G.PW('pochatok.shcho-bude'),kind:'pink',fs:19,pulse:1,f:tryIt});x.restore()}
  // програш без коня чи кохання теж чекає: спершу роздивись, тоді ще раз
  if(Ti.halt&&Ti.halt.t>450){const m=G.Menu.gold(0);x.save();x.globalAlpha*=clamp((Ti.halt.t-450)/200,0,1);U.btn(x,'next',land?cx:m.x,m.y,land?Math.min(m.w,w):m.w*.78,m.h,{icon:'play',label:G.PW('pochatok.dali'),kind:'gold',fs:19,pulse:1,f:push});x.restore()}
  if(q.lost&&q.poky&&ready()){const m=G.Menu.gold(0);x.save();x.globalAlpha*=clamp((quiet-600)/200,0,1);U.btn(x,'next',land?cx:m.x,m.y,land?Math.min(m.w,w):m.w*.78,m.h,{icon:'again',label:G.PW('pochatok.shche-raz'),kind:'gold',fs:19,pulse:1,f:Sc.next});x.restore()}

@@ -39,6 +39,6 @@ G.start=function(){shryft();const c=document.getElementById('gra');G.boot(c);con
  const rs=()=>{G.resize()};addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,250));if(globalThis.visualViewport)visualViewport.addEventListener('resize',rs);
  document.addEventListener('visibilitychange',()=>{hid=document.hidden;if(hid){if(pid!==null){pid=null;G.up(-99,-99,true)}A.sleep();S.save()}else{S.sync();last=performance.now();A.wake(1)}});addEventListener('storage',()=>S.sync());addEventListener('pagehide',()=>S.save());
  c.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();G.wheel(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?V.h:1))},{passive:false});
- addEventListener('keydown',e=>{if(G.key(e.key)){e.preventDefault();return}if(e.key==='Escape')G.Menu.back();else if((e.key==='z'||e.key==='я')&&Scr.at==='play'&&!G.School.on)Scr.undo()});
+ addEventListener('keydown',e=>{A.wake();if(G.key(e.key)){e.preventDefault();return}if(e.key==='Escape')G.Menu.back();else if((e.key==='z'||e.key==='я')&&Scr.at==='play'&&!G.School.on)Scr.undo()});
  let ft=0;const loop=t=>{requestAnimationFrame(loop);if(hid||!ready)return;const d=t-ft,a=performance.now();ft=t;G.safe(t);G.pace(d,performance.now()-a)};requestAnimationFrame(loop)};
 })(globalThis.PID=globalThis.PID||{});

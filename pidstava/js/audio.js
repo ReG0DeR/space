@@ -14,7 +14,13 @@ const PENT=[0,3,5,7,10],PK=[0,3,6,7,10];
 const nm=i=>{const p=cur&&cur.id==='korol'?PK:PENT;return 62+p[((i%5)+5)%5]+12*Math.floor(i/5)},note=i=>hz(nm(i));
 
 // ---- контекст: народжується лише від дотику ----
-function make(){const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;AC=new C();froz=0;seenT=-1;
+// Телефон сам забирає звук: сховали вкладку, замкнули екран, подзвонили. Вернути його він може не захотіти, тож пам'ятаємо:
+// asleep приспали самі; ask відколи просимо прокинутись, а він мовчить; stale контекст хоч раз засинав, і вірити йому на слово вже не можна
+let asleep=false,ask=0,tried=-9e9,stale=false,seenW=0,smp=0;const wt=()=>globalThis.performance?performance.now():Date.now();
+function make(){const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;const me=AC=new C();froz=0;seenT=-1;seenW=wt();ask=0;stale=false;
+ AC.onstatechange=()=>{if(AC===me&&me.state!=='running')stale=true};
+ // у нового контексту годинник з нуля: усе, що звірялось зі старим, теж спочатку, інакше ефекти мовчать стільки, скільки жив старий
+ lastS=lastH=vT=-9;hT=pT=0;hV=1;pend='';for(const o of[cur,...olds])if(o)mem[o.id]={p:o.p,i:o.i};
  const k=AC.createDynamicsCompressor(),end=AC.createGain();try{k.threshold.value=-9;k.knee.value=8;k.ratio.value=12;k.attack.value=.002;k.release.value=.16}catch(e){}end.gain.value=.62;k.connect(end);end.connect(AC.destination);
  out=AC.createGain();out.gain.value=vS();out.connect(k);out.v=vS();sbus=AC.createGain();sbus.connect(out);
  // дві короткі затримки з м'яким зрізом: усе лунає в одній кімнаті, а не впритул до вуха
@@ -23,10 +29,15 @@ function make(){const C=globalThis.AudioContext||globalThis.webkitAudioContext;i
  if(AC.createDelay){ech=AC.createGain();ech.gain.value=.2;const d=AC.createDelay(1),f=AC.createBiquadFilter(),b=AC.createGain();d.delayTime.value=.31;f.type='lowpass';f.frequency.value=2200;b.gain.value=.32;ech.connect(d);d.connect(f);f.connect(mus);f.connect(b);b.connect(d)}else ech=null;
  if(!nb){nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;orders()}
  cur=null;olds.length=gone.length=0;ends.length=0}
-// auto: повернулись на вкладку. Без дотику контексту не створюємо
-function wake(auto){try{if(AC&&(AC.state==='closed'||AC.state==='running'&&froz>150)){const o=AC;AC=null;try{const r=o.close&&o.close();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-  if(!AC){if(auto===1)return;make()}if(AC&&AC.state!=='running'&&AC.resume){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){AC=null}}
-function sleep(){try{if(AC&&AC.suspend){const r=AC.suspend();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+const nudge=()=>{const t=tried=wt();ask=ask||t;const r=AC.resume&&AC.resume();if(r&&r.catch)r.catch(()=>{})};
+function renew(){const o=AC;AC=null;try{const r=o&&o.close&&o.close();if(r&&r.catch)r.catch(()=>{})}catch(e){}make();if(AC&&AC.state!=='running')nudge()}
+// дотик. Просили прокинутись понад .4 с тому, а він спить, або каже «граю», а годинник стоїть: беремо новий, інструменти вдруге не рахуються
+// auto: повернулись на вкладку. Без дотику контексту не створюємо, лише просимо
+function wake(auto){try{asleep=false;const t=wt(),q=AC&&AC.state;if(auto===1){if(AC&&q!=='running'&&q!=='closed')nudge();return}
+  if(!AC||q==='closed'||q==='running'&&froz>20&&t-seenW>600||q!=='running'&&ask&&t-ask>400)renew();else if(q!=='running')nudge()}catch(e){AC=null}}
+function sleep(){asleep=true;ask=0;froz=0;stale=true;try{if(AC&&AC.suspend){const r=AC.suspend();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+// заснув сам, хоч гра на екрані (сховали й тут-таки вернулись, скінчився дзвінок): тихенько просимо раз на .7 с
+function doze(){if(AC&&!asleep&&AC.state!=='running'&&AC.state!=='closed'&&wt()-tried>700)try{nudge()}catch(e){}}
 const live=()=>AC&&AC.state==='running';
 
 // ---- інструменти: по одному буферу за кадр, щоб слабкий телефон не затнувся ----
@@ -180,7 +191,7 @@ let hT=0,hV=1;const hush=(s,v)=>{if(!live())return;if(v>.3)v=1-(1-v)*MIX[2]/.8;c
 function gains(now){const s=vS();if(out.v!==s){out.v=s;out.gain.setTargetAtTime(s,now,.03)}
  const m=mon()?vM()*duck*(now<hT?hV:1):0;if(mus.v!==m){mus.gain.setTargetAtTime(m,now,now-vT<.2&&now>=vT?.04:m<mus.v?.07:.45);mus.v=m}}
 const LOOK=.36;
-function tick(){if(!live())return;const now=AC.currentTime;if(ends.length>40)busy();if(now===seenT)froz++;else{froz=0;seenT=now}if(todo.length)todo.shift()();
+function tick(){if(!live()){doze();return}const now=AC.currentTime;ask=0;if(ends.length>40)busy();if(now===seenT)froz++;else{froz=0;seenT=now;seenW=wt()}if(smp){if(wt()-smp<1500)proba();smp=0}if(todo.length)todo.shift()();
  // чекаємо, поки повільний кадр не завадить: король упав, а поле грає далі
  if(duck<1&&G.Scr&&G.Scr.at==='play'&&G.P&&!G.P.busy&&!G.P.over)duck=1;
  gains(now);
@@ -227,6 +238,7 @@ const PH=[[],[10],[8,10],[5,8,10],[5,8,9,10],[5,6,8,9,10],[5,7,6,8,9,10]];
 const phrase=(n,N)=>{if(n>=N)return 10;const q=PH[N];if(q)return q[n-1];const k=n-1,z=5+(k>>1)+(k%2?2:0);return z<=12?z:10+(k%3)};
 const falls=()=>{const q=G.P&&G.P.last;return q&&q.filter?q.filter(e=>e.t==='fall').length:0};
 let lastN=0,fast=false;
+const proba=()=>{nt('bu',55,.4);nt('cy',nm(5),.3);nt('cy',nm(7),.22,.09)};
 const A={wake,sleep,note,tone,noise,tick,ins,
  // скільки мс летіти стрілі, щоб влучити рівно в долю мелодії. sp: у скільки разів гра йде повільніше чи швидше
  fit(ms,sp=1){if(!cur||!live()||!mon()||!(sp>0))return ms;const e=step(),t=AC.currentTime;let g=cur.t0+Math.round((t+ms/1000/sp-cur.t0)/e)*e;while(g-t<.06)g+=e;return(g-t)*1000*sp},
@@ -292,9 +304,11 @@ const A={wake,sleep,note,tone,noise,tick,ins,
  duck(v){duck=v},
  // для перевірок і налаштувань
  // повзунки налаштувань. k: 'mus' чи 'snd'. vol(k) каже, де стоїть (0 вимкнено), vol(k,v) кличуть на кожен рух, volEnd(k) коли палець відпустив
- vol(k,v){const s=set(),q=VK[k];if(v===undefined)return s[k]?lvl(k):0;if(!(k in back))back[k]=lvl(k);v=+v;v=v>=.02?Math.min(1,Math.round(v*100)/100):0;s[k]=v?1:0;if(v)s[q]=v;if(live()){vT=AC.currentTime;gains(vT)}return v},
+ vol(k,v){const s=set(),q=VK[k];if(v===undefined)return s[k]?lvl(k):0;if(!(k in back))back[k]=lvl(k);v=+v;v=v>=.02?Math.min(1,Math.round(v*100)/100):0;const was=s[k];s[k]=v?1:0;if(v)s[q]=v;
+  // вимкнув і знову ввімкнув: якщо контекст бодай раз засинав, беремо новий. Це лагодить і той, що каже «граю», а сам німий
+  if(v&&!was&&AC&&stale&&!asleep)renew();if(live()){vT=AC.currentTime;gains(vT)}return v},
  // довели до нуля: вимикач потім поверне ту гучність, що була до цього руху, а не ледь чутну
- volEnd(k){const s=set();if(!s[k]&&k in back)s[VK[k]]=back[k];delete back[k];G.S.save();if(k==='snd'&&on()&&live()){nt('bu',55,.4);nt('cy',nm(5),.3);nt('cy',nm(7),.22,.09)}},
+ volEnd(k){const s=set();if(!s[k]&&k in back)s[VK[k]]=back[k];delete back[k];G.S.save();if(k==='snd'&&on()){if(live())proba();else smp=wt()}},
  dbg:{tap:f=>spy=f,solo:(s,no)=>{only=s;anti=!!no},TU,read,compose,B,want:()=>want(),st:()=>({cur,olds,ends:ends.length,todo:todo.length,mus:mus&&mus.v,duck,froz}),ctx:()=>AC,play:id=>play(id),form:()=>form(cur)}};
 A.vib=p=>{try{if(G.S.d.set.vib&&globalThis.navigator&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 // той самий звук двічі в ту саму мить лише голосніший, а не багатший
