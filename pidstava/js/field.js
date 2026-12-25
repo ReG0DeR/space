@@ -34,10 +34,13 @@ function build(lvl){const L=look(lvl),D=V.dpr,k=[V.w,V.h,D,L.n,V.c].join();if(k=
  for(let i=0;i<70;i++){x.fillStyle=r()<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.09)';x.beginPath();x.ellipse(r()*W,hor+16+r()*(H-hor),6+r()*22,2+r()*5,0,0,TAU);x.fill()}
  // дерева й ліхтарі обабіч поля
  const ds=V.c*1.05,x0=V.ox,x1=V.ox+V.fw,list=[];
- if(!V.land){for(let i=0;i<9;i++){const y=V.oy+V.c*(.75+i*1.1);const gap=x0;if(gap>V.c*.55){for(let q=0;q<Math.floor(gap/(V.c*1.1))+1;q++){list.push([x0-V.c*(.75+q*1.15)-r()*8,y+r()*18]);list.push([x1+V.c*(.75+q*1.15)+r()*8,y+r()*18])}}}
-  for(let i=0;i<5;i++)if(H-V.oy-V.fh>90)list.push([W*(i+.2+r()*.6)/5,V.oy+V.fh+V.c*(1.1+r()*.6)])}
+ if(!V.land){for(let i=0;i<9;i++){const y=V.oy+V.c*(.75+i*1.1);const gap=x0;if(gap>V.c*.55){for(let q=0;q<Math.floor(gap/(V.c*1.1))+1;q++){list.push([x0-V.c*(.75+q*1.15)-r()*8,y+r()*18]);list.push([x1+V.c*(.75+q*1.15)+r()*8,y+r()*18])}}}}
 
  const ft=V.land?1e9:V.footY-28*V.u;list.filter(q=>q[1]<ft).sort((a,b)=>a[1]-b[1]).forEach((q,i)=>tree(x,L.deco,q[0],q[1],ds*(q[2]||1),i*7+(i>>2)));
+ // під полем чиста земля: дерево стоїть лише там, де влазить цілком, від краю дошки до кнопок. Не влазить, то низенькі кущі
+ if(!V.land){const y0=V.oy+V.fh+V.c*.32,tall={lamp:1.3,tree:1.32,pine:1.4,snowpine:1.4,tent:1.27}[L.deco]||1.4,room=ft-y0,s=Math.min(ds,room/tall/1.08);
+  if(s>ds*.6)for(let i=0;i<5;i++)tree(x,L.deco,W*(i+.5+(r()-.5)*.34)/5,y0+s*tall+r()*Math.max(0,room-s*tall),s,i*7);
+  else if(room>V.c*.35)for(let i=0;i<6;i++){const a=W*(i+.5+(r()-.5)*.5)/6,b=y0+V.c*.28+r()*Math.max(0,room-V.c*.3),q=V.c*.2;x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(a,b,q*1.5,q*.4,0,0,TAU);x.fill();x.fillStyle=L.b;for(const[p,m]of[[-.7,.7],[.7,.65],[0,1]]){x.beginPath();x.arc(a+p*q,b-q*m*.7,q*m,0,TAU);x.fill()}}}
  // двір: шахівниця з товстим краєм
  const m=V.c*.13,X=V.ox-m,Y=V.oy-m,WW=V.fw+2*m,HH=V.fh+2*m,rad=V.c*.34;
  x.fillStyle=dark(L.edge);x.beginPath();rr(x,X-2,Y-2,WW+4,HH+2+V.c*.11,rad);x.fill();x.fillStyle=L.edge;x.beginPath();rr(x,X-2,Y-2,WW+4,HH+2,rad);x.fill();

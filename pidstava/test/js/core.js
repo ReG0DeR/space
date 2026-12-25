@@ -59,7 +59,7 @@ function read(r){const b=blank();try{let q=r?JSON.parse(r):null;if(G.Moves)q=G.M
 const S={d:blank(),ok:true,
  load(){raw=take();return S.d=read(raw)},
  // забираємо те, що записала інша вкладка. false: там новіша гра, писати поверх не можна
- sync(){const r=take();if(r===raw||!r)return true;let q=null;try{q=JSON.parse(r)}catch(e){}if(!q||typeof q!=='object'||Array.isArray(q))return true;if((q.pk|0)>(G.PK|0))return false;
+ sync(ext){const r=ext||take();if(r===raw||!r)return true;let q=null;try{q=JSON.parse(r)}catch(e){}if(!q||typeof q!=='object'||Array.isArray(q))return true;if((q.pk|0)>(G.PK|0))return false;
   const o=read(r),d=S.d,dw=d.w||0,ow=o.w||0,play=G.Scr&&G.Scr.at==='play';if(ow<dw)return true;
   // там стерли все: беремо чисте
   if(ow>dw){S.load();return true}

@@ -15,7 +15,7 @@ G.key=function(k){if(Scr.wipe)return false;if(Scr.sheet)return k==='ArrowRight'|
 G.up=function(px,py,cancel){if(!lp)return;const m=lp.m;lp=null;if(U.pressed()){U.up(px,py,cancel||Scr.at==='map'&&!Scr.sheet&&m>9);return}if(Scr.at==='play')P.release(px,py,cancel);U.up(px,py,true)};
 G.boot=function(c){cv=c;x=cv.getContext('2d',{alpha:false})||cv.getContext('2d');S.load();G.resize();const d=S.d,on=d.seen.school||d.seen.ist||d.open>1||d.done[1];if(on||d.seen.buv)G.Menu.boot(()=>d.seen.school?open():on?G.School.start(open):first());else{d.seen.buv=1;S.save();first()}};
 // Найперше відкриття починається з історії. Далі гра завжди відкривається з головного меню, навіть коли сторінку оновили посеред навчання чи рівня
-const first=()=>G.Istoria.start(()=>G.School.start(open,G.Istoria.t>6900),{flow:1});
+const first=()=>G.Poch?G.Poch.first():G.Istoria.start(()=>G.School.start(open,G.Istoria.t>6900),{flow:1});
 function open(){const g=S.d.game,id=Math.min(S.d.cur,G.LEVELS.length);if(g&&!g.e&&g.l>=1&&g.l<=G.LEVELS.length&&g.l<=S.d.open)Scr.play(g.l,g);else if(g&&g.e&&S.d.end&&g.l===S.d.end.n&&S.d.end.k>=0){const it=G.Road.find(S.d.end.n,S.d.end.k);let r;do r=it.next();while(!r.done);Scr.at='map';Scr.scroll=null;P.start(G.LEVELS[0],1);S.d.game=g;if(r.value){G.Road.put(r.value);Scr.road(g)}}else if(S.d.done[G.LEVELS.length]){Scr.at='map';Scr.scroll=null;P.start(G.LEVELS[0],1);S.d.game=null;S.save()}else Scr.play(id)};
 // кадр, який не вбиває гру: помилка кілька разів поспіль, то починаємо цей екран наново, не помогло, то на меню, а з меню на мапу
 let row=0,tries=0,calm=0;
@@ -37,7 +37,7 @@ G.start=function(){shryft();const c=document.getElementById('gra');G.boot(c);con
  for(const n of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
  document.addEventListener('touchend',()=>A.wake(),{passive:true});
  const rs=()=>{G.resize()};addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,250));if(globalThis.visualViewport)visualViewport.addEventListener('resize',rs);
- document.addEventListener('visibilitychange',()=>{hid=document.hidden;if(hid){if(pid!==null){pid=null;G.up(-99,-99,true)}A.sleep();S.save()}else{S.sync();last=performance.now();A.wake()}});addEventListener('storage',()=>S.sync());addEventListener('pagehide',()=>S.save());
+ document.addEventListener('visibilitychange',()=>{hid=document.hidden;if(hid){if(pid!==null){pid=null;G.up(-99,-99,true)}A.sleep();S.save()}else{S.sync();last=performance.now();A.wake(1)}});addEventListener('storage',()=>S.sync());addEventListener('pagehide',()=>S.save());
  c.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();G.wheel(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?V.h:1))},{passive:false});
  addEventListener('keydown',e=>{if(G.key(e.key)){e.preventDefault();return}if(e.key==='Escape')G.Menu.back();else if((e.key==='z'||e.key==='я')&&Scr.at==='play'&&!G.School.on)Scr.undo()});
  let ft=0;const loop=t=>{requestAnimationFrame(loop);if(hid||!ready)return;const d=t-ft,a=performance.now();ft=t;G.safe(t);G.pace(d,performance.now()-a)};requestAnimationFrame(loop)};

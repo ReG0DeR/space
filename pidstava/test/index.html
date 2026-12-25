@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<script src="sluzhba/shov.js?v=5.1-a797412"></script>
-<script src="sluzhba/dani.js?v=5.1-a797412"></script>
+<script src="sluzhba/shov.js?v=6-c1a66ae"></script>
+<script src="sluzhba/dani.js?v=6-c1a66ae"></script>
 <title>Підстава: тестова сторінка</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Тестова сторінка гри">
@@ -13,64 +13,113 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Підстава тест">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a1d47'/%3E%3Cpath d='M12 44Q8 22 20 20q8 2 9 14Q30 14 36 10q10 6 6 24 4-12 12-12 4 10-4 22z' fill='%23ff4f93'/%3E%3Crect x='12' y='42' width='40' height='8' rx='4' fill='%23ffd23e'/%3E%3C/svg%3E">
-<link rel="preload" href="font/inter-600.woff2?v=5.1-a797412" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="font/inter-700.woff2?v=5.1-a797412" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="font/inter-800.woff2?v=5.1-a797412" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="font/inter-900.woff2?v=5.1-a797412" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="64x64" href="img/ikona-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/ikona-180.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="Підстава">
+<meta property="og:title" content="Підстава">
+<meta property="og:description" content="Усі лицарі цілять у тебе. Поміняйся з одним місцями, і вони зваляють одне одного самі.">
+<meta property="og:url" content="https://reg0der.github.io/space/pidstava/">
+<meta property="og:image" content="https://reg0der.github.io/space/pidstava/img/posylannia.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Блазень посеред поля, довкола лицарі цілять у нього з луків">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="font/inter-600.woff2?v=6-c1a66ae" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/inter-700.woff2?v=6-c1a66ae" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/inter-800.woff2?v=6-c1a66ae" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/inter-900.woff2?v=6-c1a66ae" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:PidInter;font-weight:600;src:url(font/inter-600.woff2?v=5.1-a797412) format('woff2');font-display:swap}
-@font-face{font-family:PidInter;font-weight:700;src:url(font/inter-700.woff2?v=5.1-a797412) format('woff2');font-display:swap}
-@font-face{font-family:PidInter;font-weight:800;src:url(font/inter-800.woff2?v=5.1-a797412) format('woff2');font-display:swap}
-@font-face{font-family:PidInter;font-weight:900;src:url(font/inter-900.woff2?v=5.1-a797412) format('woff2');font-display:swap}
+@font-face{font-family:PidInter;font-weight:600;src:url(font/inter-600.woff2?v=6-c1a66ae) format('woff2');font-display:swap}
+@font-face{font-family:PidInter;font-weight:700;src:url(font/inter-700.woff2?v=6-c1a66ae) format('woff2');font-display:swap}
+@font-face{font-family:PidInter;font-weight:800;src:url(font/inter-800.woff2?v=6-c1a66ae) format('woff2');font-display:swap}
+@font-face{font-family:PidInter;font-weight:900;src:url(font/inter-900.woff2?v=6-c1a66ae) format('woff2');font-display:swap}
 
 :root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
 html,body{margin:0;height:100%;background:#1a1233;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;outline:0}
-noscript{color:#fff;font:18px system-ui;display:block;padding:40px}
+/* перша мить: те саме небо й та сама назва, що на меню, поки вантажиться гра */
+#zaraz{--u:clamp(.82px,calc(100vmin/390),1.5px);position:fixed;inset:0;z-index:2;pointer-events:none;transition:opacity .35s;background:radial-gradient(120% 60% at 50% 74%,rgba(255,196,96,.3),transparent 60%),linear-gradient(transparent 38%,#39584f 38.2%,#2c463f 80%,#211f3a),linear-gradient(#2c2a5e,#6a4a8c 21%,#f08a6a 39%)}
+#zaraz.h{opacity:0}
+#zaraz i{position:absolute;width:2px;height:2px;border-radius:1px;background:#fff6d8;opacity:.6;box-shadow:21vw 5vh #fff6d8,37vw -3vh #fff6d8,55vw 9vh #fff6d8,68vw 2vh #fff6d8,81vw 12vh #fff6d8,9vw 15vh #fff6d8,44vw 17vh #fff6d8,88vw 21vh #fff6d8}
+#zaraz svg{position:absolute;left:50%;top:calc(13.5vh + var(--u)*8 + var(--st));width:1px;height:1px;overflow:visible;transform:rotate(-1.43deg);transform-origin:0 0}
+#zaraz text{font:900 calc(var(--u)*58) PidInter,ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#ffd23e;stroke:#2b1d3a;stroke-width:.24em;stroke-linejoin:round;paint-order:stroke}
+#zaraz .t{fill:#2b1d3a}
+#zaraz p{position:absolute;left:0;right:0;bottom:22%;margin:0 24px;text-align:center;color:#fff;font:700 18px system-ui,sans-serif;display:none}
+@media (min-aspect-ratio:112/100){#zaraz text{font-size:calc(var(--u)*46)}#zaraz svg{top:calc(max(var(--u)*34,8.5vh) + var(--st))}}
+@media (prefers-reduced-motion:reduce){#zaraz{transition:none}}
+noscript{position:relative;z-index:3;color:#fff;font:18px system-ui;display:block;padding:40px}
 </style>
 </head>
 <body>
 <canvas id="gra" role="img" aria-label="Гра Підстава: торкнись лицаря, щоб помінятися з ним місцями"></canvas>
+<div id="zaraz" aria-hidden="true"><i style="left:6%;top:4%"></i><i style="left:3%;top:9%;opacity:.35"></i><svg width="1" height="1"><text class="t" dy=".07em">Підстава</text><text>Підстава</text></svg><p>Гра не завантажилась. Перевір інтернет і онови сторінку.</p></div>
+<script>(function(){var l,S={"ru":["Подстава","Игра не загрузилась. Проверь интернет и обнови страницу."],"en":["Hold My Spot","The game didn’t load. Check your internet and refresh the page."]},a=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"uk"]),i,s;try{l=localStorage.getItem("pidstava-mova")}catch(e){}if(l!=="uk"&&!S[l]){l="";for(i=0;i<a.length&&!l;i++){s=String(a[i]).toLowerCase().split(/[-_]/)[0];if(s==="uk"||s==="ru")l=s}l=l||(S.en?"en":"uk")}if(S[l]){var z=document.getElementById("zaraz"),t=z.getElementsByTagName("text");for(i=0;i<t.length;i++)t[i].textContent=S[l][0];z.lastChild.textContent=S[l][1];document.title=S[l][0];document.documentElement.lang=l}})()</script>
+<script>addEventListener('error',function(e){var z=document.getElementById('zaraz');if(z&&!z.className&&(e.target.tagName==='SCRIPT'||e.error))z.lastChild.style.display='block'},true)</script>
 <noscript>Грі потрібен JavaScript.</noscript>
-<script src="js/rules.js?v=5.1-a797412"></script>
-<script src="js/levels.js?v=5.1-a797412"></script>
-<script src="js/rozdily.js?v=5.1-a797412"></script>
-<script src="js/perenos.js?v=5.1-a797412"></script>
-<script src="js/gurt.js?v=5.1-a797412"></script>
-<script src="js/text.js?v=5.1-a797412"></script>
-<script src="js/story.js?v=5.1-a797412"></script>
-<script src="js/core.js?v=5.1-a797412"></script>
-<script src="js/audio.js?v=5.1-a797412"></script>
-<script src="js/art.js?v=5.1-a797412"></script>
-<script src="js/faces.js?v=5.1-a797412"></script>
-<script src="js/field.js?v=5.1-a797412"></script>
-<script src="js/fx.js?v=5.1-a797412"></script>
-<script src="js/play.js?v=5.1-a797412"></script>
-<script src="js/solver.js?v=5.1-a797412"></script>
-<script src="js/why.js?v=5.1-a797412"></script>
-<script src="js/road.js?v=5.1-a797412"></script>
-<script src="js/draw.js?v=5.1-a797412"></script>
-<script src="js/ui.js?v=5.1-a797412"></script>
-<script src="js/ads.js?v=5.1-a797412"></script>
-<script src="js/screens.js?v=5.1-a797412"></script>
-<script src="js/seloart.js?v=5.1-a797412"></script>
-<script src="js/selo.js?v=5.1-a797412"></script>
-<script src="js/mapa.js?v=5.1-a797412"></script>
-<script src="js/learn.js?v=5.1-a797412"></script>
-<script src="js/druh.js?v=5.1-a797412"></script>
-<script src="js/final.js?v=5.1-a797412"></script>
-<script src="js/school.js?v=5.1-a797412"></script>
-<script src="js/istoria.js?v=5.1-a797412"></script>
-<script src="js/tsil.js?v=5.1-a797412"></script>
-<script src="js/main.js?v=5.1-a797412"></script>
-<script src="js/menu.js?v=5.1-a797412"></script>
-<script src="js/novi.js?v=5.1-a797412"></script>
-<script src="js/chomu.js?v=5.1-a797412"></script>
-<script src="js/uroky.js?v=5.1-a797412"></script>
-<script src="sluzhba/panel.js?v=5.1-a797412"></script>
-<script src="sluzhba/spysok.js?v=5.1-a797412"></script>
-<script>PIDTEST.start()</script>
+<script src="js/mova.js?v=6-c1a66ae"></script>
+<script src="js/mova_uk.js?v=6-c1a66ae"></script>
+<script src="js/mova_ru.js?v=6-c1a66ae"></script>
+<script src="js/mova_en.js?v=6-c1a66ae"></script>
+<script src="js/rules.js?v=6-c1a66ae"></script>
+<script src="js/levels.js?v=6-c1a66ae"></script>
+<script src="js/pershi.js?v=6-c1a66ae"></script>
+<script src="js/rozdily.js?v=6-c1a66ae"></script>
+<script src="js/perenos.js?v=6-c1a66ae"></script>
+<script src="js/gurt.js?v=6-c1a66ae"></script>
+<script src="js/text.js?v=6-c1a66ae"></script>
+<script src="js/story.js?v=6-c1a66ae"></script>
+<script src="js/core.js?v=6-c1a66ae"></script>
+<script src="js/audio.js?v=6-c1a66ae"></script>
+<script src="js/art.js?v=6-c1a66ae"></script>
+<script src="js/faces.js?v=6-c1a66ae"></script>
+<script src="js/chastyny.js?v=6-c1a66ae"></script>
+<script src="js/liudy.js?v=6-c1a66ae"></script>
+<script src="js/field.js?v=6-c1a66ae"></script>
+<script src="js/fx.js?v=6-c1a66ae"></script>
+<script src="js/play.js?v=6-c1a66ae"></script>
+<script src="js/solver.js?v=6-c1a66ae"></script>
+<script src="js/why.js?v=6-c1a66ae"></script>
+<script src="js/road.js?v=6-c1a66ae"></script>
+<script src="js/draw.js?v=6-c1a66ae"></script>
+<script src="js/ui.js?v=6-c1a66ae"></script>
+<script src="js/screens.js?v=6-c1a66ae"></script>
+<script src="js/seloart.js?v=6-c1a66ae"></script>
+<script src="js/misto.js?v=6-c1a66ae"></script>
+<script src="js/selo.js?v=6-c1a66ae"></script>
+<script src="js/mapa.js?v=6-c1a66ae"></script>
+<script src="js/learn.js?v=6-c1a66ae"></script>
+<script src="js/druh.js?v=6-c1a66ae"></script>
+<script src="js/final.js?v=6-c1a66ae"></script>
+<script src="js/school.js?v=6-c1a66ae"></script>
+<script src="js/istoria.js?v=6-c1a66ae"></script>
+<script src="js/tsil.js?v=6-c1a66ae"></script>
+<script src="js/main.js?v=6-c1a66ae"></script>
+<script src="js/menu.js?v=6-c1a66ae"></script>
+<script src="js/novi.js?v=6-c1a66ae"></script>
+<script src="js/chomu.js?v=6-c1a66ae"></script>
+<script src="js/uroky.js?v=6-c1a66ae"></script>
+<script src="js/pokaz.js?v=6-c1a66ae"></script>
+<script src="js/berezhy.js?v=6-c1a66ae"></script>
+<script src="js/vechir.js?v=6-c1a66ae"></script>
+<script src="js/nahorody.js?v=6-c1a66ae"></script>
+<script src="js/polia.js?v=6-c1a66ae"></script>
+<script src="js/doroha.js?v=6-c1a66ae"></script>
+<script src="js/velyke.js?v=6-c1a66ae"></script>
+<script src="js/nal.js?v=6-c1a66ae"></script>
+<script src="js/kod.js?v=6-c1a66ae"></script>
+<script src="js/sviato.js?v=6-c1a66ae"></script>
+<script src="js/reklama.js?v=6-c1a66ae"></script>
+<script src="js/zaglushka.js?v=6-c1a66ae"></script>
+<script src="js/vede.js?v=6-c1a66ae"></script>
+<script src="js/kraina.js?v=6-c1a66ae"></script>
+<script src="js/klava.js?v=6-c1a66ae"></script>
+<script src="js/pochatok.js?v=6-c1a66ae"></script>
+<script src="js/tykho.js?v=6-c1a66ae"></script>
+<script src="sluzhba/panel.js?v=6-c1a66ae"></script>
+<script src="sluzhba/spysok.js?v=6-c1a66ae"></script>
+<script>PIDTEST.start();(function(G,f){G.frame=function(t){f(t);G.frame=f;setTimeout(function(){var z=document.getElementById('zaraz');z.className='h';setTimeout(function(){z.remove()},500)},50)}})(PID,PID.frame)</script>
 </body>
 </html>

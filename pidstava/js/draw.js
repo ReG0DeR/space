@@ -2,7 +2,7 @@
 (function(G){
 'use strict';
 const{V,E,A,R,fx,Art,P,clamp}=G,T=G.clock,TAU=Math.PI*2,INK=Art.INK;
-const X=(a,b)=>V.X(a,b),Y=(a,b)=>V.Y(a,b),SC=1.02;
+const X=(a,b)=>V.X(a,b),Y=(a,b)=>V.Y(a,b),SC={valueOf:()=>1.02*(G.Poch?G.Poch.big:1)};
 function eyesMood(u){if(u.zz)return['',true];if(u.mood)return[u.mood,false];return['',u.blink<110]}
 // тісно один під одним: нижній трохи менший, верхній трохи вищий, а лук верхнього поверх чужої шапки, щоб видно було, хто це й куди цілить
 function tight(){for(const u of P.u){let lo=0,up=0;if(u.st==='up'&&!'BF'.includes(u.k||'-'))for(const v of P.u)if(v!==u&&v.st==='up'&&Math.abs(X(v.x,v.y)-X(u.x,u.y))<.6*V.c){const d=(Y(u.x,u.y)-Y(v.x,v.y))/V.c;if(d>.3&&d<1.35)lo=1;if(d<-.3&&d>-1.35)up=1}const k=u.tl===undefined?1:.14;u.tl=(u.tl||0)+(lo-(u.tl||0))*k;u.tu=(u.tu||0)+(up-(u.tu||0))*k}}
@@ -14,9 +14,9 @@ function unit(x,u,o={}){const c=V.c*SC,px=X(u.x,u.y),py=Y(u.x,u.y);
  x.translate(px,py-u.z*c-(u.tu||0)*c*.07);const tk=1-(u.tl||0)*.13;x.translate(0,c*.34);x.scale(u.sx*tk,u.sy*tk);x.translate(0,-c*.34);
  const br=u.st==='up'&&!G.S.d.set.calm?Math.sin(T.now*.0032+u.ph)*.012:0;x.translate(0,c*.34);x.scale(1-br,1+br*1.6);x.translate(0,-c*.34);
  if(u.rot){x.translate(0,-c*.05);x.rotate(u.rot);x.translate(0,c*.05)}x.scale(c,c);
- if(u.st==='up'||u.k==='F'&&u.st!=='pal'){const[m,bl]=eyesMood(u);let a=u.aim;const armed=!'BMKF'.includes(u.k||'-')&&!u.zz&&u.bow>.05;
+ if(u.st==='up'||u.k==='F'&&u.st!=='pal'){const[m,bl]=eyesMood(u);let a=u.aim;const kg=u.k==='K'&&G.Pokaz&&u.i!==undefined?G.Pokaz.kingAim(u):null,armed=!!kg||!'BMKF'.includes(u.k||'-')&&!u.zz&&u.bow>.05;if(kg)a=kg.a;
   const tremble=P.first===u.i&&!P.busy&&!P.over&&u.pull>.4&&!G.S.d.set.calm?Math.sin(T.now*.07)*.02:0,rec=u.rec||0;
-  const bow=()=>{if(!armed||o.top)return;x.save();x.globalAlpha*=u.bow;x.translate(-Math.cos(a)*rec*.09,.11-Math.sin(a)*rec*.09+(u.k==='H'?-.14:0));(u.k==='A'?Art.xbow:Art.bow)(x,a+tremble,u.pull,u.c,rec<.35);x.restore()};
+  const bow=()=>{if(!armed||o.top)return;x.save();x.globalAlpha*=u.bow;x.translate(-Math.cos(a)*rec*.09,.11-Math.sin(a)*rec*.09+(u.k==='H'?-.14:0));if(kg){x.translate(Math.cos(a)*.1,Math.sin(a)*.1);x.scale(kg.k*1.3,kg.k*1.3)}(u.k==='A'?Art.xbow:Art.bow)(x,a+tremble,kg?kg.pull:u.pull,u.c,rec<.35);x.restore()};
   if(armed&&P.first===u.i&&!P.busy&&!P.over&&!P.down&&!G.S.d.set.calm){const q=(T.now%1200)/420;if(q<1)u.spark=q;else u.spark=0}else u.spark=0;
   const back=Math.sin(a)<-.25;if(back)bow();
   if(u.k==='B'){Art.blit(x,Art.unit('B',-1));if(!G.S.d.set.calm){x.fillStyle=Math.sin(T.now*.02+u.ph)>0?'#ffd84a':'#ff8d3a';x.beginPath();x.arc(.14,-.41,.035+.012*Math.sin(T.now*.03),0,TAU);x.fill()}}
@@ -45,9 +45,9 @@ function spot(x){const h=P.hero,c=V.c,px=X(h.x,h.y),py=Y(h.x,h.y)+c*.28,s=1+(G.S
 function num(x,a,b,n,col,r=9.5){r*=Math.max(V.u,V.c/62);a=clamp(a,r*1.35+1,V.w-r*1.35-1);x.fillStyle='#fff';x.beginPath();x.arc(a,b,r,0,TAU);x.fill();x.strokeStyle=INK;x.lineWidth=r*.55;x.stroke();x.strokeStyle=col;x.lineWidth=r*.32;x.stroke();x.fillStyle=INK;x.font=G.font(r*1.45,800);x.textAlign='center';x.textBaseline='middle';x.fillText(n,a,b+r*.08)}
 function lineTo(x,a,b,c,d,col,w,dash,off){x.lineCap='round';if(dash)x.setLineDash(dash),x.lineDashOffset=off||0;x.strokeStyle='rgba(30,18,46,.75)';x.lineWidth=w+3;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();if(dash)x.setLineDash([])}
 function head(x,a,b,ang,col,s=8){s*=V.u;x.save();x.translate(a,b);x.rotate(ang);x.beginPath();x.moveTo(0,0);x.lineTo(-s*1.5,-s*.85);x.lineTo(-s*1.5,s*.85);x.closePath();x.lineWidth=3.5;x.strokeStyle='rgba(30,18,46,.85)';x.lineJoin='round';x.stroke();x.fillStyle=col;x.fill();x.restore()}
-function trail(x){const n=P.trail.length;P.trail.forEach((t,i)=>{let a=i>=n-2?.95:.4;if(t.fade)a*=clamp(1-(T.now-t.fade)/300,0,1);if(a<=0)return;x.globalAlpha=a;const col=Art.H(t.c).l,x0=X(t.x0,t.y0),y0=Y(t.x0,t.y0),x1=X(t.x1,t.y1),y1=Y(t.x1,t.y1);lineTo(x,x0,y0,x1,y1,col,3);
+function trail(x){if(G.Pokaz){G.Pokaz.at(i=>P.held-stepAt(i));G.Pokaz.under(x)}const n=P.trail.length;P.trail.forEach((t,i)=>{let a=i>=n-2?.95:.4;if(t.fade)a*=clamp(1-(T.now-t.fade)/300,0,1);if(a<=0)return;x.globalAlpha=a;const col=Art.H(t.c).l,x0=X(t.x0,t.y0),y0=Y(t.x0,t.y0),x1=X(t.x1,t.y1),y1=Y(t.x1,t.y1);lineTo(x,x0,y0,x1,y1,col,3);
   if(t.g&&!t.fade&&T.now-t.o<420){x.globalAlpha=1-(T.now-t.o)/420;lineTo(x,x1,y1,X(t.g.x,t.g.y),Y(t.g.x,t.g.y),'#fff',2,[4,7])}});x.globalAlpha=1}
-function marks(x){const n=P.mark.length;P.mark.forEach((m,i)=>{let a=i>=n-3?1:.55;if(m.fade)a*=clamp(1-(T.now-m.fade)/300,0,1);if(a<=0||m.u.hank)return;x.globalAlpha=a;num(x,X(m.u.x,m.u.y)+V.c*.34,Y(m.u.x,m.u.y)-V.c*.12,m.n,m.c||'#fff',9)});x.globalAlpha=1}
+function marks(x){if(G.Pokaz)G.Pokaz.over(x);const n=P.mark.length;P.mark.forEach((m,i)=>{let a=i>=n-3?1:.55;if(m.fade)a*=clamp(1-(T.now-m.fade)/300,0,1);if(a<=0||m.u.hank)return;x.globalAlpha=a;num(x,X(m.u.x,m.u.y)+V.c*.34,Y(m.u.x,m.u.y)-V.c*.12,m.n,m.c||'#fff',9)});x.globalAlpha=1}
 // список пострілів із подій: [{a,b(де)}]
 // Стріла летить у того, в кого цілиться, і впирається в край стіни: стіна закриває всю клітинку. a і t це [x,y], w це клітинка стіни
 G.wallHit=(a,t,w)=>{const e=G.R.WALL,go=t=>{let m=0,n=1;for(const k of[0,1]){const d=t[k]-a[k],q=w[k]-a[k];if(Math.abs(d)<1e-9){if(Math.abs(q)>=e)return-1}else{m=Math.max(m,(q-e*Math.sign(d))/d);n=Math.min(n,(q+e*Math.sign(d))/d)}}return m<n?m:-1};let m=go(t);if(m<0){t=w;m=go(w)}m=Math.max(0,m);return[a[0]+(t[0]-a[0])*m,a[1]+(t[1]-a[1])*m]};
@@ -76,8 +76,12 @@ function preview(x){const u=P.u[P.sel],h=P.hero;if(!u||!P.prev)return;const t=P.
   if(z.own){x.strokeStyle=col;x.lineWidth=3.5;x.setLineDash([6,6]);x.beginPath();x.arc(x0,y0-c*.1,c*.62,-2.6,-2.6+TAU*.85*q);x.stroke();x.setLineDash([]);head(x,x0-c*.5,y0+c*.26,2.3,col);ns.push([x0+c*.6,y0,1,col]);continue}
   const o=P.lanes[i],l=Math.hypot(x1-x0,y1-y0),lw=Math.max(1,c/62);if(l>c*(z.wall?.4:.72)){x.globalAlpha=G.Chomu.pale(i,pale(i));lane(x,o.p,q,col,(i<3?5:4)*lw,[.1,(i<3?10:9)*lw],-T.now*.02);x.globalAlpha=1}
   if(q>=1){ns.push([o.n[0],o.n[1],i+1,col]);if(z.wall)xs.push([x1+(x1-x0)/(l||1)*c*.1,y1+(y1-y0)/(l||1)*c*.1,c*.13*E.back(clamp((t-stepAt(i)-130)/140,0,1)),col])}}
+ if(s.length>show){const z=s[show],q=clamp((t-stepAt(show-1)-240)/200,0,1);if(q>0){const x0=X(z.a.x,z.a.y),y0=Y(z.a.x,z.a.y),x1=X(z.b.x,z.b.y),y1=Y(z.b.x,z.b.y),l=z.own?0:Math.hypot(x1-x0,y1-y0),col=Art.H(z.c).l,cm=G.S.d.set.calm;
+  if(l>c*.7){const m=Math.min(6,Math.floor((l*.8-c*.42)/(c*.17)));for(let i=0;i<m;i++){const d=(c*.46+i*c*.17)/l,a=x0+(x1-x0)*d,b=y0+(y1-y0)*d,r=c*.05*(1-i*.08);x.globalAlpha=q*(1-i/m*.75);x.fillStyle=INK;x.beginPath();x.arc(a,b,r+1.6*Math.max(1,c/62),0,TAU);x.fill();x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,TAU);x.fill()}x.globalAlpha=1}
+  let bp=null,bm=1e9;for(const[a,b]of[[.42,-.4],[-.42,-.4],[.5,.08],[-.5,.08],[.42,.4],[-.42,.4],[0,-.82]]){const px=x0+a*c,py=y0+b*c;let n=(px<c*.3||px>V.w-c*.3)?9:0;for(const w of ns){const e=Math.hypot(w[0]-px,w[1]-py)/c;if(e<.5)n+=(.5-e)*9}for(const o of P.lanes||[])if(o.p)for(const r of o.p)if(Math.hypot(r[0]-px,r[1]-py)<c*.22)n+=.25;if(n<bm){bm=n;bp=[px,py]}}
+  x.globalAlpha=q;num(x,bp[0],bp[1],'',col);const r=Math.max(V.u,c/62);x.fillStyle=INK;for(const i of[-1,0,1]){x.beginPath();x.arc(clamp(bp[0],13.8*r+1,V.w-13.8*r-1)+i*4.4*r,bp[1]-(cm?0:Math.max(0,Math.sin(T.now*.007-i*.8))*2*r),1.6*r,0,TAU);x.fill()}x.globalAlpha=1}}
  shutMarks(x);for(const q of xs)cross(x,...q);for(const q of ns)num(x,...q); // числа поверх усіх ліній
- if(t>stepAt(Math.min(s.length,show))+60){if(!s.length)num(x,X(h.x,h.y)+c*.4,Y(h.x,h.y)-c*.5,'?','#fff',10)}}
+ if(t>stepAt(Math.min(s.length,show))+60){if(!s.length&&!G.Pokaz)num(x,X(h.x,h.y)+c*.4,Y(h.x,h.y)-c*.5,'?','#fff',10)}}
 // Чому стріляє саме цей. Мішень лежить там, де ти стояв: від неї міряють, хто найближчий. Помста міряє від того, хто впав
 function whyOf(ev){const e0=ev[0];if(!e0||e0.t!=='swap')return null;const L=P.L,U=G.R.who(L,P.st),O=e0.to,x0=e0.x,pos=P.st.pos.map(p=>p.slice());pos[x0]=O;const s={...P.st,pos,hero:e0.from},D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  const w={o:O,first:null,shut:[],rev:[]},wh=ev[1]&&ev[1].t==='whistle',q0=ev.find(e=>e.t==='shot'||e.t==='own');
@@ -86,11 +90,11 @@ function whyOf(ev){const e0=ev[0];if(!e0||e0.t!=='swap')return null;const L=P.L,
  let n=0;for(const e of ev){if(e.t==='shot')n++;else if((e.t==='angry'||e.t==='heart')&&e.v!==undefined)w.rev.push({n,a:pos[e.v],b:pos[e.i],c:e.t==='heart'?'#ff7eb0':Art.H(U[e.v].c).l})}return w}
 const T0=()=>P.why&&P.why.first?330:120;// коли летить перший пунктир
 const stepAt=i=>G.Chomu.at(i,T0()+(i<3?i*310:930+(i-3)*110));
-function why(x){if(P.whyEv!==P.prev){P.whyEv=P.prev;P.why=whyOf(P.prev)}const w=P.why;if(!w||G.School.asking&&G.School.asking())return;const c=V.c,t=P.held,k=clamp((t-60)/110,0,1);if(k<=0)return;const ox=X(w.o[0],w.o[1]),oy=Y(w.o[0],w.o[1]),lw=Math.max(1,c/62);
+function why(x){if(P.whyEv!==P.prev){P.whyEv=P.prev;P.why=whyOf(P.prev);if(G.Pokaz&&P.why&&P.prev.some(e=>e.t==='nobody'))P.why.shut=[]}const w=P.why;if(!w||G.School.asking&&G.School.asking())return;const c=V.c,t=P.held,k=clamp((t-60)/110,0,1);if(k<=0)return;const ox=X(w.o[0],w.o[1]),oy=Y(w.o[0],w.o[1]),lw=Math.max(1,c/62);
  x.save();x.beginPath();x.rect(V.ox-c*.1,V.oy-c*.35,V.fw+c*.2,V.fh+c*.5);x.clip();
  const sh=shown(),rv=w.rev.filter(q=>q.n<sh),done=stepAt(Math.min(sh,P.prev.filter(e=>e.t==='shot').length))+700,cy=1150,cyc=!G.S.d.set.calm&&t>done?Math.floor((t-done)/cy)%(rv.length+1):-9,cu=((t-done)%cy)/cy;
  // хвиля: біжить від місця, гасне на тому, кого знайшла, і він спалахує
- const said=G.Chomu.on(),wave=(a,b,q,col,u,big)=>{if(said||u<=0||u>=1)return;const e=X(q[0],q[1]),f=Y(q[0],q[1]),r=Math.hypot(e-a,f-b),z=E.io(clamp(u/.5,0,1)),al=1-clamp((u-.5)/.2,0,1),ed=(big?1:.8)*al;if(al>0){x.globalAlpha=al*(big?.16:.09);x.fillStyle=col;x.beginPath();x.arc(a,b,r*z,0,TAU);x.fill();for(let k=0;k<(big?3:2);k++){const g=r*z-k*c*.2;if(g<c*.2)continue;x.globalAlpha=ed*(1-k*.36);x.strokeStyle=col;x.lineWidth=(big?4:2.8)*lw*(1-k*.25);x.beginPath();x.arc(a,b,g,0,TAU);x.stroke()}}
+ const said=G.Chomu.on()||G.Poch&&G.Poch.on(),wave=(a,b,q,col,u,big)=>{if(said||u<=0||u>=1)return;const e=X(q[0],q[1]),f=Y(q[0],q[1]),r=Math.hypot(e-a,f-b),z=E.io(clamp(u/.5,0,1)),al=1-clamp((u-.5)/.2,0,1),ed=(big?1:.8)*al;if(al>0){x.globalAlpha=al*(big?.16:.09);x.fillStyle=col;x.beginPath();x.arc(a,b,r*z,0,TAU);x.fill();for(let k=0;k<(big?3:2);k++){const g=r*z-k*c*.2;if(g<c*.2)continue;x.globalAlpha=ed*(1-k*.36);x.strokeStyle=col;x.lineWidth=(big?4:2.8)*lw*(1-k*.25);x.beginPath();x.arc(a,b,g,0,TAU);x.stroke()}}
   const m=clamp((u-.46)/.54,0,1);if(m>0){x.globalAlpha=1-m*m;x.strokeStyle=INK;x.lineWidth=6.5*lw;x.beginPath();x.ellipse(e,f+c*.3,c*(.34+.2*E.out(m)),c*(.15+.08*E.out(m)),0,0,TAU);x.stroke();x.strokeStyle=col;x.lineWidth=3.8*lw;x.stroke()}x.globalAlpha=1};
  if(w.first)wave(ox,oy,w.first.p,'#fff3dc',cyc===0?cu:(t-80)/560,1);
  // мішень на старому місці
@@ -98,7 +102,7 @@ function why(x){if(P.whyEv!==P.prev){P.whyEv=P.prev;P.why=whyOf(P.prev)}const w=
  // хто ближчий, але не бачить: погляд обривається об того, хто заступив
  for(const q of w.shut){const a=X(q.p[0],q.p[1]),b=Y(q.p[0],q.p[1]),e=X(q.at[0],q.at[1]),f=Y(q.at[0],q.at[1]),l=Math.hypot(e-a,f-b)||1,m=clamp((t-260)/160,0,1);if(m<=0)continue;x.globalAlpha=.9*m;const z=l,s0=Math.min(c*.3,z*.5);if(z>s0+4)lineTo(x,a+(e-a)/l*s0,b+(f-b)/l*s0,a+(e-a)/l*z,b+(f-b)/l*z,'#cfc6dc',2.5*lw,[5*lw,6*lw])}
  // помста: від того, хто впав, коло кольору його дому росте до найближчого свого
- rv.forEach((q,i)=>{const t1=stepAt(q.n)-230,u=cyc===i+1?cu:(t-t1)/470;if(u<=0||u>=1)return;wave(X(q.a[0],q.a[1]),Y(q.a[0],q.a[1]),q.b,q.c,u,0)});
+ rv.forEach((q,i)=>{const t1=stepAt(q.n)-230,u=cyc===i+1?cu:(t-t1)/470;if(G.Pokaz)G.Pokaz.hold(x,q,t,u);if(u<=0||u>=1)return;wave(X(q.a[0],q.a[1]),Y(q.a[0],q.a[1]),q.b,q.c,u,0)});
  x.restore();x.globalAlpha=1}
 // хрестик там, де погляд обірвався: поверх людей
 function cross(x,a,b,s,c1){const c=V.c;if(s<=0)return;x.save();x.translate(a,b);x.lineCap='round';for(const[col,w]of[[INK,c*.13],[c1,c*.065]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(-s,-s);x.lineTo(s,s);x.moveTo(s,-s);x.lineTo(-s,s);x.stroke()}x.restore()}
@@ -113,7 +117,7 @@ function net(x){const h=P.hero,c=V.c,k=P.net,nw=clamp(c/100,.45,1.15);if(k<=0)re
 function modeMarks(x){const m=P.mode;if(!m||P.busy)return;const q=P.picks(),c=V.c,hm=P.hintM;for(const u of P.u){if(u.st!=='up')continue;const px=X(u.x,u.y),py=Y(u.x,u.y),on=u.i===m.F||u.i===m.a,can=q&&q.includes(u.i),tip=hm&&(hm[0]==='sv'?(m.F<0?u.i===hm[2]:u.i===hm[1]):m.a<0?u.i===hm[1]:u.i===hm[2]);if(!on&&!can&&!tip)continue;const s=1+(G.S.d.set.calm?0:Math.sin(G.ui.now*.007+u.ph)*.04);x.strokeStyle=on?'#ff7eb0':tip?'#ffe07a':'#fff';x.globalAlpha=on||tip?1:.65;x.lineWidth=on||tip?4:2.5;x.setLineDash(on?[]:[6,6]);x.beginPath();x.arc(px,py-c*.05,c*.58*s,0,TAU);x.stroke();x.setLineDash([]);x.globalAlpha=1;if(on&&m.k==='sv'){x.fillStyle='#ff4f93';x.strokeStyle=INK;x.lineWidth=2.5;x.beginPath();x.arc(px+c*.36,py-c*.5,c*.2,0,TAU);x.fill();x.stroke();G.U.icon(x,'whistle',px+c*.36,py-c*.5,c*.11)}}}
 G.drawField=function(x){const t=T.now,c=V.c;
  for(const w of P.walls)w.d=0;const lit=P.lit,dim=P.dimv;
- const pv=P.sel>=0&&P.prev?new Set([P.sel,...shotsOf(P.prev).slice(0,G.Chomu.cut(shown())).flatMap(s=>[s.ai,s.bi])]):null;
+ const pv=P.sel>=0&&P.prev?new Set([P.sel,...(q=>q.length>shown()&&P.held>stepAt(shown()-1)+240?[q[shown()].ai]:[])(shotsOf(P.prev)),...shotsOf(P.prev).slice(0,G.Chomu.cut(shown())).flatMap(s=>[s.ai,s.bi])]):null;
  if(G.Goal)G.Goal.under(x);spot(x);if(G.School.on)G.School.under(x);if(!lit)fx.drawHot(x);fx.drawRings(x);modeMarks(x);G.Druh.under(x);G.Druh.drawCart(x);
  if(P.hint>=0&&P.u[P.hint].st==='up'){const u=P.u[P.hint],s=1+Math.sin(G.ui.now*.008)*.08,px=X(u.x,u.y),py=Y(u.x,u.y);x.strokeStyle='#ffe07a';x.lineWidth=4;x.beginPath();x.arc(px,py-c*.05,c*.62*s,0,TAU);x.stroke();x.fillStyle='rgba(255,224,122,.25)';x.fill()}
  if(P.hurt&&P.hurt.st!=='gone'){const u=P.hurt,px=X(u.x,u.y),py=Y(u.x,u.y)-c*.05,s=1+(G.S.d.set.calm?0:Math.sin(G.ui.now*.008)*.06);x.fillStyle='rgba(255,79,109,.28)';x.strokeStyle=INK;x.lineWidth=7;x.beginPath();x.arc(px,py,c*.62*s,0,TAU);x.fill();x.stroke();x.strokeStyle='#ff4f6d';x.lineWidth=4;x.stroke()}
@@ -130,7 +134,7 @@ G.drawField=function(x){const t=T.now,c=V.c;
  marks(x);
  for(const a of P.arrows){const col=a.c;x.save();if(a.loop){const an=-1.2+a.u*TAU*1.12,r=c*(1.1-a.u*.95);x.translate(X(a.x0,a.y0)+Math.cos(an)*r,Y(a.x0,a.y0)-c*.1+Math.sin(an)*r);x.rotate(an+Math.PI/2+.4)}
   else{const x0=X(a.x0,a.y0),y0=Y(a.x0,a.y0),x1=X(a.x1,a.y1),y1=Y(a.x1,a.y1),an=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0),d=c*.4+(l-c*.55)*a.u;const td=Math.min(d,c*2.2);x.strokeStyle=Art.H(col).l;x.globalAlpha=.55;x.lineWidth=5;x.lineCap=x.lineJoin='round';x.beginPath();const ca=Math.cos(an),sa=Math.sin(an);x.moveTo(x0+ca*(d-td),y0+sa*(d-td));x.lineTo(x0+ca*d,y0+sa*d);x.stroke();x.globalAlpha=1;x.translate(x0+ca*d,y0+sa*d);x.rotate(an)}
-  x.scale(c*.95,c*.95);Art.blit(x,a.bolt?Art.bolt(col):Art.arrow(col));x.restore()}
+  x.scale(c*.93*SC,c*.93*SC);Art.blit(x,a.bolt?Art.bolt(col):Art.arrow(col));x.restore()}
  if(P.stuck){const s=P.stuck,q=t-s.t;if(q>1300)P.stuck=null;else{x.save();x.globalAlpha=clamp((1300-q)/300,0,1);x.translate(X(s.x,s.y)-Math.cos(s.a)*c*.14,Y(s.x,s.y)-Math.sin(s.a)*c*.14);x.rotate(s.a+Math.sin(q*.06)*Math.exp(-q/160)*.25);x.scale(c*.95,c*.95);Art.blit(x,Art.arrow(s.c));x.restore()}}
  for(const g of P.gone){x.save();x.globalAlpha=clamp((750-g.t)/250,0,1);x.translate(g.x,g.y);x.rotate(g.r);x.scale(c,c);if(g.k==='shield')Art.blit(x,Art.shield(g.c));else if(g.k==='crown'){x.scale(.5,.5);Art.blit(x,Art.crown())}else{x.translate(-.25,0);Art.bow(x,0,0,g.c,false)}x.restore()}
  net(x);if(pv)preview(x);if(G.School.on)G.School.hand(x);if(P.peek)peek(x)};

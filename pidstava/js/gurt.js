@@ -4,6 +4,7 @@
 'use strict';
 // id      сталий ключ, лежить у збереженні й у ходах, не міняти
 // need    скільки людей має бути в гурті (S.d.band.length), щоб будівля стала
+// was     скільки було треба до 160 рівнів. Хто грав раніше, у того вже збудоване стоїть далі: need для нього підставляє selo.js
 // bud     назва будівлі;  v: «відкрилась / відкрився / відкрилось» під рід назви
 // fok     коротка назва фокуса, до 9 літер;  s одне речення, що він робить;  ask що просимо торкнути (перше й друге)
 // nav     коли він виручає, одне речення; є лише там, де з s цього не видно
@@ -11,14 +12,14 @@
 // pick    що вибирає гравець: 'one' лицаря | 'cell' вільне місце | 'two' двох лицарів
 // roby    чим зайняті ті, хто тут живе (для підписів у селі)
 const BUD=[
- {id:'yush',need:5, bud:'Кухня',     v:'відкрилась',fok:'Юшка',     ic:'pot',   pick:'one', s:'Найближчий до тебе лицар кине лук і прийде на юшку.',ask:['Гукни на юшку: торкни лицаря'],roby:'варять юшку'},
- {id:'vizo',need:11,bud:'Стодола',   v:'відкрилась',fok:'Віз',      ic:'cart',  pick:'cell',s:'Віз перевезе тебе на вільне місце поруч.',nav:'Виручає, коли найближчий до тебе не того кольору.',ask:['Куди їдемо?'],roby:'лагодять воза'},
- {id:'koly',need:18,bud:'Тепла хата',v:'відкрилась',fok:'Колискова',ic:'moon',  pick:'one', s:'Лицар засне й не стрілятиме, доки хтось не впаде поруч.',ask:['Кого приспати?'],roby:'співають колискові'},
- {id:'bary',need:26,bud:'Льох',      v:'відкрився', fok:'Бочка',   ic:'keg',   pick:'cell',s:'Влучить стріла в бочку, і попадають усі поруч.',ask:['Куди поставити бочку?'],roby:'котять бочки'},
- {id:'shch',need:35,bud:'Кузня',     v:'відкрилась',fok:'Щит',      ic:'shield',pick:'one', s:'Щит відіб’є одну стрілу, і лицар сам стрільне у відповідь.',nav:'Виручає, коли стрілянина стихає зарано.',ask:['Кому дати щит?'],roby:'кують щити'},
- {id:'mlyn',need:46,bud:'Млин',      v:'відкрився', fok:'Штовхан',  ic:'push',  pick:'one', s:'Лицар полетить геть від тебе, доки на щось не наткнеться.',ask:['Кого штовхнути?'],roby:'носять мішки'},
- {id:'farb',need:58,bud:'Фарбарня',  v:'відкрилась',fok:'Фарба',    ic:'paint', pick:'one', s:'Лицар стане одного кольору з тим, хто стоїть упритул.',ask:['Кого пофарбувати?'],roby:'мішають фарби'},
- {id:'svat',need:72,bud:'Альтанка',  v:'відкрилась',fok:'Кохання',  ic:'heart', pick:'two', s:'Двоє сусідів закохаються. Упаде один, і мститиме другий.',ask:['Хто закохається?','А в кого?'],roby:'грають весілля'}];
+ G.T.o({id:'yush',need:5,was:5,bud:'',     v:'',fok:'',     ic:'pot',   pick:'one', s:'',ask:G.T.list('gurt.bud.yush.ask'),roby:''},{bud:'gurt.bud.yush.bud',v:'gurt.bud.yush.v',fok:'gurt.bud.yush.fok',s:'gurt.bud.yush.s',roby:'gurt.bud.yush.roby'}),
+ G.T.o({id:'vizo',need:14,was:11,bud:'',   v:'',fok:'',      ic:'cart',  pick:'cell',s:'',nav:'',ask:G.T.list('gurt.bud.vizo.ask'),roby:''},{bud:'gurt.bud.vizo.bud',v:'gurt.bud.vizo.v',fok:'gurt.bud.vizo.fok',s:'gurt.bud.vizo.s',nav:'gurt.bud.vizo.nav',roby:'gurt.bud.vizo.roby'}),
+ G.T.o({id:'koly',need:26,was:18,bud:'',v:'',fok:'',ic:'moon',  pick:'one', s:'',ask:G.T.list('gurt.bud.koly.ask'),roby:''},{bud:'gurt.bud.koly.bud',v:'gurt.bud.koly.v',fok:'gurt.bud.koly.fok',s:'gurt.bud.koly.s',roby:'gurt.bud.koly.roby'}),
+ G.T.o({id:'bary',need:40,was:26,bud:'',      v:'', fok:'',   ic:'keg',   pick:'cell',s:'',ask:G.T.list('gurt.bud.bary.ask'),roby:''},{bud:'gurt.bud.bary.bud',v:'gurt.bud.bary.v',fok:'gurt.bud.bary.fok',s:'gurt.bud.bary.s',roby:'gurt.bud.bary.roby'}),
+ G.T.o({id:'shch',need:58,was:35,bud:'',     v:'',fok:'',      ic:'shield',pick:'one', s:'',nav:'',ask:G.T.list('gurt.bud.shch.ask'),roby:''},{bud:'gurt.bud.shch.bud',v:'gurt.bud.shch.v',fok:'gurt.bud.shch.fok',s:'gurt.bud.shch.s',nav:'gurt.bud.shch.nav',roby:'gurt.bud.shch.roby'}),
+ G.T.o({id:'mlyn',need:76,was:46,bud:'',      v:'', fok:'',  ic:'push',  pick:'one', s:'',ask:G.T.list('gurt.bud.mlyn.ask'),roby:''},{bud:'gurt.bud.mlyn.bud',v:'gurt.bud.mlyn.v',fok:'gurt.bud.mlyn.fok',s:'gurt.bud.mlyn.s',roby:'gurt.bud.mlyn.roby'}),
+ G.T.o({id:'farb',need:96,was:58,bud:'',  v:'',fok:'',    ic:'paint', pick:'one', s:'',ask:G.T.list('gurt.bud.farb.ask'),roby:''},{bud:'gurt.bud.farb.bud',v:'gurt.bud.farb.v',fok:'gurt.bud.farb.fok',s:'gurt.bud.farb.s',roby:'gurt.bud.farb.roby'}),
+ G.T.o({id:'svat',need:118,was:72,bud:'',  v:'',fok:'',  ic:'heart', pick:'two', s:'',ask:G.T.list('gurt.bud.svat.ask'),roby:''},{bud:'gurt.bud.svat.bud',v:'gurt.bud.svat.v',fok:'gurt.bud.svat.fok',s:'gurt.bud.svat.s',roby:'gurt.bud.svat.roby'})];
 const by=Object.fromEntries(BUD.map(b=>[b.id,b]));
 const Gu={BUD,by:id=>by[id]||null,
  // будівлі, що вже стоять, коли в гурті n людей

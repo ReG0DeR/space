@@ -1,0 +1,20 @@
+{
+ "id": "./",
+ "name": "Підстава",
+ "short_name": "Підстава",
+ "description": "Усі лицарі цілять у тебе. Поміняйся з одним місцями, і вони зваляють одне одного самі.",
+ "lang": "uk",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#2c2a5e",
+ "theme_color": "#1a1233",
+ "categories": ["games", "puzzle"],
+ "icons": [
+  {"src": "img/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "img/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "img/ikona-maska-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

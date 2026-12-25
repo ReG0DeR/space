@@ -16,7 +16,7 @@ Le.draw=function(x){Le.glow(x);const c=Le.cur;
  const dn=hold?q>.22&&q<.86:q>.42&&q<.62,k=dn?-1:0;x.save();x.globalAlpha=a*(hold||t<per*6?1:.8);if(dn){x.strokeStyle='#fff';x.lineWidth=3;const e=hold?clamp((q-.22)/.5,0,1):(q-.42)/.2;x.globalAlpha=a*(hold?.95:1-e);x.beginPath();x.arc(px,py,hold?V.c*.5:V.c*(.3+e*.5),-Math.PI/2,-Math.PI/2+Math.PI*2*(hold?e:1));x.stroke();x.globalAlpha=a}
  U.hand(x,px+4,py+V.c*.16+(dn?0:V.c*.16),s,k);if(hold){G.Chomu.holdWord(x,px,py)}x.restore()};
 // поради на місці: слід після першого довгого ланцюга, лампа після першого програшу. Кожна один раз
-const TIP={sorry:['Лицар влучив у свого. За такого ніхто не мстить, тож стрілянина спинилась.'],stray:['Стріла влучає в першого, хто стоїть на дорозі. Далі мстить уже його колір.'],calc:['Пунктир тепер показує три перші постріли. А вгорі видно, скільки кого лишиться.'],lamp:['Застряг? Лампа покаже наступний хід. Тисни скільки завгодно.','hint']};
+const TIP={sorry:G.T.list('learn.tip.sorry'),stray:G.T.list('learn.tip.stray'),calc:G.T.list('learn.tip.calc'),lamp:G.T.a(['','hint'],{0:'learn.tip.lamp.0'})};
 Le.tip=k=>{if(seen('t'+k)&&k!=='calc'||G.School.on||P.over||P.deadShown||P.dead)return;mark('t'+k);if(k==='sorry'||k==='stray')mark('i'+k);P.ribbon={s:TIP[k][0],t:200,k,tip:TIP[k][1]||'-'}};
 Le.after=ev=>{if(ev.some(e=>e.t==='sorry')&&!seen('tsorry'))Le.tip('sorry');else if(!ev.some(e=>e.t==='sorry')&&ev.some((e,i)=>e.t==='shot'&&!e.wall&&!e.bolt&&e.v!==e.meant&&ev.slice(i).some(z=>z.t==='angry'&&z.v===e.v)))Le.tip('stray')};
 Le.glow=x=>{const r=P.ribbon;if(!r||!r.tip||P.over)return;const h=U.hits().find(z=>z.id===r.tip);if(h)G.School.glow(x,[h.x,h.y,h.w,h.h])};

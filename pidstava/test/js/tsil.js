@@ -5,12 +5,11 @@
 const{V,E,A,P,fx,Art,clamp}=G,T=G.clock,TAU=Math.PI*2,INK=Art.INK;
 const X=(a,b)=>V.X(a,b),Y=(a,b)=>V.Y(a,b),calm=()=>G.S.d.set.calm,goal=()=>P.L&&P.L.goal||null;
 const left=()=>{const g=goal();return Math.max(0,g.n-P.st.taps)};
-const word=n=>n===1?'хід':n<5?'ходи':'ходів';
 const Go={goal,
  // що писати замість «Ходів: N»; null, якщо звичайний рівень
- hud(){const g=goal();return g&&g.k==='dawn'?'До світанку: '+left():null},
+ hud(){const g=goal();return g&&g.k==='dawn'?G.T('tsil.do-svitanku',{left:left()}):null},
  // чи далеко той, кого торкнули (рівень із ворітьми)
- far(px,py){const g=goal();if(!g||g.k!=='gate')return false;const u=P.u.find(u=>u.st==='up'&&G.R.isFoe(P.L.u[u.i])&&Math.hypot(X(u.x,u.y)-px,Y(u.x,u.y)-py)<V.c*.6);if(!u)return false;fx.bubble('Задалеко',u,{ms:900});Go.flash=T.now;return true},
+ far(px,py){const g=goal();if(!g||g.k!=='gate')return false;const u=P.u.find(u=>u.st==='up'&&G.R.isFoe(P.L.u[u.i])&&Math.hypot(X(u.x,u.y)-px,Y(u.x,u.y)-py)<V.c*.6);if(!u)return false;fx.bubble(G.T('tsil.zadaleko'),u,{ms:900});Go.flash=T.now;return true},
  // під бійцями
  under(x){const g=goal();if(!g)return;const c=V.c,h=P.hero;
   if(g.k==='dawn'){const a=.3*left()/g.n;Go.night=Go.night===undefined||P.st.taps===0?a:Go.night+(a-Go.night)*.06;x.fillStyle='rgba(16,14,58,'+Go.night.toFixed(3)+')';x.fillRect(-20,-20,V.w+40,V.h+40)}
@@ -20,20 +19,19 @@ const Go={goal,
   if(g.k==='want'){const u=P.u[g.i];if(u&&u.st==='up')halo(x,u,'#ff7eb0')}},
  // подія правил на полі
  *play(e){const c=V.c;if(e.t==='walk'){const u=P.u[e.i];if(calm())T.tw(u,{x:e.to[0],y:e.to[1]},220);else{T.tw(u,{x:e.to[0],y:e.to[1]},300,E.io);T.tw(u,{z:.34},150,E.out);T.tw(u,{z:0},150,E.in,150)}A.step?A.step():A.touch();yield 330;fx.part(X(e.to[0],e.to[1]),Y(e.to[0],e.to[1])+c*.3,4,{k:'puff',c:'rgba(255,255,255,.5)',v:60,g:-10,s:5,l:280})}
-  else if(e.t==='stay'){fx.bubble('Дорогу!',P.u[e.i],{ms:900});yield 420}
-  else if(e.t==='gate'){const h=P.hero;if(e.clear&&(h.x!==e.to[0]||h.y!==e.to[1])){fx.bubble('Шлях вільний!',h,{ms:900});yield 380;const d=calm()?240:Math.min(900,260+110*Math.hypot(h.x-e.to[0],h.y-e.to[1]));T.tw(h,{x:e.to[0],y:e.to[1]},d,E.io);A.step?A.step():A.touch();yield d+40}Go.open=T.now;A.star(2);h.mood='joy';h.moodT=9e9;fx.ring(X(3,-.1),Y(3,-.1),'#ffe07a',c*.3,c*1.6,520,5);yield 420}},
+  else if(e.t==='stay'){fx.bubble(G.T('tsil.dorohu'),P.u[e.i],{ms:900});yield 420}
+  else if(e.t==='gate'){const h=P.hero;if(e.clear&&(h.x!==e.to[0]||h.y!==e.to[1])){fx.bubble(G.T('tsil.shliakh-vilnyi'),h,{ms:900});yield 380;const d=calm()?240:Math.min(900,260+110*Math.hypot(h.x-e.to[0],h.y-e.to[1]));T.tw(h,{x:e.to[0],y:e.to[1]},d,E.io);A.step?A.step():A.touch();yield d+40}Go.open=T.now;A.star(2);h.mood='joy';h.moodT=9e9;fx.ring(X(3,-.1),Y(3,-.1),'#ffe07a',c*.3,c*1.6,520,5);yield 420}},
  has:e=>e.t==='walk'||e.t==='stay'||e.t==='gate',
  // чому програно або вже ніяк; null, якщо хай каже звичайний текст
- why(L,s,friend){const g=L.goal;if(!g||friend)return null;const nm=g.i!==undefined?L.u[g.i].name:'',out=L.taps&&s.taps>=L.taps,none=!G.R.legal(L,{...s,over:null}).length;
-  if(g.k==='want'){if(!s.live[g.i]&&!s.jo.includes(g.i))return'Влучили не в того. '+nm+' має вціліти';return out?'Ходи скінчились, а цього кольору на полі ще багато':'Звідси '+nm+' уже не перейде'}
-  if(g.k==='gate')return none?'Поруч нікого, далі не ступити':out?'Ходи скінчились, а до воріт ще йти':'Звідси до воріт уже не дійти';
-  if(g.k==='walk')return out?'Ходи скінчились, а до краю ще йти':'Звідси '+nm+' уже не дійде';
-  if(g.k==='dawn'){const k=g.n-s.taps;return men(L,s)?'До світанку людей уже не вистачить':'Нема з ким мінятись, а до світанку ще '+k+' '+word(k)}return null},
- win:{want:'Перейшов!',gate:'Пройшли!',walk:'Дійшли!',dawn:'Світанок!'}};
-Go.win.want='Є!';
+ why(L,s,friend){const g=L.goal;if(!g||friend&&g.k!=='want')return null;const nm=g.i!==undefined?G.T.im(L.u[g.i].name):'',out=L.taps&&s.taps>=L.taps,none=!G.R.legal(L,{...s,over:null}).length;
+  if(g.k==='want'){if(!s.live[g.i]&&!s.jo.includes(g.i))return G.T('tsil.vluchyly-ne-v-toho',{nm:nm});return out?G.T('tsil.khody-skinchylys-a-tsoho'):G.T('tsil.zvidsy-uzhe-ne-pereide',{nm:nm})}
+  if(g.k==='gate')return none?G.T('tsil.poruch-nikoho-dali-ne'):out?G.T('tsil.khody-skinchylys-a-do'):G.T('tsil.zvidsy-do-vorit-uzhe');
+  if(g.k==='walk')return out?G.T('tsil.khody-skinchylys-a-do-2'):G.T('tsil.zvidsy-uzhe-ne-diide',{nm:nm});
+  if(g.k==='dawn'){const k=g.n-s.taps;return men(L,s)?G.T('tsil.do-svitanku-liudei-uzhe'):G.T('tsil.nema-z-kym',{k})}return null},
+ win:G.T.o({want:'',gate:'',walk:'',dawn:''},{want:'tsil.go.win.want',gate:'tsil.go.win.gate',walk:'tsil.go.win.walk',dawn:'tsil.go.win.dawn'})};
 const men=(L,s)=>G.R.men(L,s);
 // мету внизу малює screens.js, там, де знає про сусідні кнопки
-const short=g=>{const n=g.i!==undefined?P.L.u[g.i].name:'';return{want:'Перемани: '+n,gate:'Дійди до воріт',walk:'Доведи до краю: '+n,dawn:'Протримайся до світанку'}[g.k]};
+const short=g=>{const n=g.i!==undefined?G.T.im(P.L.u[g.i].name):'';return{want:G.T('tsil.peremany',{n:n}),gate:G.T('tsil.diidy-do-vorit'),walk:G.T('tsil.dovedy-do-kraiu',{n:n}),dawn:G.T('tsil.protrymaisia-do-svitanku')}[g.k]};
 Go.short=()=>goal()?short(goal()):null;
 function halo(x,u,col){const c=V.c,s=calm()?1:1+.07*Math.sin(T.now*.005);x.save();x.globalAlpha=u.a*.9;x.strokeStyle=INK;x.lineWidth=6;x.beginPath();x.ellipse(X(u.x,u.y),Y(u.x,u.y)+c*.32,c*.44*s,c*.2*s,0,0,TAU);x.stroke();x.strokeStyle=col;x.lineWidth=3.5;x.stroke();x.restore()}
 function foot(x,a,b,r,an){x.save();x.translate(a,b);x.rotate(an);x.beginPath();x.moveTo(r,0);x.lineTo(-r*.7,-r);x.lineTo(-r*.2,0);x.lineTo(-r*.7,r);x.closePath();x.strokeStyle=INK;x.lineWidth=3;x.lineJoin='round';x.stroke();x.fill();x.restore()}
@@ -49,10 +47,10 @@ function gate(x,g){const c=V.c,o=P.over==='win'?clamp((T.now-(Go.open||T.now))/3
 const f=(s,goal,hero)=>({hero:hero||[3,7],taps:0,min:1,w:[],goal,u:s.map(q=>({x:q[0],y:q[1],c:q[2],k:q[3]||undefined,hp:q[4]||undefined,love:q[5]||undefined,name:q[6]}))});
 const Sc=G.School;if(Sc&&Sc.D){Object.assign(Sc.D,DEMO());const h=Sc.has;Sc.has=L=>h(L).concat(L.goal?['t'+L.goal.k]:[])}
 function DEMO(){return{
- twant:{L:f([[2,6,0,0,0,0,'Устим'],[3,3,0],[5,5,1],[5,3,1],[0,5,1]],{k:'want',i:0}),x:1,h:'Перемани людину',s:'Тут не треба прибирати всіх. Збий решту її кольору, а сама людина хай вціліє. Лишиться без своїх, і перейде до тебе.'},
- tgate:{L:f([[3,3,0],[5,6,0],[6,8,1],[5,8,1]],{k:'gate',at:[3,2.4],r:2.3},[3,5]),x:0,h:'Дійди до воріт',s:'Мінятись можна лише з тими, хто в колі. Так, від одного до другого, дійди до воріт. Хто стоятиме поруч, той піде з тобою.'},
- twalk:{L:f([[6,4,0],[1,2,0],[1,5,1],[0,8,1],[4,6,1],[1,6,-2,'F',0,0,'Гнат']],{k:'walk',i:5,path:[[1,6],[0,6]]}),x:0,h:'Виведи друга',s:'За кожен твій хід друг робить один крок до краю. Стріли мають летіти повз нього. Дійшов, і ти переміг.'},
- tdawn:{L:f([[3,3,0],[4,4,0],[1,8,0],[6,4,1],[6,5,1]],{k:'dawn',n:1}),x:0,h:'До світанку',s:'Тепер навпаки: збивай якнайменше. Протримайся стільки ходів, скільки написано вгорі. Хто встоїть до світанку, той перейде до тебе.'}}}
+ twant:{L:f([[2,6,0,0,0,0,'Устим'],[3,3,0],[5,5,1],[5,3,1],[0,5,1]],{k:'want',i:0}),x:1,h:G.T('tsil.peremany-liudynu'),s:G.T('tsil.tut-ne-treba-prybyraty')},
+ tgate:{L:f([[3,3,0],[5,6,0],[6,8,1],[5,8,1]],{k:'gate',at:[3,2.4],r:2.3},[3,5]),x:0,h:G.T('tsil.diidy-do-vorit'),s:G.T('tsil.miniatys-mozhna-lyshe-z')},
+ twalk:{L:f([[6,4,0],[1,2,0],[1,5,1],[0,8,1],[4,6,1],[1,6,-2,'F',0,0,'Гнат']],{k:'walk',i:5,path:[[1,6],[0,6]]}),x:0,h:G.T('tsil.vyvedy-druha'),s:G.T('tsil.za-kozhen-tvii-khid')},
+ tdawn:{L:f([[3,3,0],[4,4,0],[1,8,0],[6,4,1],[6,5,1]],{k:'dawn',n:1}),x:0,h:G.T('tsil.do-svitanku-2'),s:G.T('tsil.teper-navpaky-zbyvai-iaknaimenshe')}}}
 // причина програшу: спершу своя мета, далі як завжди
 if(G.Why){const w=G.Why.text;G.Why.text=function(L,s,f){return Go.why(L,s,f)||w.call(this,L,s,f)}}
 G.Goal=Go})(globalThis.PID=globalThis.PID||{});

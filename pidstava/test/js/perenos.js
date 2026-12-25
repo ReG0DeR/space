@@ -13,5 +13,5 @@ G.Moves={
   if(won)D[N]=1;const op=int(q.open,1)?q.open:1;q.open=won?N+1:Math.min(N,Math.max(1,go(Math.min(op,P.length))));
   const cu=int(q.cur,1)?at(P[q.cur-1]):0;q.cur=cu&&cu<=q.open?cu:Math.min(q.open,N);q.done=D;
   if(Array.isArray(q.band))q.band=q.band.map(b=>b&&typeof b==='object'?{...b,l:b.l>1000?b.l:at(P[(b.l|0)-1])}:b);
-  if(q.game&&typeof q.game==='object'&&!q.game.e){const g=at(P[(q.game.l|0)-1]);if(g&&g<=q.open)q.game.l=g;else q.game=null}
+  if(q.game&&typeof q.game==='object'&&!q.game.e)q.game=null; // початий рівень почнеться наново: поле під тим самим ключем могло змінитись, і старі дотики на ньому не ті
   q.pk=G.PK;return q}}})(globalThis.PID=globalThis.PID||{});

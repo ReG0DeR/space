@@ -1,8 +1,7 @@
 // Усі слова гри в одному місці.
 (function(G){
 'use strict';
-G.T={title:'Підстава',
- say:{angry:['За брата!','Ах ти ж!','Наших б’ють!','Ну все!','Це нашого?!','Тримайте мене!','Я все бачу!'],love:['Кохання моє!','Не чіпай моє!'],sorry:['Ой, вибач…','Це не я!','Свої, свої!','Рука зісковзнула'],stray:['А я що?!','Я ж просто стою!','Мене за що?'],
-  clang:['Мимо!','Ха, щит!'],wall:['Хто це тут поставив?','Стіна. Знову.'],wake:['А? Що? Хто?','Я не сплю!'],shame:['Соромно…','Ченця, хлопці…'],join:['Я з тобою!','Набридло!','Візьмеш мене?','Служба? Досить!'],alone:['Тільки я?','А де всі?','Нікого нема…'],lose:['Ага, попався!','Тримай блазня!'],laugh:['Ха-ха-ха!','І це все?'],trade:['Ми де?','А де моє місце?'],yawn:['Гаааа…','Обід скоро?','Я зачекаю'],king1:['Мене?! Короля?!','Корона!'],king2:['Та як ви смієте!','Ой! Корона!'],kingtap:['Не чіпай корону'],friend:['Ммм-ммм!!']},
- praise:[['Непогано','Гарно пішло','О, посварились'],['Оце підстава','Красиво!','Чиста робота'],['Вони самі!','Лавина!','Оце так!'],['Королівський скандал','Шедевр!']]};
+G.T.say={angry:G.T.list('text.say.angry'),love:G.T.list('text.say.love'),sorry:G.T.list('text.say.sorry'),stray:G.T.list('text.say.stray'),
+  clang:G.T.list('text.say.clang'),wall:G.T.list('text.say.wall'),wake:G.T.list('text.say.wake'),shame:G.T.list('text.say.shame'),join:G.T.list('text.say.join'),alone:G.T.list('text.say.alone'),lose:G.T.list('text.say.lose'),laugh:G.T.list('text.say.laugh'),trade:G.T.list('text.say.trade'),yawn:G.T.list('text.say.yawn'),king1:G.T.list('text.say.king1'),king2:G.T.list('text.say.king2'),kingtap:G.T.list('text.say.kingtap'),friend:G.T.list('text.say.friend')};
+G.T.praise=[G.T.list('text.praise.0'),G.T.list('text.praise.1'),G.T.list('text.praise.2'),G.T.list('text.praise.3')];
 })(globalThis.PID=globalThis.PID||{});

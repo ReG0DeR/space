@@ -31,7 +31,7 @@ const sol=()=>{const L=P.L,done=S.d.done[P.id]===2;return L.again&&L.solLater||!
 T.win=n=>via(()=>{Scr.play(lv(n),null,1);auto={id:lv(n),k:0}});
 function play(){if(!auto)return;if(Scr.at!=='play'||P.id!==auto.id||P.over){auto=null;return}if(P.busy||Scr.sheet||Scr.wipe||G.School.on)return;const m=sol()[auto.k++];if(m===undefined){auto=null;return}const l=P.log.length;P.play(m);if(P.log.length===l)auto=null}
 // вечір після рівня: стаємо перед ним, рівень рахується виграним одразу, без показу, далі все показує гра
-T.evening=n=>via(()=>{n=lv(n);T.put(T.before(n));Scr.play(n,null,1);for(const m of sol()){P.play(m);G.clock.clear()}G.fx.clear();P.busy=false;if(P.over!=='win'&&P.st.over!=='win')throw Error('вечір: рівень '+n+' не виграно');G.onWin()});
+T.evening=n=>via(()=>{n=lv(n);T.put(T.before(n));/* перші рівні нового початку вечора не мають: тут показуємо його так, ніби це звичайний рівень */const z=S.d.seen,po=z.poch,nd=G.School.need;delete z.poch;G.School.need=()=>[];try{Scr.play(n,null,1)}finally{G.School.need=nd}for(const m of sol()){P.play(m);G.clock.clear()}G.fx.clear();P.busy=false;if(P.over!=='win'&&P.st.over!=='win')throw Error('вечір: рівень '+n+' не виграно');G.onWin();if(po)S.d.seen.poch=po});
 T.last=()=>{const c=Scr.at==='camp'&&Scr.camp&&!Scr.camp.visit&&Scr.camp.id<=N?Scr.camp.id:0;if(c)return c;const b=S.d.band.filter(z=>z.l<=N).pop();return b?lv(b.l):1};
 T.road=n=>via(()=>{n=clamp(n|0,1,9999);if(!S.d.done[N])T.put(fin());S.d.end={...S.d.end,n,k:-1};S.d.game=null;S.save();Scr.road();T.say('Шукаю поле '+n+'…')});
 T.finale=()=>via(()=>{if(!S.d.done[N])T.put(fin());G.Final.start()});

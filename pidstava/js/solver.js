@@ -19,6 +19,8 @@ const S={bfs,find,
  step(ms){if(!job)return;const t=G.time();do{const r=job.g.next();if(r.done){const j=job;job=null;memo.set(j.k,r.value);if(memo.size>400)memo.delete(memo.keys().next().value);if(r.value&&r.value.length>1){let s=j.s;const M=j.L;for(let i=0;i<r.value.length-1;i++){s=R.act(M,s,r.value[i])[0];if(s.over)break;memo.set(kk(M,s),r.value.slice(i+1))}}S.done(j.L,j.s,r.value,j.cb);return}}while(G.time()-t<ms)},
  wake(){},busy:()=>!!job,
  // останній стан, з якого ще можна виграти. Рахуємо з кінця, по одному
- *rescue(L,hist){for(let i=hist.length-1;i>=0;i--){const s={...hist[i],over:null};if(hist[i].over||L.taps&&s.taps>=L.taps)continue;let r;const k=kk(L,s);if(memo.has(k))r=memo.get(k);else{const g=find(L,s);for(;;){const q=g.next();if(q.done){r=q.value;break}yield}memo.set(k,r)}if(r!==null)return i}return 0}};
+ // Спершу без друга: хто про нього не згадав, тому такий стан усе одно глухий кут
+ *rescue(L,hist){if(L.dr&&hist.some(s=>s.dr)){const r=yield*S.back(L,hist.map(s=>({...s,dr:0})));if(r>=0)return r}const r=yield*S.back(L,hist);return r<0?0:r},
+ *back(L,hist){for(let i=hist.length-1;i>=0;i--){const s={...hist[i],over:null};if(hist[i].over||L.taps&&s.taps>=L.taps)continue;let r;const k=kk(L,s);if(memo.has(k))r=memo.get(k);else{const g=find(L,s);for(;;){const q=g.next();if(q.done){r=q.value;break}yield}memo.set(k,r)}if(r!==null)return i}return -1}};
 G.time=()=>globalThis.performance&&performance.now?performance.now():Date.now();
 G.Solver=S})(globalThis.PID=globalThis.PID||{});

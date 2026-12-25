@@ -8,7 +8,7 @@ const NAMES=['Гнат','Мотря','Лука','Одарка','Сава','Яв�
 // 60 людей, підібраних так, щоб сусіди за номером відрізнялись щонайменше зачіскою, прикметою й кольором.
 // шість цифр: шкіра, колір волосся, зачіска, прикмета (8 нема), брови, ширина голови
 const T='545115 332806 428024 014505 160714 201324 557206 349624 123411 436523 062115 118805 305026 254722 530302 441204 267616 009702 213220 552523 238410 326803 144004 519326 420311 061820 055615 308522 437701 102223 553112 116626 324323 369200 040421 221606 165505 548725 517026 406305 212406 234823 350011 039524 263716 128204 415125 542821 007111 056224 164604 351725 423001 159800 368316 246500 505411 432625 010716 514221'.split(' ');
-const spec=id=>{const q=T[id%60];return{skin:+q[0],hc:+q[1],hair:+q[2],ft:+q[3],brow:+q[4],w:1+(+q[5]-3)*.018,name:NAMES[id%60]}};
+const spec=id=>{const q=g.PID.Liudy.code(id)||T[id%60];return{skin:+q[0],hc:+q[1],hair:+q[2],ft:+q[3],brow:+q[4],w:1+(+q[5]-3)*.018,name:NAMES[id%60]}};
 const both=f=>{f(-1);f(1)};
 function hairBack(x,s,c){const{sh,el,rr}=A();
  if(s===1)both(q=>{sh(x,c,x=>{x.moveTo(q*.2,-.02);x.quadraticCurveTo(q*.42,.12,q*.31,.4);x.quadraticCurveTo(q*.2,.34,q*.17,.12);x.closePath()});sh(x,'#ff5c7a',el(q*.3,.3,.045,.03),.025)});
@@ -17,7 +17,7 @@ function hairBack(x,s,c){const{sh,el,rr}=A();
  if(s===9)both(q=>sh(x,c,el(q*.27,-.17,.115)))}
 function hairFront(x,s,c){const{sh,el}=A();
  const cap=(d,ex)=>sh(x,c,x=>{x.moveTo(-.272,-.0);x.bezierCurveTo(-.31,-.37,.31,-.37,.272,-.0);ex(x);x.closePath()},.04);
- if(s===0)sh(x,c,x=>{x.moveTo(-.27,-.03);const n=8;for(let i=0;i<=n;i++){const a=Math.PI*(1.03+i*.94/n);x.lineTo(Math.cos(a)*(i%2?.4:.27),Math.sin(a)*(i%2?.4:.25)-.02)}x.quadraticCurveTo(.12,-.15,0,-.1);x.quadraticCurveTo(-.12,-.15,-.27,-.03);x.closePath()},.04);
+ if(s===0)sh(x,c,x=>{x.moveTo(-.285,.03);x.quadraticCurveTo(-.33,-.1,-.27,-.2);[[-.27,-.33,-.17,-.275],[-.13,-.42,-.03,-.31],[.06,-.425,.1,-.29],[.24,-.36,.21,-.22],[.35,-.22,.285,.03]].forEach(([a,b,d,e],i)=>{x.quadraticCurveTo(a-.05,b+.05,a,b);x.quadraticCurveTo(a+.01,b+.07,d,e)});for(const[a,b]of[[.225,-.085],[.17,-.04],[.1,-.125],[.03,-.05],[-.05,-.13],[-.12,-.045],[-.205,-.1]])x.lineTo(a,b);x.closePath()},.04);
  if(s===1)cap(0,x=>{x.quadraticCurveTo(.2,-.17,0,-.2);x.quadraticCurveTo(-.2,-.17,-.272,0)});
  if(s===2)cap(0,x=>{x.quadraticCurveTo(.22,-.12,.12,-.15);x.quadraticCurveTo(-.08,-.02,-.2,-.09);x.quadraticCurveTo(-.24,-.06,-.272,0)});
  if(s===3)sh(x,0,x=>{x.moveTo(-.03,-.24);x.quadraticCurveTo(-.08,-.38,.05,-.39);x.moveTo(.03,-.24);x.quadraticCurveTo(.07,-.33,.15,-.31)},.04,c);
@@ -28,7 +28,7 @@ function hairFront(x,s,c){const{sh,el}=A();
  if(s===8)for(let i=0;i<5;i++)sh(x,c,el(-.18+i*.09,-.185-Math.sin(i/4*Math.PI)*.03,.075),.03);
  if(s===9)cap(0,x=>{x.quadraticCurveTo(.16,-.04,.09,-.12);x.quadraticCurveTo(.02,-.04,-.04,-.12);x.quadraticCurveTo(-.12,-.04,-.272,0)})}
 function head(x,c,id,o){o=o||{};const{sh,el,H}=A(),p=spec(id),h=HC[p.hc],s=SK[p.skin],m=o.mood||'ok',lx=o.lx||0,ly=o.ly||0;x.save();x.scale(p.w,1/p.w);x.lineCap=x.lineJoin='round';
- hairBack(x,p.hair,h);both(q=>sh(x,s,el(q*.262,.05,.055,.065),.04));sh(x,s,el(0,.02,.268,.252));
+ (p.hair>9?g.PID.Chast:{hairBack}).hairBack(x,p.hair,h);both(q=>sh(x,s,el(q*.262,.05,.055,.065),.04));sh(x,s,el(0,.02,.268,.252));
  x.fillStyle='rgba(255,84,100,'+(m==='shy'?.62:.36)+')';both(q=>{x.beginPath();x.ellipse(q*.172,.105,.052,.034,0,0,TAU);x.fill()});
  if(p.ft===2){x.fillStyle='rgba(150,70,40,.75)';for(const[a,b]of[[-.2,.05],[-.155,.075],[-.125,.045],[.2,.05],[.155,.075],[.125,.045]]){x.beginPath();x.arc(a,b,.0125,0,TAU);x.fill()}}
  if(p.ft===1)sh(x,h,x=>{x.moveTo(-.262,.05);x.quadraticCurveTo(-.24,.36,0,.38);x.quadraticCurveTo(.24,.36,.262,.05);x.quadraticCurveTo(.15,.115,0,.095);x.quadraticCurveTo(-.15,.115,-.262,.05);x.closePath()},.04);
@@ -50,7 +50,7 @@ function head(x,c,id,o){o=o||{};const{sh,el,H}=A(),p=spec(id),h=HC[p.hc],s=SK[p.
  else if(m==='shy')sh(x,0,x=>{x.moveTo(-.045,y+.005);x.quadraticCurveTo(.01,y+.05,.05,y-.004)},.03);
  else{sh(x,0,x=>{x.moveTo(-.07,y-.005);x.quadraticCurveTo(0,y+.06,.07,y-.005)},.032);if(p.ft===5){x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=.016;x.beginPath();x.rect(-.02,y+.025,.04,.03);x.fill();x.stroke()}}
  if(p.ft===0||p.ft===4)both(q=>sh(x,h,x=>{const L=p.ft===4?.2:.125,d=p.ft===4?.1:.0;x.moveTo(0,y-.045);x.quadraticCurveTo(q*L*.6,y-.075,q*L,y-.02+d);x.quadraticCurveTo(q*L*.5,y+.0,0,y-.01);x.closePath()},.025));
- hairFront(x,p.hair,h);x.restore()}
+ if(p.ft>8)g.PID.Chast.ft(x,p.ft,h,s,m);(p.hair>9?g.PID.Chast:{hairFront}).hairFront(x,p.hair,h);if(p.ft>8)g.PID.Chast.top(x,p.ft);x.restore()}
 function person(x,c,id,o){o=o||{};const{sh,el,H,emblem}=A(),h=H(c),s=SK[spec(id).skin],st=o.step||0;x.save();x.lineCap=x.lineJoin='round';
  both(q=>sh(x,'#4a3550',el(q*.115,.335+q*st*.04,.1,.065)));
  const up=o.arms||0;const arm=q=>{const e=up===1?[q*.36,-.3]:up===2?[q*.44,.0]:o.helm&&q>0?[.2,.2]:[q*.27,.2];const f=x=>{x.moveTo(q*.17,.04);x.quadraticCurveTo(q*.3,up?.06:.08,e[0],e[1])};sh(x,0,f,.155);sh(x,0,f,.08,h.c);sh(x,s,el(e[0],e[1],.052),.032)};

@@ -26,9 +26,9 @@ M.gold=function(side,k=1){const u=V.u,h=54*u*k,b=M.low(),w=V.land?170*u*k:Math.m
 // ---- що відкриє «Грати»: недогране поле, далі дорога після трону, інакше перший непройдений ----
 const mineF=g=>{const f=S.d.druh&&S.d.druh.g;return f&&f.l===(g.e?1000+g.l:g.l)},alive=g=>g&&(g.t.length||g.x||g.h||mineF(g));
 const savedFor=id=>{const g=S.d.game;return g&&!g.e&&g.l===id&&alive(g)?g:null};
-M.target=function(){const d=S.d,g=d.game,n=N();if(!d.seen.school)return{k:'school',s:'Навчання'};if(g&&!g.e&&g.t.length&&g.l>=1&&g.l<=n&&g.l<=d.open)return{k:'lvl',id:g.l,s:'Рівень '+g.l,on:1};
- if(d.done[n]){const e=d.end&&d.end.n||1;return{k:'road',s:'Дорога, поле '+e,on:g&&g.e&&g.l===e&&g.t.length?1:0,g:g&&g.e&&g.l===e?g:null}}
- const id=d.cur>=1&&d.cur<=Math.min(d.open,n)&&!d.done[d.cur]?d.cur:Math.min(d.open,n);return{k:'lvl',id,s:'Рівень '+id,on:savedFor(id)&&d.game.t.length?1:0}};
+M.target=function(){const d=S.d,g=d.game,n=N();if(!d.seen.school)return{k:'school',s:G.T('menu.navchannia')};if(g&&!g.e&&g.t.length&&g.l>=1&&g.l<=n&&g.l<=d.open&&!d.done[g.l])return{k:'lvl',id:g.l,s:G.T('menu.riven',{l:g.l}),on:1};
+ if(d.done[n]){const e=d.end&&d.end.n||1;return{k:'road',s:G.T('menu.doroha-pole',{e:e}),on:g&&g.e&&g.l===e&&g.t.length?1:0,g:g&&g.e&&g.l===e?g:null}}
+ const id=d.cur>=1&&d.cur<=Math.min(d.open,n)&&!d.done[d.cur]?d.cur:Math.min(d.open,n);return{k:'lvl',id,s:G.T('menu.riven-2',{id:id}),on:savedFor(id)&&d.game.t.length?1:0}};
 M.play=function(p){if(Scr.wipe)return;const q=M.target();if(q.k==='lvl')return M.level(q.id,p);if(q.k==='school'){Scr.go(()=>{leave();if(!S.d.seen.ist&&!step0&&S.d.open<2&&!S.d.done[1])Is.start(learnOn,{flow:1});else learnOn()},p);return}
  if(G.Road.get(S.d.end?S.d.end.n:1)&&q.g)Scr.go(()=>Scr.road(q.g),p);else Scr.road(q.g)};
 M.level=(id,p)=>Scr.go(()=>Scr.play(id,savedFor(id)),p);
@@ -65,12 +65,12 @@ M.boot=open=>{if(M.off)open();else enter()};
 
 // перегляд із «Як грати»: після нього вертаємось у ту саму сторінку довідки, а під нею те саме поле
 const last=Sc.MAIN[Sc.MAIN.length-1];
-Sc.back=function(){const at=Scr.at,h=Scr.sheet||{},pg=h.pg,from=h.from,id=P.id,en=G.endless,d=S.d;last.go='Готово';
- const then=()=>{last.go='Грати';M.re=null;const g=d.game;if(at==='menu')enter();else if(at!=='play'){leave();Scr.at='map';Scr.scroll=null}
+Sc.back=function(){const at=Scr.at,h=Scr.sheet||{},pg=h.pg,from=h.from,id=P.id,en=G.endless,d=S.d;last.go=G.T('menu.hotovo');
+ const then=()=>{last.go=G.T('menu.hraty');M.re=null;const g=d.game;if(at==='menu')enter();else if(at!=='play'){leave();Scr.at='map';Scr.scroll=null}
   else{const q=g&&(en?g.e&&g.l===id-1000:!g.e&&g.l===id)?g:{l:en?id-1000:id,t:[],h:0,x:0,r:0,e:en?1:0},t=d.set,sv=[t.snd,t.vib];t.snd=t.vib=0;if(en)Scr.road(q);else Scr.play(id,alive(q)?q:null);for(let i=0;i<80&&P.busy;i++)G.clock.step(33);[t.snd,t.vib]=sv;fx.clear()}
   Scr.open({k:'help',from,pg})};M.re=then;return then};
 const replay=()=>Sc.on&&!!M.re&&Sc.then===M.re;M.replay=replay;
-{const st=Sc.start;Sc.start=function(then,told){if(then!==M.re)last.go='Грати';st(then,told)}}
+{const st=Sc.start;Sc.start=function(then,told){if(then!==M.re)last.go=G.T('menu.hraty');st(then,told)}}
 
 // ---- один крок назад. Повертає false лише там, де виходити вже нікуди: на самому меню ----
 M.root=()=>Scr.at==='menu'&&!Scr.sheet;
@@ -97,7 +97,7 @@ const icon=U.icon;U.icon=function(x,n,a,b,r,c='#fff'){if(!['left','home','gear',
  else{x.lineWidth=.2;x.moveTo(0,-.5);x.quadraticCurveTo(-.45,-.85,-.95,-.65);x.lineTo(-.95,.55);x.quadraticCurveTo(-.45,.4,0,.72);x.quadraticCurveTo(.45,.4,.95,.55);x.lineTo(.95,-.65);x.quadraticCurveTo(.45,-.85,0,-.5);x.lineTo(0,.72);x.stroke()}
  x.restore()};
 // боком аркуш стоїть там, де кнопки поля: поки він відкритий, вони з-під нього не визирають
-const OURS=['menu','set','wipe','skip','ad'];
+const OURS=['menu','set','wipe','skip','ad','kod','kodc','kodv','kodp','kodd'];
 // миша над кнопкою: кнопка світлішає. На дотик цього нема й не треба, усе видно й так
 const btn=U.btn;U.btn=function(x,id,cx,cy,w,h,o={}){if(V.land&&Scr.at==='play'&&Scr.sheet&&OURS.includes(Scr.sheet.k)&&['hint','undo','trick'].includes(id))return;btn(x,id,cx,cy,w,h,o);if(M.hov!==id||o.dis)return;const k=U.k(id),lip=o.flat?2:4*V.u,s=1-k*.05,r=o.r===undefined?Math.min(h/2,18*V.u):o.r;x.save();x.translate(cx,cy+clamp(k,0,1)*lip*.9);x.scale(s,s);x.fillStyle='rgba(255,255,255,.16)';x.beginPath();rr(x,-w/2,-h/2,w,h,r);x.fill();x.restore()};
 
@@ -112,12 +112,12 @@ const flip=k=>{const t=S.d.set;t[k]=t[k]?0:1;S.save();if(k==='calm'&&t.calm)fx.c
 // кут. На полі пауза, деінде «Назад»; де є місце, ще й словом
 M.kind=()=>{const s=Scr.sheet,at=Scr.at;if(M.root()||at==='ist'&&Is.over&&!s)return'';return(at==='play'&&!(replay()&&!s)||at==='final'||at==='ist'&&!M.ist)&&(!s||s.k==='lose'||s.k==='druh')?'pause':'back'};
 // хатинка праворуч від кута, а боком, де до поля тісно, під ним. Над аркушем її нема: на паузі «Головне меню» є словами
-const wideB=()=>V.land&&V.h>=560&&Scr.at!=='play'&&M.kind()==='back',hut=()=>{const s=Scr.sheet;return!!M.kind()&&(!s||s.k==='lose'||s.k==='druh')},
+const wideB=()=>V.land&&V.h>=560&&Scr.at!=='play'&&M.kind()==='back',hut=()=>{const s=Scr.sheet;return!!M.kind()&&(!s||s.k==='lose'||s.k==='druh'||Scr.at!=='menu'&&/^(set|wipe|kod)/.test(s.k))},
  under=()=>V.land&&Scr.at==='play'&&corner()[0]+(21+50)*V.u+V.c*.13+8>V.ox;
 // правий край кнопок у куті разом із проміжком: далі вправо вільно
 M.edge=()=>corner()[0]+(21+8+(wideB()?76:0)+(hut()&&!under()?50:0))*V.u;
-M.corner=function(x){const k=M.kind(),u=V.u;if(k){const[a,b]=corner(),w=42*u;if(hut()){const d=under();U.btn(x,'dim',d?a:M.edge()-29*u,d?b+50*u:b,w,w,{icon:'home',is:w*.25,kind:'ghost',flat:1,r:w/2,f:()=>M.menu()})}if(k==='pause')U.btn(x,'pause',a,b,w,w,{icon:'pause',kind:'ghost',flat:1,r:w/2,f:M.back});
-  else{const wide=wideB(),ww=wide?118*u:w;U.btn(x,'back',a-w/2+ww/2,b,ww,w,{icon:'left',is:w*.25,label:wide?'Назад':undefined,fs:15.5,kind:'ghost',flat:1,r:w/2,f:M.back})}}
+M.corner=function(x){const k=G.Chomu&&G.Chomu.re?'':M.kind(),u=V.u;if(k){const[a,b]=corner(),w=42*u;if(hut()){const d=under();U.btn(x,'dim',d?a:M.edge()-29*u,d?b+50*u:b,w,w,{icon:'home',is:w*.25,kind:'ghost',flat:1,r:w/2,f:()=>M.menu()})}if(k==='pause')U.btn(x,'pause',a,b,w,w,{icon:'pause',kind:'ghost',flat:1,r:w/2,f:M.back});
+  else{const wide=wideB(),ww=wide?118*u:w;U.btn(x,'back',a-w/2+ww/2,b,ww,w,{icon:'left',is:w*.25,label:wide?G.T('menu.nazad'):undefined,fs:15.5,kind:'ghost',flat:1,r:w/2,f:M.back})}}
  cursor()};
 
 // смужка історії починається праворуч від кута
@@ -125,13 +125,13 @@ M.pad=X=>Math.max(0,M.edge()+2-X);
 
 // ---- мапа: угорі лише кут і назва, унизу золота й обабіч неї село та недозабрані люди ----
 M.mapHud=function(x){const u=V.u,wt=Scr.kit.waits(),q=M.gold(1),s=50*u,d=q.w/2+s/2+11*u,R=V.land?-d-s-11*u:d,H=V.h;
- if(wt)U.btn(x,'mback',q.x-d-(V.land?s+11*u:0),q.y,s,s,{icon:wt.later==='sv'?'whistle':'trade',kind:'pink',r:s/2,pulse:1,f:()=>M.level(wt.id,{x:V.w/2,y:H*.6})});
+ if(wt){const nm=wt.u.find(z=>z.name).name,bx=q.x-d-(V.land?s+11*u:0),k=U.k('mback')*3*u;U.btn(x,'mback',bx,q.y,s,s,{icon:'none',kind:'pink',r:s/2,f:()=>{A.step();G.Mapa.to(Math.max(1,wt.id-(V.land?1:3)))}});x.save();x.translate(bx,q.y+3*u+k);x.scale(s*.86,s*.86);Art.blit(x,Art.face1(P.NAMED[nm],P.homeOf(nm),'sad'));x.restore();x.fillStyle='#ff4f93';x.strokeStyle=INK;x.lineWidth=2.5;x.beginPath();x.arc(bx+s*.36,q.y-s*.36+k,10*u,0,TAU);x.fill();x.stroke();U.icon(x,wt.later==='sv'?'whistle':'trade',bx+s*.36,q.y-s*.36+k,5.4*u)}
  if(G.Selo)G.Selo.mapBtn(x,V.land?q.x-d:q.x+d,q.y,s);const t=M.target();
- U.btn(x,'mplay',q.x,q.y,q.w,q.h,{label:Scr.waitRoad?'Шукаю поле…':t.k==='school'?'Грати':t.s,icon:'play',kind:'gold',f:()=>M.play({x:V.w/2,y:H*.6})})};
+ U.btn(x,'mplay',q.x,q.y,q.w,q.h,{label:Scr.waitRoad?G.T('menu.shukaiu-pole'):t.k==='school'?G.T('menu.hraty'):t.s,icon:'play',kind:'gold',f:()=>M.play({x:V.w/2,y:H*.6})})};
 // ---- село: одна золота, а коли є по кого вернутись, ліворуч від неї рожева ----
-M.campHud=function(x,puls,wt){const u=V.u,cs=Scr.camp,q=M.gold(0),p={x:V.w/2,y:V.h*.63};if(cs.visit){const t=M.target();U.btn(x,'next',q.x,q.y,q.w,q.h,{label:Scr.waitRoad?'Шукаю поле…':t.k==='school'?'Грати':t.s,icon:'play',kind:'gold',f:()=>M.play(p)});return}
- const lab=Scr.waitRoad?'Шукаю поле…':cs.id===N()?'До трону':'Далі';if(!wt){U.btn(x,'next',q.x,q.y,q.w,q.h,{label:lab,icon:'play',kind:'gold',pulse:puls,f:Scr.next});return}
- const nm=wt.u.find(z=>z.name).name,fw=Math.min(V.w-28,380*u),w=V.land?q.w:(fw-10)/2,g=V.land?q.x:V.w/2+w/2+5;U.btn(x,'cback',V.land?V.sa.l+22+w/2:g-w-10,q.y,w,q.h,{fs:15.5,label:'Забрати '+({'Марта':'Марту','Панас':'Панаса'}[nm]||nm),icon:wt.later==='sv'?'whistle':'trade',kind:'pink',f:()=>{if(!Scr.wipe)M.level(wt.id,p)}});
+M.campHud=function(x,puls,wt){const u=V.u,cs=Scr.camp,q=M.gold(0),p={x:V.w/2,y:V.h*.63};if(cs.visit){const t=M.target();U.btn(x,'next',q.x,q.y,q.w,q.h,{label:Scr.waitRoad?G.T('menu.shukaiu-pole'):t.k==='school'?G.T('menu.hraty'):t.s,icon:'play',kind:'gold',f:()=>M.play(p)});return}
+ const lab=Scr.waitRoad?G.T('menu.shukaiu-pole'):cs.id===N()?G.T('menu.do-tronu'):G.T('menu.dali');if(!wt){U.btn(x,'next',q.x,q.y,q.w,q.h,{label:lab,icon:'play',kind:'gold',pulse:puls,f:Scr.next});return}
+ const nm=wt.u.find(z=>z.name).name,fw=Math.min(V.w-28,380*u),w=V.land?q.w:(fw-10)/2,g=V.land?q.x:V.w/2+w/2+5;U.btn(x,'cback',V.land?V.sa.l+22+w/2:g-w-10,q.y,w,q.h,{fs:15.5,label:G.T('zabraty',{v:G.T.im(nm)}),icon:wt.later==='sv'?'whistle':'trade',kind:'pink',f:()=>{if(!Scr.wipe)M.level(wt.id,p)}});
  U.btn(x,'next',g,q.y,w,q.h,{label:lab,icon:'play',kind:'gold',f:Scr.next})};
 
 // ---- аркуші: пауза, налаштування, «Стерти все». Стоять унизу (боком праворуч), золота там, де й усюди ----
@@ -146,26 +146,31 @@ const row=(x,id,s,ic,f,kind='dark',h=44)=>({h:h*V.u,f:(cx,cy,w,hh)=>U.btn(x,id,c
 const pair=(x,...L)=>({h:44*V.u,f:(cx,cy,w,h)=>{const g=8*V.u,q=(w-g)/2;L.forEach(([id,l,ic,f],i)=>tile(x,id,cx+(i?1:-1)*(q+g)/2,cy,q,h,ic,l,f,{row:1,fs:q<130*V.u?14.5:16}))}});
 const grid=(x,L,h=56)=>({h:h*V.u,f:(cx,cy,w,hh)=>{const g=8*V.u,tw=(w-(L.length-1)*g)/L.length;L.forEach(([id,ic,s,f,o],i)=>tile(x,id,cx-w/2+tw/2+i*(tw+g),cy,tw,hh,ic,s,f,o))}});
 const tg=(k,s)=>['t'+k,k,s,()=>flip(k),{off:!S.d.set[k],lit:1}];
-M.sheet=function(x){const u=V.u,free=V.w-s0.r-10-V.px,k=clamp(free/330,Math.min(u,1.08),Math.min(u,1.25));if(!V.land||Scr.at!=='play'||free<240)return sheet(x);const w=Math.min(330*k,free);side={x:Math.max(V.px+w/2,V.px+V.pw/2),b:M.low(),w};V.u=k;try{return sheet(x)}finally{V.u=u;side=null}};
+M.side=function(f){const u=V.u,free=V.w-s0.r-10-V.px,k=clamp(free/330,Math.min(u,1.08),Math.min(u,1.25));if(!V.land||Scr.at!=='play'||free<240)return f();const w=Math.min(330*k,free);side={x:Math.max(V.px+w/2,V.px+V.pw/2),b:M.low(),w};V.u=k;try{return f()}finally{V.u=u;side=null}};
+M.sheet=x=>M.side(()=>sheet(x));
+M.kit={side:M.side,box,row,grid,pair,enter,geo,width:()=>(side?side.w:V.land?Math.min(330*V.u,V.w*.5):Math.min(V.w-16,400*V.u))-28*V.u,beside:()=>!!side,top:()=>s0.t+8,left:()=>M.edge(),at:(x,w,f)=>{const o=side;side={x,b:M.low(),w};try{return f()}finally{side=o}}};
 function sheet(x){const s=Scr.sheet;if(!s)return false;const u=V.u;
- if(s.k==='menu'){const show=Scr.at!=='play',sch=Sc.on||show,R=[],T=[tg('snd','Звук'),tg('mus','Музика')];if(!sch)T.push(['mhelp','ask','Як грати',()=>Scr.open({k:'help',from:'menu'})]);T.push(['mset','gear','Ще',()=>Scr.open({k:'set',from:'menu'})]);if(side&&side.w<300)R.push(grid(x,T.slice(0,2)),grid(x,T.slice(2)));else R.push(grid(x,T));
+ if(s.k==='menu'){const show=Scr.at!=='play',sch=Sc.on||show,R=[],T=[];if(!sch)T.push(['mhelp',G.T('menu.iak-hraty'),'ask',()=>Scr.open({k:'help',from:'menu'})]);T.push(['mset',G.T('menu.nalashtuvannia'),'gear',()=>Scr.open({k:'set',from:'menu'})]);if(T.length>1&&!(side&&side.w<300))R.push(pair(x,...T));else for(const t of T)R.push(row(x,...t));
   // на телефоні боком аркушеві тісно вгорі, тож «Спочатку» й «Пропустити» стають поруч
   const again=()=>{M.held=null;Scr.restart()},sk=!sch&&P.losses>=4&&(G.endless||!S.d.done[P.id]),skip=()=>{M.held=null;Scr.skip()};
-  if(sk&&V.land&&V.h<480)R.push(pair(x,['m1','Спочатку','again',again],['mskip','Пропустити','next',skip]));
-  else{if(!sch)R.push(row(x,'m1','Спочатку','again',again));if(sk)R.push(row(x,'mskip','Пропустити рівень','next',skip))}
-  if(S.d.seen.school)R.push(pair(x,['mselo','Село','hut',()=>G.Selo.open()],['m2','Мапа','map',()=>M.map()]));R.push(row(x,'mhome','Головне меню','home',()=>M.menu()));R.push(row(x,'m0','Далі','play',M.resume,'gold',54));
-  box(x,s,R,show?(Scr.at==='final'?'Тронна зала':'Історія'):sch?'Навчання':G.endless?'Поле '+(P.id-1000):'Рівень '+P.id);return true}
- if(s.k==='set'){box(x,s,[grid(x,[tg('snd','Звук'),tg('mus','Музика')],62),grid(x,[tg('vib','Вібрація'),tg('calm','Менше руху')],62),grid(x,[['tpoj','ask','Пояснювати постріли',G.Chomu.flip,{off:S.d.set.poj===0,lit:1,row:1}]],46),{h:34*u,f:(cx,cy)=>{const l='Стерти все',f=14*u;x.font=G.font(f,700);const w=x.measureText(l).width;U.text(x,l,cx,cy+6*u,14,{c:'#a99ad6'});U.hit('kwipe',cx-w/2-10,cy-10*u,w+20,30*u,()=>Scr.open({k:'wipe',from:s.from}))}}],'Налаштування');return true}
- if(s.k==='wipe'){box(x,s,[say(x,'Рівні, люди й село почнуться з нуля. Повернути їх не вийде.'),row(x,'w2','Стерти',undefined,()=>{if(Scr.sheet!==s||s.v<.9)return;S.wipe();Scr.go(()=>{leave();Is.start(()=>Sc.start(()=>Scr.play(1),Is.t>6900),{flow:1})},mid())}),row(x,'w1','Лишити все як є',undefined,M.back,'gold',54)],'Стерти весь шлях?');return true}
- if(s.k==='skip'){box(x,s,[say(x,'Без нього правила неочевидні. Знайти його потім можна в «Як грати».'),row(x,'kПропустити','Пропустити','next',()=>{Scr.close();Sc.finish()}),row(x,'s1','Вчитись далі','play',M.back,'gold',54)],'Пропустити навчання?');return true}
- if(s.k==='ad'){const no=()=>{Scr.sheet=s.back||null};box(x,s,[say(x,'Це пробна версія, тож реклами нема. Тримай так.'),row(x,'adno','Не треба',undefined,no),row(x,'ad',s.place==='hint2'?'Взяти підказку':'Взяти хід','play',()=>{no();s.reward()},'gold',54)],'Тут буде коротке відео');return true}
+  if(sk&&V.land&&V.h<480)R.push(pair(x,['m1',G.T('menu.spochatku'),'again',again],['mskip',G.T('menu.propustyty'),'next',skip]));
+  else{if(!sch)R.push(row(x,'m1',G.T('menu.spochatku'),'again',again));if(sk)R.push(row(x,'mskip',G.T('menu.propustyty-riven'),'next',skip))}
+  if(S.d.seen.school)R.push(pair(x,['mselo',G.Selo?G.Selo.name():G.T('menu.selo'),'hut',()=>G.Selo.open()],['m2',G.T('menu.mapa'),'map',()=>M.map()]));R.push(row(x,'mhome',G.T('menu.holovne-meniu'),'home',()=>M.menu()));R.push(row(x,'m0',G.T('menu.dali'),'play',M.resume,'gold',54));
+  box(x,s,R,show?(Scr.at==='final'?G.T('menu.tronna-zala'):G.T('menu.istoriia')):sch?G.T('menu.navchannia'):G.endless?G.T('menu.pole',{a:P.id-1000}):G.T('menu.riven-2',{id:P.id}));return true}
+ if(s.k==='set'){box(x,s,[grid(x,[tg('snd',G.T('menu.zvuk')),tg('mus',G.T('menu.muzyka'))],62),grid(x,[tg('vib',G.T('menu.vibratsiia')),tg('calm',G.T('menu.menshe-rukhu'))],62),grid(x,[['tpoj','ask',G.T('menu.poiasniuvaty-postrily'),G.Chomu.flip,{off:S.d.set.poj===0,lit:1,row:1}]],46),...G.Reklama.rows(x,s),...((mk,ml)=>ml&&mk&&V.land&&V.h<480?[pair(x,ml,mk)]:[ml,mk].filter(Boolean).map(q=>row(x,...q)))(s.from==='menu'?null:['mkod',G.T('menu.perenesty-hru'),'phones',()=>Scr.open({k:'kod',from:s.from})],G.T.langs().length>1?['mmova',G.T('mova.mova'),'hlobus',()=>{G.T.next();A.vib(12)}]:null),{h:34*u,f:(cx,cy)=>{const l=G.T('menu.sterty-vse'),f=14*u;x.font=G.font(f,700);const w=x.measureText(l).width;U.text(x,l,cx,cy+6*u,14,{c:'#a99ad6'});U.hit('kwipe',cx-w/2-10,cy-10*u,w+20,30*u,()=>Scr.open({k:'wipe',from:s.from}))}}],G.T('menu.nalashtuvannia'));return true}
+ if(s.k==='wipe'){box(x,s,[say(x,G.T('menu.rivni-liudy-i-use')),row(x,'w2',G.T('menu.sterty'),undefined,()=>{if(Scr.sheet!==s||s.v<.9)return;S.wipe();Scr.go(()=>{leave();G.Poch.first()},mid())}),row(x,'w1',G.T('menu.lyshyty-vse-iak-ie'),undefined,M.back,'gold',54)],G.T('menu.sterty-ves-shliakh'));return true}
+ if(s.k==='skip'){box(x,s,[say(x,G.T('menu.bez-noho-pravyla-neochevydni')),row(x,'kПропустити',G.T('menu.propustyty'),'next',()=>{Scr.close();Sc.finish()}),row(x,'s1',G.T('menu.vchytys-dali'),'play',M.back,'gold',54)],G.T('menu.propustyty-navchannia'));return true}
+ if(s.k==='ad')return G.Reklama.sheet(x,s);
  return false}
+
+// частини аркуша для reklama.js
+M.rk={box,row,sa:()=>s0,width:()=>(side?side.w:V.land?Math.min(330*V.u,V.w*.5):Math.min(V.w-16,400*V.u))-28*V.u};
 
 // ---- саме меню ----
 // небо й обрій того розділу, до якого вже дійшли, село на пагорбі, ліс обабіч. Малюється раз на розмір
 let bg=null,key='';
 const id0=()=>clamp(S.d.open,1,N());
-function geo(){const W=V.w,H=V.h,u=V.u,land=V.land,q=M.gold(0),th=land?54*u:62*u,tb=land?q.y+q.h/2:q.y-q.h/2-12*u,top=land?H*.2:s0.t+H*.235,bot=tb-th-(land?10:16)*u,s=land?clamp((bot-top)/2.75,34,132):clamp(Math.min(W/5.1,(bot-top)/3.5),44,128);return{W,H,u,land,th,tb,top,bot,s,cx:W/2,hz:lerp(top,bot,land?.3:.27),y:bot-s*.52}}
+function geo(){const W=V.w,H=V.h,u=V.u,land=V.land,q=M.gold(0),th=land?54*u:114*u,tb=land?q.y+q.h/2:q.y-q.h/2-12*u,top=land?H*.2:s0.t+H*.235,bot=tb-th-(land?10:16)*u,s=land?clamp((bot-top)/2.75,34,132):clamp(Math.min(W/5.1,(bot-top)/3.5),44,128);return{W,H,u,land,th,tb,top,bot,s,cx:W/2,hz:lerp(top,bot,land?.3:.27),y:bot-s*.52}}
 const shown=()=>{const n=G.Selo?G.Selo.count():0;return G.Selo&&G.SeloArt?G.Selo.buds().filter(b=>b.need<=n&&!(G.SeloArt.B[b.id]||{}).sky):[]};
 function back(g){const B=shown(),k=[g.W,g.H,V.dpr,id0(),B.length,g.s,Math.min(M.who.length,spots(g).length)].join();if(k===key&&bg)return bg;key=k;const D=V.dpr,F=G.Field,L=F.look(id0()),{W,H,s,hz,land}=g;bg=Art.make(Math.ceil(W*D),Math.ceil(H*D));const x=bg.getContext('2d');x.scale(D,D);x.lineJoin='round';const r=G.rng(17);
  let q=x.createLinearGradient(0,0,0,hz+20);L.sky.forEach((c,i)=>q.addColorStop(i/2,c));x.fillStyle=q;x.fillRect(0,0,W,hz+40);x.fillStyle='#fff6d8';for(let i=0;i<Math.min(110,W/9);i++){x.globalAlpha=.15+r()*.5;const z=1+r()*1.1;x.fillRect(r()*W,r()*hz*.75,z,z)}x.globalAlpha=1;
@@ -205,14 +210,13 @@ M.draw=function(x){const g=geo(),{W,H,u,land,s,cx,y}=g,T=C.now,cc=calm(),b=back(
  fx.draw(x);
  // назва
  {const ty=land?s0.t+Math.max(34*u,H*.085):s0.t+H*.135+8*u,f=land?46:58;x.save();x.translate(cx,ty);x.rotate(-.025);U.text(x,G.T.title,0,4*u,f,{w:900,c:INK,st:INK,sw:.24,max:W-40*u});U.text(x,G.T.title,0,0,f,{w:900,c:'#ffd23e',st:INK,sw:.24,max:W-40*u});x.restore()}
- // угорі праворуч: звук, музика, решта налаштувань
- {const w=42*u,t=S.d.set,y0=s0.t+8+22*u;[['snd'],['mus'],['gear']].forEach(([k],i)=>{const a=W-s0.r-8-22*u-(2-i)*50*u,off=k!=='gear'&&!t[k],id=k==='gear'?'mset':'t'+k;U.btn(x,id,a,y0,w,w,{icon:k,kind:'ghost',flat:1,r:w/2,c:off?'#8d80b8':k==='gear'?'#fff':'#ffe07a',f:()=>k==='gear'?Scr.open({k:'set',from:'main'}):flip(k)});if(off){const q=w*.26;x.strokeStyle='#ff6b8f';x.lineWidth=2.8*u;x.lineCap='round';x.beginPath();x.moveTo(a-q,y0+q);x.lineTo(a+q,y0-q);x.stroke()}})}
+ // звук, музика й решта живуть у «Налаштуваннях», окремі двері внизу
  // унизу: чотири двері й золота «Грати»
- const q=M.gold(0,land?1.12:1.1),t=M.target(),D=[['nselo','hut','Село',()=>G.Selo.open({x:cx,y:g.y})],['nmap','map','Мапа',()=>M.map()],['nhelp','ask','Як грати',()=>Scr.open({k:'help',from:'main'})],['nist','book','Історія',()=>M.story()]].filter(z=>z[0]!=='nselo'||G.Selo),gp=(land?9:8)*u;
- if(land){const r=q.x-q.w/2-14*u,l=Math.max(V.sa.l+22,r-D.length*175*u),w=(r-l-(D.length-1)*gp)/D.length;D.forEach((d,i)=>tile(x,d[0],l+w/2+i*(w+gp),q.y,w,q.h,d[1],d[2],d[3],{row:w>=108*u}))}
- else{const full=Math.min(W-28,430*u),w=(full-(D.length-1)*gp)/D.length,ty=q.y-q.h/2-14*u-g.th/2;D.forEach((d,i)=>tile(x,d[0],cx-full/2+w/2+i*(w+gp),ty,w,g.th,d[1],d[2],d[3]))}
+ const q=M.gold(0,land?1.12:1.1),t=M.target(),D=[['nselo','hut',G.Selo?G.Selo.name():G.T('menu.selo'),()=>G.Selo.open({x:cx,y:g.y})],['nmap','map',G.T('menu.mapa'),()=>M.map()],['nhelp','ask',G.T('menu.iak-hraty'),()=>Scr.open({k:'help',from:'main'})],['nist','book',G.T('menu.istoriia'),()=>M.story()],['mset','gear',G.T('menu.nalashtuvannia'),()=>Scr.open({k:'set',from:'main'})]].filter(z=>z[0]!=='nselo'||G.Selo),gp=(land?9:8)*u;
+ if(land){const r=q.x-q.w/2-14*u,l=Math.max(V.sa.l+22,r-D.length*175*u),q1=(r-l-(D.length-1)*gp)/(D.length+.5);let a=l;D.forEach(d=>{const w=d[0]==='mset'?q1*1.5:q1;tile(x,d[0],a+w/2,q.y,w,q.h,d[1],d[2],d[3],{row:q1>=108*u});a+=w+gp})}
+ else{const full=Math.min(W-28,430*u),n=D.length-1,w=(full-(n-1)*gp)/n,h2=44*u,y2=q.y-q.h/2-12*u-h2/2,h1=g.th-h2-gp,ty=y2-h2/2-gp-h1/2;D.forEach((d,i)=>i<n?tile(x,d[0],cx-full/2+w/2+i*(w+gp),ty,w,h1,d[1],d[2],d[3]):tile(x,d[0],cx,y2,full,h2,d[1],d[2],d[3],{row:1}))}
  const qw=land?q.w:Math.min(W-28,430*u);U.btn(x,'play',q.x,q.y,qw,q.h,{icon:'none',kind:'gold',pulse:M.t>1200,f:()=>M.play({x:cx,y})});
- {const k=U.k('play'),dn=clamp(k,0,1)*3.6*u,s2=Scr.waitRoad?'Шукаю поле…':t.on?'Продовжити: '+t.s.charAt(0).toLowerCase()+t.s.slice(1):t.s;x.save();x.translate(q.x,q.y+dn);x.scale(1-k*.05,1-k*.05);const ir=q.h*.23;x.font=G.font(22*u,900);const w1=x.measureText('Грати').width;x.font=G.font(13*u,700);const w2=x.measureText(s2).width,tw=Math.min(Math.max(w1,w2),qw-ir*2-34*u),x0=-(tw+ir*2+12*u)/2;U.icon(x,'play',x0+ir,0,ir,INK);U.text(x,'Грати',x0+ir*2+12*u,-q.h*.13,22,{al:'left',w:900,c:INK});U.text(x,s2,x0+ir*2+12*u,q.h*.22,13,{al:'left',w:700,c:'#5d3f12',max:tw});x.restore()}};
+ {const k=U.k('play'),dn=clamp(k,0,1)*3.6*u,s2=Scr.waitRoad?G.T('menu.shukaiu-pole'):t.on?G.T('menu.prodovzhyty',{s:t.s}):t.s;x.save();x.translate(q.x,q.y+dn);x.scale(1-k*.05,1-k*.05);const ir=q.h*.23;x.font=G.font(22*u,900);const w1=x.measureText(G.T('menu.hraty')).width;x.font=G.font(13*u,700);const w2=x.measureText(s2).width,tw=Math.min(Math.max(w1,w2),qw-ir*2-34*u),x0=-(tw+ir*2+12*u)/2;U.icon(x,'play',x0+ir,0,ir,INK);U.text(x,G.T('menu.hraty'),x0+ir*2+12*u,-q.h*.13,22,{al:'left',w:900,c:INK});U.text(x,s2,x0+ir*2+12*u,q.h*.22,13,{al:'left',w:700,c:'#5d3f12',max:tw});x.restore()}};
 {const st=Scr.step;Scr.step=function(dt){st(dt);if(Scr.at==='menu')M.t+=dt;else if(M.px){M.px=0;Art.setPx(V.c*1.06*V.dpr)}if(M.owed&&!Scr.wipe){M.owed=false;M.back()}sync()}}
 
 // ---- миша ----
