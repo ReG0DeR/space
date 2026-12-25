@@ -10,7 +10,7 @@ const LOOK=[
  {n:'Сніг і світанок',sky:['#4a5a96','#b79ac4','#ffd9c0'],hill:['#8c96c0','#7480ab'],ground:'#8c9abb',a:'#a3b0cb',b:'#9caac6',rim:'#66749b',edge:'#7a6a86',deco:'snowpine',air:'snow'}];
 // темніший низ рамки поля: одна чітка губа замість прозорої тіні
 const dark=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.5+[13,8,24][(i-1)/2]).toString(16).padStart(2,'0')).join('');
-const look=l=>LOOK[l>1000?Math.floor((l-1001)/5)%5:clamp(Math.floor((l-1)/10),0,4)];
+const look=l=>LOOK[l>1000?Math.floor((l-1001)/5)%5:G.Ch.look(l)];
 // силует одним контуром: шматки напівпрозорі, і де вони накладались, було темніше
 function castle(x,cx,y,s,L){x.fillStyle='rgba(30,22,52,.55)';const Q=(a,b,w,h)=>x.rect(cx+a*s,y+b*s,w*s,h*s),R=(a,b,w,h)=>x.fillRect(cx+a*s,y+b*s,w*s,h*s);x.beginPath();Q(-1.2,-1,2.4,1);Q(-1.6,-1.7,.55,1.7);Q(1.05,-1.7,.55,1.7);Q(-.4,-2,.8,2);for(let i=0;i<6;i++)Q(-1.1+i*.4,-1.15,.2,.2);
  for(const[a,h,w]of[[-1.32,-1.7,.4],[1.32,-1.7,.4],[0,-2,.55]]){x.moveTo(cx+(a-w)*s,y+h*s);x.lineTo(cx+a*s,y+(h-.8)*s);x.lineTo(cx+(a+w)*s,y+h*s);x.closePath()}x.fill();

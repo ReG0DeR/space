@@ -10,7 +10,7 @@
 //  k: нема лучник | S щитник | H вершник | A арбалетник | Z соня | M чернець | K король | F звʼязаний друг | B бочка
 //  goal: мета, інша ніж «прибери всіх» (розділ МЕТИ нижче). Нема goal, усе як було
 //  hp: скільки стріл тримає король (1..3).  love: спільний номер пари закоханих.  old:1 вимикає правило одинака (лише для звірки з першою версією)
-const W=7,H=9,R=.38,BLAST=1.5;
+const W=7,H=9,R=.38,BLAST=1.5,WALL=.47;
 const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function init(L){return{live:L.u.map(u=>!u.sp),sh:L.u.map(u=>u.k==='S'),zz:L.u.map(u=>u.k==='Z'),hp:L.u.map(u=>u.k==='K'?u.hp||1:0),pos:L.u.map(u=>[u.x,u.y]),hero:L.hero.slice(),taps:0,tr:L.trick?1:0,dr:L.dr?1:0,ov:null,jo:[],over:null}}
 const clone=s=>({live:s.live.slice(),sh:s.sh.slice(),zz:s.zz.slice(),hp:s.hp.slice(),pos:s.pos.slice(),hero:s.hero.slice(),taps:s.taps,tr:s.tr,dr:s.dr,ov:s.ov,jo:s.jo.slice(),over:s.over});
@@ -21,7 +21,9 @@ const archer=u=>!'BMKF'.includes(u.k||'-');
 function line(L,s,a,b,skip){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,r=[];if(!l)return r;
  const chk=(p,o)=>{const t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l;if(t>.02&&t<.98&&Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)<R)r.push({...o,t})};
  for(let i=0;i<L.u.length;i++)if(s.live[i]&&!skip.includes(i))chk(s.pos[i],{i});
- for(const w of L.w||[])chk(w,{w});return r.sort((m,n)=>m.t-n.t)}
+ // стіна закриває всю свою клітинку: між двома стінами впритул стріла не пролізе. t там, де стріла входить у камінь
+ for(const w of L.w||[]){let lo=0,hi=1;for(const k of[0,1]){const d=k?dy:dx,p=a[k]-w[k];if(!d){if(Math.abs(p)>=WALL)hi=-1;continue}const u=(-WALL-p)/d,v=(WALL-p)/d;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))}if(hi-lo>1e-9)r.push({w,t:lo})}
+ return r.sort((m,n)=>m.t-n.t)}
 const block=(L,s,a,b,skip)=>line(L,s,a,b,skip)[0]||null;
 // найближчий із списку до точки; нічия: вищий на екрані, потім лівіший. G збирає відрив від другого
 function nearest(s,ids,p,G){let b=-1,bd=99,sd=99;for(const i of ids){const d=D(s.pos[i],p);if(d<bd-1e-9||Math.abs(d-bd)<1e-9&&(s.pos[i][1]<s.pos[b][1]||s.pos[i][1]===s.pos[b][1]&&s.pos[i][0]<s.pos[b][0])){sd=bd;bd=d;b=i}else if(d<sd)sd=d}if(G&&b>=0)G.push(sd-bd);return b}
@@ -53,8 +55,8 @@ function tap(L,s0,x,F=-1){const s=clone(s0),ev=[],gap=[],U=who(L,s);s.taps++;con
   const on=line(L,s,s.pos[sh],s.pos[tgt],[sh,tgt]),bolt=U[sh].k==='A';let v=tgt,pierced=[];
   if(bolt){ // арбалет прошиває всіх до цілі; спиняють лише стіна й бочка
    const stop=on.findIndex(o=>o.w||U[o.i].k==='B'),cut=stop<0?on:on.slice(0,stop);pierced=cut.map(o=>o.i);
-   if(stop>=0){if(on[stop].w){if(!pierced.length){ev.push({t:'shot',a:sh,at:on[stop].w,wall:1,bolt:1});break}v=pierced.pop()}else v=on[stop].i}}
-  else if(on[0]){if(on[0].w){ev.push({t:'shot',a:sh,at:on[0].w,wall:1});break}v=on[0].i}
+   if(stop>=0){if(on[stop].w){if(!pierced.length){ev.push({t:'shot',a:sh,at:on[stop].w,wall:1,bolt:1,meant:tgt});break}v=pierced.pop()}else v=on[stop].i}}
+  else if(on[0]){if(on[0].w){ev.push({t:'shot',a:sh,at:on[0].w,wall:1,meant:tgt});break}v=on[0].i}
   ev.push({t:'shot',a:sh,v,meant:tgt,...(bolt?{bolt:1,through:pierced}:{})});
   pierced.forEach(i=>fall(i,sh));
   if(U[v].k==='B'){ // бочка: падають усі поруч, сусідні бочки теж; мстять за найближчого до неї
@@ -141,5 +143,5 @@ function solve(L,s0=init(L),{depth=L.taps?L.taps-s0.taps:9,cap=60000,want=-1}={}
 // «Назад, де ще не пізно»: hist це стани від початку рівня; повертає номер останнього, з якого ще можна виграти
 function rescue(L,hist){for(let i=hist.length-1;i>=0;i--){const s={...hist[i],over:null};if(L.taps&&s.taps>=L.taps)continue;if(solve(L,s,{cap:20000})!==null)return i}return 0}
 
-G.R={W,init,isFoe,isMan,archer,block,nearest,near,canTap,legal,men,tap,canWhistle,canTrade,trade,arm,who,empty,shove,hue,friends,friend,act,acts,key,solve,rescue,R,BLAST,H};
+G.R={W,init,isFoe,isMan,archer,block,nearest,near,canTap,legal,men,tap,canWhistle,canTrade,trade,arm,who,empty,shove,hue,friends,friend,act,acts,key,solve,rescue,R,BLAST,WALL,H};
 })(globalThis.PID=globalThis.PID||{});

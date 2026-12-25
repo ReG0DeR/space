@@ -131,10 +131,13 @@ function helmOff(x,k,c){if(k==='M'||k==='B')return;if(k==='K'){sh(x,'#ffc933',po
 function shield(x,c){const h=H(c);sh(x,'#f4ecd8',x=>{x.moveTo(-.21,-.2);x.quadraticCurveTo(0,-.27,.21,-.2);x.lineTo(.21,.04);x.quadraticCurveTo(.17,.22,0,.3);x.quadraticCurveTo(-.17,.22,-.21,.04);x.closePath()},.05);
  sh(x,h.c,x=>{x.moveTo(-.145,-.14);x.quadraticCurveTo(0,-.19,.145,-.14);x.lineTo(.145,.03);x.quadraticCurveTo(.12,.15,0,.21);x.quadraticCurveTo(-.12,.15,-.145,.03);x.closePath()},.025);
  x.save();x.translate(0,.0);emblem(x,c,.095,'#fff');x.restore()}
-function wall(x,v){const G=['#b9bccb','#a3a7ba','#cfd2dd'];sh(x,'#8d91a6',x=>rr(x,-.46,-.3,.92,.72,.08));let i=0;for(const[a,b,w]of[[-.43,-.27,.42],[.01,-.27,.42],[-.43,-.05,.24],[-.17,-.05,.36],[.21,-.05,.22],[-.43,.17,.42],[.01,.17,.42]]){sh(x,G[(i++*7+v)%3],x=>rr(x,a,b,w-.02,.2,.04),.022)}
- sh(x,'#dfe2ea',x=>rr(x,-.48,-.44,.96,.18,.06));x.fillStyle='#6fae4c';for(const[a,r]of[[-.3,.07],[-.2,.05],[.3,.06]]){x.beginPath();x.ellipse(a,-.3,r,r*.7,0,0,TAU);x.fill()}}
-function hay(x){sh(x,'#e0b13f',x=>rr(x,-.46,-.22,.92,.62,.2));x.fillStyle='#bd8a22';x.beginPath();x.ellipse(.2,.24,.3,.12,0,0,TAU);x.fill();x.strokeStyle='#f7d67a';x.lineWidth=.035;x.lineCap='round';for(let i=0;i<11;i++){const a=-.36+(i*37%72)/100,b=-.12+(i*53%42)/100;x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b+((i%3)-1)*.05);x.stroke()}for(const a of[-.2,.2])sh(x,0,x=>{x.moveTo(a,-.23);x.quadraticCurveTo(a+.05,.1,a,.4)},.055,'#8a5a1c')}
-function rock(x,v){sh(x,'#9ba0b3',x=>{x.moveTo(-.42,.3);x.lineTo(-.36,-.05);x.lineTo(-.1,-.3);x.lineTo(.2,-.24);x.lineTo(.4,.02);x.lineTo(.44,.3);x.quadraticCurveTo(0,.42,-.42,.3);x.closePath()});x.fillStyle='#c3c7d4';x.beginPath();x.moveTo(-.33,-.03);x.lineTo(-.09,-.26);x.lineTo(.17,-.2);x.lineTo(-.02,-.02);x.closePath();x.fill()}
+// стіна скрізь однакова обрисом, міняється лише погода на ній: 0 мох, 1 мокра в дощ, 2 тепла з сіном на Ярмарку
+const WC=[['#8d91a6',['#b9bccb','#a3a7ba','#cfd2dd'],'#dfe2ea'],['#5d6c8c',['#8c9dbd','#798bad','#a3b3cf'],'#c4d4ea'],['#9a6f45',['#d9b07c','#c99d69','#e8c696'],'#f3dcae']];
+function wall(x,v){const w=v%3,[bg,G,cap]=WC[w];sh(x,bg,x=>rr(x,-.46,-.3,.92,.72,.08));let i=0;for(const[a,b,q]of[[-.43,-.27,.42],[.01,-.27,.42],[-.43,-.05,.24],[-.17,-.05,.36],[.21,-.05,.22],[-.43,.17,.42],[.01,.17,.42]]){sh(x,G[(i++*7+v)%3],x=>rr(x,a,b,q-.02,.2,.04),.022)}
+ sh(x,cap,x=>rr(x,-.48,-.44,.96,.18,.06));
+ if(w===0){x.fillStyle='#6fae4c';for(const[a,r]of[[-.3,.07],[-.2,.05],[.3,.06]]){x.beginPath();x.ellipse(a,-.3,r,r*.7,0,0,TAU);x.fill()}}
+ else if(w===1){x.lineCap='round';x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=.035;x.beginPath();x.moveTo(-.38,-.38);x.lineTo(-.12,-.38);x.moveTo(-.02,-.38);x.lineTo(.03,-.38);x.stroke();x.fillStyle='#8fd0ff';for(const[a,b]of[[-.27,-.2],[.12,-.17],[.33,.02]]){x.beginPath();x.moveTo(a,b-.07);x.quadraticCurveTo(a+.06,b+.03,a,b+.05);x.quadraticCurveTo(a-.06,b+.03,a,b-.07);x.fill()}}
+ else{x.lineCap='round';for(const[q,l]of[[INK,.075],['#f2c23f',.04]]){x.strokeStyle=q;x.lineWidth=l;x.beginPath();for(const[a,b,c,e]of[[-.36,-.36,-.42,-.2],[-.3,-.38,-.29,-.17],[-.24,-.36,-.17,-.21],[.24,-.36,.19,-.21],[.31,-.38,.33,-.18]]){x.moveTo(a,b);x.lineTo(c,e)}x.stroke()}}}
 // арбалет: лежить поперек, товстий болт
 function xbow(x,a,p,c){const h=H(c);x.save();x.rotate(a);x.lineCap='round';const st=(q,w,...l)=>{x.strokeStyle=q;x.lineWidth=w;x.beginPath();x.moveTo(l[0],l[1]);for(let i=2;i<l.length;i+=2)x.lineTo(l[i],l[i+1]);x.stroke()};const b=.36-p*.05;
  for(const[q,w]of[[INK,.14],['#7a4a26',.085]])st(q,w,.02,0,.42,0);for(const[q,w]of[[INK,.12],[h.l,.065]]){x.strokeStyle=q;x.lineWidth=w;x.beginPath();x.moveTo(b-.06,-.26);x.quadraticCurveTo(b+.14,0,b-.06,.26);x.stroke()}
@@ -161,7 +164,7 @@ const Art={INK,HOUSES,H,SKIN,rr,sh,el,poly,emblem,HY,make,
  sit:(k,c,v)=>sprite('s'+k+c+v,1.7,x=>sitter(x,k,c,v)),
  helm:(k,c)=>sprite('h'+k+c,1.6,x=>helmOff(x,k,c)),
  shield:c=>sprite('sh'+c,1,x=>shield(x,c)),
- wall:v=>sprite('w'+v,1.2,x=>v%3===1?rock(x,v):v%3===2?hay(x):wall(x,v)),
+ wall:v=>sprite('w'+v,1.2,x=>wall(x,v)),
  buddy:(id,c,m,arms)=>sprite('b'+id%60+'_'+c+m+arms,2.1,x=>G.Oblychchya.person(x,c,id,{mood:m,arms})),
  face1:(id,c,m)=>sprite('f'+id%60+'_'+m,1.2,x=>G.Oblychchya.head(x,c,id,{mood:m})),
  sprite,

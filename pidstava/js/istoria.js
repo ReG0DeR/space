@@ -20,21 +20,23 @@ const ez=(t,a,b)=>clamp((t-a)/(b-a),0,1),bump=(t,a,ms)=>t<a||t>a+ms?0:Math.sin((
 Is.start=function(then,o={}){Is.on=true;Is.mode='intro';Is.then=then;Is.flow=!!o.flow;Is.over=false;Is.t=0;Is.i=0;Is.cast=cast();fx.clear();P.ribbon=null;G.Scr.at='ist';G.Scr.sheet=null;G.Scr.camp=null;G.Scr.title=null};
 Is.chapter=function(id,then){Is.on=true;Is.mode='ch';Is.id=id;Is.then=then;Is.over=false;Is.t=0;Is.i=0;Is.who=band();fx.clear();P.ribbon=null;G.Scr.at='ist';G.Scr.sheet=null;G.Scr.camp=null;G.Scr.title=null};
 // рівень id відкривається вперше: чи є до нього картинка
-Is.gate=function(id,saved,keep,then){if(!CH[id]||saved||keep||G.endless||S.d.done[id]||S.d.seen['ist'+id]||id!==S.d.open)return false;S.d.seen['ist'+id]=1;S.save();Is.chapter(id,then);return true};
+Is.gate=function(id,saved,keep,then){const k=G.Ch.pic(id);if(!CH[k]||saved||keep||G.endless||S.d.done[id]||S.d.seen['ist'+k]||id!==S.d.open)return false;S.d.seen['ist'+k]=1;S.save();Is.chapter(k,then);return true};
 // з меню: вступ і всі картинки, до яких уже дійшли
-Is.all=function(back){const L=CHID.filter(i=>i<=S.d.open);const step=()=>{const id=L.shift();if(id)Is.chapter(id,step);else{Is.on=false;back()}};G.Scr.close();G.Scr.go(()=>Is.start(step),{x:V.w/2,y:V.h/2})};
+Is.all=function(back){const L=CHID.filter(i=>G.Ch.picAt(i)<=S.d.open);const step=()=>{const id=L.shift();if(id)Is.chapter(id,step);else{Is.on=false;back()}};G.Scr.close();G.Scr.go(()=>Is.start(step),{x:V.w/2,y:V.h/2})};
 const release=()=>{Is.on=false;Art.setPx(V.c*1.06*V.dpr)};
 function done(soft){if(Is.over||G.Scr.wipe&&!soft)return;Is.over=true;if(Is.mode==='intro'&&!S.d.seen.ist){S.d.seen.ist=1;S.save()}const f=Is.then;A.duck(1);
  if(soft&&Is.flow){release();f();settle();return}G.Scr.go(()=>{release();fx.clear();f();if(Is.mode==='intro'&&Is.flow)settle()},{x:V.w/2,y:V.h/2})}
 Is.skip=()=>done(false);
 Is.tap=function(){if(Is.mode==='ch'||Is.t>=S3){done(Is.flow&&Is.mode==='intro'&&Is.t>AIM+420);return}const to=Is.t<S2?S2:S3;fx.clear();Is.t=to;while(Is.i<cues.length&&cues[Is.i][0]<to)Is.i++};
 // навчання ставить бійців падінням згори, а в нас вони вже стоять
-function settle(){const T=G.clock,h=P.hero;if(!h)return;Is.lone=Is.cast.lone>=0?Is.cast.lone:undefined;T.step(900);T.step(0);fx.clear();for(const u of P.u){T.t.forEach(q=>{if(q.o===u)q.done=true});u.z=0;u.a=1;u.sx=u.sy=1;u.aim=Math.atan2(V.Y(h.x,h.y)-V.Y(u.x,u.y),V.X(h.x,h.y)-V.X(u.x,u.y))}h.z=0;h.a=1}
+function settle(){const T=G.clock,h=P.hero;if(!h)return;Is.lone=Is.cast.lone>=0?Is.cast.lone:undefined;for(let i=0;i<40;i++)T.step(30);fx.clear();for(const u of P.u.concat(h)){T.t.forEach(q=>{if(q.o===u)q.done=true});u.z=0;u.a=1;u.sx=u.sy=1;u.aim=Math.atan2(V.Y(h.x,h.y)-V.Y(u.x,u.y),V.X(h.x,h.y)-V.X(u.x,u.y))}h.z=0;h.a=1}
 
 // ---- хто грає: бійці з першого поля навчання, тож у кінці вони стають рівно туди ----
-function cast(){const L=G.School&&G.School.MAIN&&G.School.MAIN[0].L||G.LEVELS[0],u=L.u.filter(q=>q.c>=0&&!q.k),n=[0,1,2,3,4].map(c=>u.filter(q=>q.c===c).length),a=n.indexOf(Math.max(...n)),b=n.findIndex((k,c)=>c!==a&&k>0),SL=[[.82,-1.72],[1.72,-1.5],[1.72,1.72],[.95,1.9],[2.2,.2]],k={},ids=[2,3,4,6,7,1,9,5];let lone=-1;try{const w=(G.School.MAIN.find(q=>q.want==='hold')||{}).u,ev=G.R.act(L,G.R.init(L),w)[1].find(e=>e.t==='join');lone=ev.ids[0]}catch(e){}
+function cast(){const L=G.School&&G.School.MAIN&&G.School.MAIN[0].L||G.LEVELS[0],u=L.u.filter(q=>q.c>=0&&!q.k),n=[0,1,2,3,4].map(c=>u.filter(q=>q.c===c).length),mx=c=>u.reduce((s,q)=>s+(q.c===c?V.X(q.x,q.y)/n[c]:0),0),a0=n.indexOf(Math.max(...n)),b0=n.findIndex((k,c)=>c!==a0&&k>0),fl=b0>=0&&u.length<5&&mx(b0)<mx(a0),a=fl?b0:a0,b=fl?a0:b0,SL=[[.82,-1.72],[1.72,-1.5],[1.72,1.72],[.95,1.9],[2.2,.2]],k={},ids=[2,3,4,6,7,1,9,5];let lone=-1;try{const M=G.School.MAIN,w=M[0].urok?M[0].urok.x:(M.find(q=>q.want==='hold')||{}).u,ev=G.R.act(L,G.R.init(L),w)[1].find(e=>e.t==='join');lone=ev.ids[0]}catch(e){}
+ // на першому полі лише двоє? На святі однаково людно: зайві гості потім тікають за край
+ const B=b<0?(a+1)%5:b,cnt=c=>u.filter(q=>q.c===c).length;while(cnt(a)<(u.length<5?3:0))u.push({c:a,x:0,y:3,out:-1});while(cnt(B)<(u.length<5?2:0))u.push({c:B,x:6,y:3,out:1});
  const ord=u.map((q,i)=>i).sort((i,j)=>(L.u.indexOf(u[i])===lone)-(L.u.indexOf(u[j])===lone));
- return{lone,a,b:b<0?(a+1)%5:b,hero:L.hero,k:ord.map((n,i)=>{const q=u[n],s=q.c===a?-1:1,j=k[q.c]=(k[q.c]===undefined?-1:k[q.c])+1,p=SL[j%SL.length],lo=L.u.indexOf(q)===lone;return{c:q.c,f:[q.x,q.y],h:[p[0]*s,p[1]],s:-s,lo,id:lo?P.whoId(0):ids[i%ids.length],i}})}}
+ return{lone,a,b:b<0?(a+1)%5:b,hero:L.hero,k:ord.map((n,i)=>{const q=u[n],s=q.c===a?-1:1,j=k[q.c]=(k[q.c]===undefined?-1:k[q.c])+1,p=SL[j%SL.length],lo=L.u.indexOf(q)===lone;return{c:q.c,out:q.out||0,f:[q.x,q.y],h:[p[0]*s,p[1]],s:-s,lo,id:lo?P.whoId(0):ids[i%ids.length],i}})}}
 const band=()=>{const seen=new Set();return S.d.band.slice().reverse().filter(q=>!seen.has(q.p)&&seen.add(q.p)).slice(0,6).map(q=>({p:q.p,c:q.c}))};
 
 // ---- камера: спершу близько, під кінець рівно той кадр, з якого почнеться навчання ----
@@ -81,7 +83,8 @@ function love(x,p,q,r,hop){const c=V.c,b=calm()?1:1+Math.sin(G.ui.now*.006)*.06;
 // те саме серце в навчанні, доки гравець не зробив першого ходу
 Is.mark=function(x){if(Is.lone===undefined)return;const u=P.u[Is.lone];if(!G.School.on||!P.firstTap||!u||P.log.length){Is.lone=undefined;return}love(x,[V.X(u.x,u.y),V.Y(u.x,u.y)],1,1)};
 const ang=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0]),turn=(a,b,k)=>{const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*k};
-function seat(C){for(const c of[C.a,C.b]){const K=C.k.filter(k=>k.c===c),H=K.map(k=>k.h),f=K.map(k=>[V.X(...k.f),V.Y(...k.f)]),d=(i,j)=>{const p=at(...H[j]);return Math.hypot(p[0]-f[i][0],p[1]-f[i][1])};let b=1e9,r=null;const go=(p,s)=>{if(s>=b)return;if(p.length===K.length){b=s;r=p;return}for(let j=0;j<H.length;j++)if(!p.includes(j))go([...p,j],s+d(p.length,j)**2)};go([],0);K.forEach((k,i)=>k.h=H[r[i]])}}
+const spot=k=>k.out?[V.w/2+k.out*(V.w*.5+V.c*2.4),V.cy-V.c*.6]:[V.X(...k.f),V.Y(...k.f)];
+function seat(C){for(const c of[C.a,C.b]){const K=C.k.filter(k=>k.c===c),H=K.map(k=>k.h),f=K.map(spot),d=(i,j)=>{const p=at(...H[j]);return Math.hypot(p[0]-f[i][0],p[1]-f[i][1])};let b=1e9,r=null;const go=(p,s)=>{if(s>=b)return;if(p.length===K.length){b=s;r=p;return}for(let j=0;j<H.length;j++)if(!p.includes(j))go([...p,j],s+d(p.length,j)**2)};go([],0);K.forEach((k,i)=>k.h=H[r[i]])}}
 function knight0(x,k,t,h){const on=k.lo?RUN-120:HELM+k.i*70;if(t<on){const la=t>LAUGH+k.i*40&&t<GLARE,j=la&&!calm()?Math.abs(Math.sin((t-LAUGH)*.0115+k.i*1.3))*.13:0,m=la?'joy':t>HIT2&&t<GLARE?'wide':t>=GLARE?(k.lo&&t>POINT+80?'ok':'sad'):t>HIT1&&t<HIT1+900?'sad':t%2600>2450&&k.i%2?'shut':'ok';put(x,k.p,V.c*1.02,x=>Art.blit(x,guest(k.id,k.c,m,la&&k.i%2===0?1:0)),{z:j+k.hop+(k.lo?bump(t,POINT+120,260)*.16:0)});return}
  const q=ez(t,on,on+160),a=k.lo?ang(k.p,h):turn(ang(k.p,k.foe||h),ang(k.p,h),E.io(ez(t,AIM-60,AIM+110))),bw=ez(t,SET-350,SET-100),back=Math.sin(a)<-.25,bow=()=>{if(bw<=0)return;x.save();x.globalAlpha*=bw;x.translate(0,.11);Art.bow(x,a,lerp(.9,.15,ez(t,AIM+300,AIM+550))*ez(t,SET-100,SET+150)+.001,k.c,true);x.restore()};
  put(x,k.p,V.c*1.02,x=>{if(back)bow();x.save();x.translate(0,-(1-E.out(q))*.5);Art.blit(x,Art.unit('',k.c));t<POINT?Art.eyes(x,'',k.s,.15,'angry',false):Art.eyes(x,'',Math.cos(a),Math.sin(a),t<POINT+350?'wide':k.lo?'sorry':t>SET-150&&t<AIM?'angry':'',t>AIM&&t%3100<110);x.restore();if(!back)bow()},{z:k.hop+(t>on+250&&t<POINT?Math.abs(Math.sin(t*.016+k.i))*.07*(calm()?0:1):0),sy:1-bump(t,on+90,140)*.12,sx:1+bump(t,on+90,140)*.1})}
@@ -92,7 +95,7 @@ function yard(x,v){const c=V.c,L=G.Field.LOOK[0],x0=-v.X/v.z,y0=-v.Y/v.z,x1=x0+V
 
 // ---- вступ ----
 function intro(x){const t=Is.t,c=V.c,D=V.dpr,C=Is.cast;Is.g=geo();const v=Is.v=view(t);Art.setPx(Math.min(210,c*1.06*D*(G.slow?1:Is.g.z)));
- const bg=G.Field.build(1);x.save();x.translate(fx.sx,fx.sy);x.save();x.translate(v.X,v.Y);x.scale(v.z,v.z);const ya=1-ez(t,RUN+80,RUN+600);if(ya<1)x.drawImage(bg,0,0,bg.width/D,bg.height/D);if(ya>0){x.save();x.globalAlpha=ya;yard(x,v);x.restore()}
+ const bg=G.Field.build(1);x.drawImage(bg,0,0,bg.width/D,bg.height/D);x.save();x.translate(fx.sx,fx.sy);x.save();x.translate(v.X,v.Y);x.scale(v.z,v.z);const ya=1-ez(t,RUN+80,RUN+600);if(ya<1)x.drawImage(bg,0,0,bg.width/D,bg.height/D);if(ya>0){x.save();x.globalAlpha=ya;yard(x,v);x.restore()}
  // тепле світло на блазневі
  const run=E.io(ez(t,RUN,SET)),hf=[V.X(...C.hero),V.Y(...C.hero)],jo=at(...JO),ka=at(...KA),kb=at(...KB),tb=at(...TB);const sw=E.io(ez(t,SWAP,SWAP+260));
  const jp=mix(mix(jo,kb,sw),hf,run),kbp0=mix(kb,jo,sw),hid=E.io(ez(t,HIDE,RUN)),go=E.in(ez(t,RUN,SET-60)),tp=V.land?[tb[0]-go*c*6.6,tb[1]]:[tb[0]+go*c*.7,tb[1]-go*c*7.5],bob=go>0&&go<1&&!calm()?Math.abs(Math.sin(t*.022))*.09:0;
@@ -101,9 +104,9 @@ function intro(x){const t=Is.t,c=V.c,D=V.dpr,C=Is.cast;Is.g=geo();const v=Is.v=v
  const ga=1-ez(t,RUN-200,RUN+300);if(ga>0){x.save();x.globalAlpha=ga;const y=at(0,-2.98)[1],x0=V.cx-c*2.6,x1=V.cx+c*2.6;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(x0,y-c*.1);x.quadraticCurveTo(V.cx-c*1.3,y+c*.6,V.cx,y);x.quadraticCurveTo(V.cx+c*1.3,y+c*.6,x1,y-c*.1);x.stroke();for(let i=0;i<9;i++){const q=(i+.5)/9,s=q<.5?q*2:q*2-1,a=q<.5?[x0,y-c*.1,V.cx-c*1.3,y+c*.6,V.cx,y]:[V.cx,y,V.cx+c*1.3,y+c*.6,x1,y-c*.1],px=(1-s)*(1-s)*a[0]+2*s*(1-s)*a[2]+s*s*a[4],py=(1-s)*(1-s)*a[1]+2*s*(1-s)*a[3]+s*s*a[5];x.save();x.translate(px,py);x.rotate(calm()?0:Math.sin(t*.003+i)*.12);x.scale(c,c);sh(x,Art.HOUSES[[C.a,C.b][i%2]].c,poly(-.13,0,.13,0,0,.27),.035);x.restore()}x.restore()}
  // приціл, такий самий, як покаже навчання
  const aim=ez(t,AIM+120,AIM+420);const L=[];
- seat(C);for(const k of C.k){const d=k.i*45,q=E.io(ez(t,RUN+d*.5,SET-150+d*.5)),f=[V.X(...k.f),V.Y(...k.f)];k.p=mix(at(...k.h),f,q);k.hop=q>0&&q<1&&!calm()?Math.abs(Math.sin(t*.019+k.i))*.16:0;L.push([k.p[1],x=>knight(x,k,t,jp)])}
- for(const k of C.k){let b=1e9;k.foe=null;for(const o of C.k)if(o.c!==k.c&&!o.lo){const d=Math.hypot(o.p[0]-k.p[0],o.p[1]-k.p[1]);if(d<b)b=d,k.foe=o.p}k.fd=b/c}
- if(aim>0){x.save();x.globalAlpha=aim;for(const k of C.k){const p=k.p,a=Math.atan2(jp[1]-p[1],jp[0]-p[0]),l=Math.hypot(jp[0]-p[0],jp[1]-p[1])-c*.5;x.strokeStyle=INK;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(p[0]+Math.cos(a)*c*.4,p[1]+Math.sin(a)*c*.4);x.lineTo(p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l);x.stroke();x.strokeStyle=Art.H(k.c).l;x.lineWidth=3.5;x.setLineDash([.1,9]);x.lineDashOffset=-G.ui.now*.03;x.stroke();x.setLineDash([])}x.restore()}
+ seat(C);for(const k of C.k){const d=k.i*45,q=E.io(ez(t,RUN+d*.5,SET-150+d*.5)),f=spot(k);k.p=mix(at(...k.h),f,q);k.hop=q>0&&q<1&&!calm()?Math.abs(Math.sin(t*.019+k.i))*.16:0;L.push([k.p[1],x=>knight(x,k,t,jp)])}
+ for(const k of C.k){let b=1e9;k.foe=null;const alone=!C.k.some(o=>o.c!==k.c&&!o.lo&&!o.out);for(const o of C.k)if(o.c!==k.c&&!o.out&&(!o.lo||alone)){const d=Math.hypot(o.p[0]-k.p[0],o.p[1]-k.p[1]);if(d<b)b=d,k.foe=o.p}k.fd=b/c}
+ if(aim>0){x.save();x.globalAlpha=aim;for(const k of C.k){if(k.out)continue;const p=k.p,a=Math.atan2(jp[1]-p[1],jp[0]-p[0]),l=Math.hypot(jp[0]-p[0],jp[1]-p[1])-c*.5;x.strokeStyle=INK;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(p[0]+Math.cos(a)*c*.4,p[1]+Math.sin(a)*c*.4);x.lineTo(p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l);x.stroke();x.strokeStyle=Art.H(k.c).l;x.lineWidth=3.5;x.setLineDash([.1,9]);x.lineDashOffset=-G.ui.now*.03;x.stroke();x.setLineDash([])}x.restore()}
  // королі
  const KS=c*1.3,jm=calm()?0:1,under=hid>.62;
  {const p=mix(mix(mix(ka,at(...KG),E.io(ez(t,GLARE,GLARE+260))),at(...KP),E.io(ez(t,POINT-60,POINT+120))),[tp[0]-c*.55,tp[1]-c*.02],hid);let o={m:'laugh'};const jig=t<LIFT-300||t>HIT1&&t<LIFT?Math.abs(Math.sin(t*.013))*.05*jm:0;if(t>=LIFT-200)o.m='';if(t>=LIFT&&t<THROW){const q=E.back(ez(t,LIFT,LIFT+300)),w=ez(t,THROW-260,THROW);o={m:'laugh',front:[[lerp(.36,.5-w*.34,q),lerp(.1,-.42,q),.22]],cake:[lerp(.36,.5-w*.34,q),lerp(0,-.58,q),1.05*q+.01]}}
@@ -126,7 +129,7 @@ function intro(x){const t=Is.t,c=V.c,D=V.dpr,C=Is.cast;Is.g=geo();const v=Is.v=v
  if(t>HIDE+350&&t<SET-100){const k=E.back(ez(t,HIDE+350,HIDE+500));x.save();x.translate(tp[0],tp[1]-c*1.25-bob*c);x.scale(k*c*.85,k*c*.85);x.rotate(.12);sh(x,'#ffd23e',BOLT,.055);x.restore()}
  // клац: фокус робить саме блазень
  {const k=bump(t,SWAP-420,480);if(k>0){x.save();x.translate(jo[0]+c*.62,jo[1]-c*.3);x.rotate(t*.004);x.fillStyle=INK;fx.star(x,c*.34*k);x.fillStyle='#ffe07a';fx.star(x,c*.25*k);x.restore()}}
- if(t>SET&&t<AIM)for(const k of C.k)if(k.c===C.b&&k.foe){const q=E.back(ez(t,SET+60,SET+220))*(1-ez(t,AIM-120,AIM));if(q<=0)continue;const m=mix(k.p,k.foe,.5);x.save();x.translate(m[0],m[1]-c*.1);x.scale(q*c*1.2,q*c*1.3);x.rotate(.12);sh(x,'#ffd23e',BOLT,.055);x.restore()}
+ if(t>SET&&t<AIM)for(const k of C.k)if(k.foe&&!k.out&&!k.lo&&(k.c===C.b||C.k.filter(q=>!q.out).length<3)){const q=E.back(ez(t,SET+60,SET+220))*(1-ez(t,AIM-120,AIM));if(q<=0)continue;const m=mix(k.p,k.foe,.5);x.save();x.translate(m[0],m[1]-c*.1);x.scale(q*c*1.2,q*c*1.3);x.rotate(.12);sh(x,'#ffd23e',BOLT,.055);x.restore()}
  // торти в польоті
  const fly=(a,b,h,s,k,f)=>{if(k<=0||k>=1)return;const p=mix(a,b,k);x.save();x.translate(p[0],p[1]-Math.sin(k*Math.PI)*h*c);x.rotate((b[0]>a[0]?1:-1)*k*f);x.scale(c*s,c*s);cake(x);x.restore()};
  fly([kb[0]-c*.26,kb[1]-c*.75],[jo[0],jo[1]-c*.3],.35,1.25,ez(t,560,HIT1),2);
@@ -141,7 +144,7 @@ function intro(x){const t=Is.t,c=V.c,D=V.dpr,C=Is.cast;Is.g=geo();const v=Is.v=v
 // напис: та сама картка на тому самому місці, що й у навчанні
 function caption(x,s,t,a1,n,q,N,wide){const u=V.u,land=V.land,w=wide?(land?Math.min(V.w/2-V.sa.l+8,520*u):Math.min(V.w-V.sa.l-V.sa.r-20,560*u)):V.pw,l=wide?(land&&V.h<560?V.sa.l+12:(V.w-w)/2):V.px,fz0=land?16:19,pad=land&&!wide?9*u:14*u;let fz=fz0,h;s=s.replace(/ (і|а|у|в|на|з|не) /g,' $1\u00a0');const top=V.headY+31*u,max=land?(wide?72*u:V.h-top-20*u):V.oy+V.c*1.5-top;for(;;){h=U.wrap(x,s,0,0,fz,w-2*pad,{dry:1,w:700});if(h+pad*1.3<=max||fz<=15)break;fz-=.5}let tw=w-2*pad;while(tw>90&&U.wrap(x,s,0,0,fz,tw-6,{dry:1,w:700})<=h+.5)tw-=6;if(h<fz*u*2)tw=w;const H=h+pad*1.35,a=clamp(t/160,0,1);Is.box=[l,top,w,H];
  x.save();x.globalAlpha=(.35+.65*a)*a1;x.fillStyle='#fff3dc';x.strokeStyle=INK;x.lineWidth=3.5;x.beginPath();rr(x,l,top,w,H,16*u);x.stroke();x.fill();U.wrap(x,s,l+w/2,top+pad*.65,fz,tw+1,{c:INK,w:700});x.restore();
- U.hit('ist',0,0,V.w,V.h,Is.tap,{quiet:1,exact:1});const sk=N>1?124*u:0,bl=l+2,bw=w-sk-(sk?12*u:4);for(let i=0;i<N;i++){const g=6,ww=(bw-(N-1)*g)/N,X=bl+i*(ww+g),y=V.headY-3*u;x.fillStyle='rgba(20,12,40,.6)';x.beginPath();rr(x,X-1.5,y-1.5,ww+3,6*u+3,5*u);x.fill();x.fillStyle='rgba(255,255,255,.28)';x.beginPath();rr(x,X,y,ww,6*u,3*u);x.fill();const f=i<n?1:i===n?clamp(q,0,1):0;if(f>0){x.fillStyle='#ffe07a';x.beginPath();rr(x,X,y,Math.max(6*u,ww*f),6*u,3*u);x.fill()}}
+ U.hit('ist',0,0,V.w,V.h,Is.tap,{quiet:1,exact:1});const sk=N>1?124*u:0,pd=G.Menu.pad(l+2),bl=l+2+pd,bw=w-sk-pd-(sk?12*u:4);for(let i=0;i<N;i++){const g=6,ww=(bw-(N-1)*g)/N,X=bl+i*(ww+g),y=V.headY-3*u;x.fillStyle='rgba(20,12,40,.6)';x.beginPath();rr(x,X-1.5,y-1.5,ww+3,6*u+3,5*u);x.fill();x.fillStyle='rgba(255,255,255,.28)';x.beginPath();rr(x,X,y,ww,6*u,3*u);x.fill();const f=i<n?1:i===n?clamp(q,0,1):0;if(f>0){x.fillStyle='#ffe07a';x.beginPath();rr(x,X,y,Math.max(6*u,ww*f),6*u,3*u);x.fill()}}
  if(N>1)U.btn(x,'iskip',l+w-sk/2,V.headY,sk,36*u,{label:'Пропустити',kind:'ghost',flat:1,fs:15,r:18*u,f:Is.skip})}
 
 // ---- картинки розділів ----

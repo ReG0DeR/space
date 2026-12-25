@@ -21,7 +21,7 @@ P.start=function(L,id,saved){L=tricked(L);L={...L,intro:!G.endless&&!saved&&!G.S
  P.st=R.init(L);P.hist=[P.st];P.log=[];P.evs=[];P.toBench=[];let ok=true;
  if(saved&&saved.t.length)try{for(const i of saved.t){if(!all(level(L),P.st).some(m=>String(m)===String(i))){ok=false;break}const[z,e]=R.act(level(L),P.st,i);if(z.over)break;P.st=z;P.hist.push(z);P.log.push(i);P.evs.push(e)}}catch(e){ok=false}
  if(!ok){P.st=R.init(L);P.hist=[P.st];P.log=[];P.evs=[];P.extra=0;P.helps=0}
- P.u=L.u.map(mk);if(L.later&&!L.again)P.u.forEach(u=>{if(u.k!=='F')u.name=''});P.hero={x:0,y:0,z:0,rot:0,sx:1,sy:1,a:1,mood:'',moodT:0,lx:0,ly:0,hat:0,hv:0,blink:2000};P.walls=(L.w||[]).map((w,i)=>({x:w[0],y:w[1],v:id>=9000?0:id>1000?(id+i)%3:id>=31&&id<=40?2:id>=21&&id<=30?1:0,sh:0}));
+ P.u=L.u.map(mk);if(L.later&&!L.again)P.u.forEach(u=>{if(u.k!=='F')u.name=''});P.hero={x:0,y:0,z:0,rot:0,sx:1,sy:1,a:1,mood:'',moodT:0,lx:0,ly:0,hat:0,hv:0,blink:2000};P.walls=(L.w||[]).map((w,i)=>({x:w[0],y:w[1],v:id>=9000?0:id>1000?(id+i)%3:[0,0,1,2,0][G.Ch.look(id)],sh:0}));
  sync();P.busy=true;T.run(enter());P.save();G.Solver.ask(level(L),P.st)};
 P.save=function(){if(G.School.on)return;const S=G.S.d;S.game=P.over?null:{l:G.endless?P.id-1000:P.id,t:P.log.slice(),h:P.helps,x:P.extra,r:P.rew?1:0,e:G.endless?1:0};G.S.save()};
 function sync(){const s=P.st,W=R.who(P.L,s);P.u.forEach((u,i)=>{const live=s.live[i];u.c=W[i].c;u.love=W[i].love||0;T.t.forEach(q=>{if(q.o===u)q.done=true});Object.assign(u,{x:s.pos[i][0],y:s.pos[i][1],z:0,rot:0,sx:1,sy:1,a:1,st:live?'up':'gone',sh:s.sh[i],zz:s.zz[i],hp:s.hp[i],mood:'',helm:null,stars:0,bow:1,hank:0,red:0,pull:.15,hop:0});u.wait=0});
@@ -51,6 +51,9 @@ function picks(){const m=P.mode,L=level(P.L);if(!m)return null;if(m.k==='sv')ret
 P.picks=picks;
 P.moveFor=function(x){const m=P.mode,L=level(P.L);return m&&m.k==='sv'&&m.F>=0&&R.canWhistle(L,P.st,x).includes(m.F)?['sv',x,m.F]:x};
 P.trick=()=>P.L&&P.L.trick&&P.st&&P.st.tr?P.L.trick:null;
+// свисток: стрільця вибрано, тепер торкнути можна лише того, кого він бачить. Інакше нічого не витрачаємо й показуємо, кого можна
+P.canAim=function(x){const m=P.mode;return!(m&&m.k==='sv'&&m.F>=0)||x!==m.F&&R.canWhistle(level(P.L),P.st,x).includes(m.F)};
+function refuse(x){const m=P.mode,F=P.u[m.F],L=level(P.L);A.slide();hop(P.u[x],.06,160);fx.bubble(x===m.F?'Торкни іншого':'Його не бачу',F,{ms:1300});for(const i of R.legal(L,P.st))if(P.canAim(i)){const u=P.u[i];hop(u,.2,260);fx.ring(V.X(u.x,u.y),V.Y(u.x,u.y),'#ffe07a',V.c*.62)}P.first=m.F}
 P.useTrick=function(){if(P.busy||P.over||!P.trick())return;if(P.mode){P.mode=null;P.first=whoFirst();A.slide();return}P.mode={k:P.L.trick,F:-1,a:-1};P.first=-1;if(P.L.trick==='sv')A.whistle();else A.touch();P.hint=-1;const q=picks();P.u.forEach(u=>{if(q.includes(u.i))hop(u,.12,190)});P.aim()};
 // лампа й фокус разом: коли свисток чи обмін уже в руці, показуємо, кого саме торкнути
 P.aim=function(){const m=P.mode,h=P.hintM;if(!m||!h||h[0]!==m.k)return;const i=m.k==='sv'?(m.F<0?h[2]:h[1]):m.a<0||m.a===h[2]?h[1]:h[2];P.hint=i;fx.bubble('Торкни його',P.u[i],{ms:1500})};
@@ -63,9 +66,9 @@ P.press=function(px,py){P.idle=0;if(P.over)return;if(P.busy){if(G.School.on)retu
    P.u.filter(u=>R.canTap(P.L,P.st,u.i)).sort((a,b)=>dist(a,h)-dist(b,h)).slice(0,3).forEach((u,i)=>hop(u,.2,200+i*40))}
   else{const q=P.u.filter(u=>u.st==='up'&&u.k!=='B'&&u.k!=='F').sort((a,b)=>Math.hypot(V.X(a.x,a.y)-px,V.Y(a.x,a.y)-py)-Math.hypot(V.X(b.x,b.y)-px,V.Y(b.x,b.y)-py));const k=P.u.find(u=>u.k==='K'&&u.st==='up'&&Math.hypot(V.X(u.x,u.y)-px,V.Y(u.x,u.y)-py)<V.c*.7);if(k){hop(k,.12,200);say(k,'kingtap')}else q.slice(0,2).forEach(u=>hop(u,.16,200))}}};
 P.move=function(px,py){if(!P.down||P.busy)return;P.idle=0;choose(find(px,py),false)};
-P.release=function(px,py,cancel){if(!P.down)return;P.down=false;const i=P.sel;choose(-1,false);if(i<0&&P.near&&!G.S.d.seen.off){G.S.d.seen.off=1}P.near=false;if(cancel||i<0||P.busy||P.over||G.School.on&&(!G.School.canPlay()||G.School.quiz(i)))return;if(P.mode&&picks()){choice(i);return}const m=P.moveFor(i);P.mode=null;P.play(m)};
+P.release=function(px,py,cancel){if(!P.down)return;P.down=false;const i=P.sel;choose(-1,false);if(i<0&&P.near&&!G.S.d.seen.off){G.S.d.seen.off=1}P.near=false;if(cancel||i<0||P.busy||P.over||G.School.on&&(!G.School.canPlay()||G.School.quiz(i)))return;if(P.mode&&picks()){choice(i);return}if(!P.canAim(i)){refuse(i);return}const m=P.moveFor(i);P.mode=null;P.play(m)};
 P.choose=choose;
-function choose(i,first){if(i===P.sel)return;const o=P.u[P.sel];if(o)T.tw(o,{sx:1,sy:1},180,E.back);P.sel=i;if(i>=0)P.near=true;P.held=0;P.prev=P.soon=null;if(i>=0){const u=P.u[i];T.tw(u,{sx:1.1,sy:.88},60);first?A.touch():A.slide();A.vib(6);if(P.mode&&picks()){P.prev=null;return}
+function choose(i,first){if(i===P.sel)return;const o=P.u[P.sel];if(o)T.tw(o,{sx:1,sy:1},180,E.back);P.sel=i;if(i>=0)P.near=true;P.held=0;P.prev=P.soon=null;if(i>=0){const u=P.u[i];T.tw(u,{sx:1.1,sy:.88},60);first?A.touch():A.slide();A.vib(6);if(P.mode&&picks()||!P.canAim(i)){P.prev=null;return}
   const[z,ev]=R.act(level(P.L),P.st,P.moveFor(i)),ask=G.School.asking();P.prev=ask?null:ev;P.soon=ask?null:R.who(P.L,z).map((q,i)=>z.live[i]?q.c:-9);P.hint=-1}else if(!first&&o)A.slide()}
 
 P.play=function(i){const L=level(P.L);if(!all(L,P.st).some(m=>String(m)===String(i)))return;P.idle=0;P.hint=-1;P.hintM=null;P.mode=null;P.busy=true;P.firstTap=false;P.fast=false;T.rate=1;clean(true);const[z,ev]=R.act(L,P.st,i);P.stale=P.deadShown?2:P.dead?1:0;P.log.push(i);P.st=z;P.hist.push(z);P.evs.push(ev);P.last=ev;P.over=null;P.dead=P.deadShown=false;P.ribbon=null;G.Solver.ask(L,z);
@@ -74,10 +77,10 @@ P.play=function(i){const L=level(P.L);if(!all(L,P.st).some(m=>String(m)===String
 // ---- ланцюг ----
 function*chain(ev,over){const L0=P.L,U=P.u,h=P.hero;let n=0,k=0;P.chain=0;P.trail=[];P.mark=[];const fell=[],shots=ev.map((e,i)=>e.t==='shot'?i:-1).filter(i=>i>=0),lastShot=shots[shots.length-1],long=ev.filter(e=>e.t==='fall').length;
  // перші рівні повільніші: око ще вчиться стежити за чергою
- const slow=G.School.on?1.6:G.endless||G.S.d.done[P.id]?1:P.id===1?1.75:P.id<=3?1.5:P.id<=10?1.2:1,f=()=>LINK[Math.min(k,LINK.length-1)]/450*slow;let ring0=true,lastV=null;
+ const slow=G.Chomu.on()?1:G.School.on?1.6:G.endless||G.S.d.done[P.id]?1:P.id===1?1.75:P.id<=3?1.5:P.id<=10?1.2:1,f=()=>LINK[Math.min(k,LINK.length-1)]/450*slow;let ring0=true,lastV=null;
  P.lit=new Set();
  const face=(u,v)=>{u.tx=v.x;u.ty=v.y;u.wait=0;u.foe=v};
- function*ringTo(from,to,c,ms){const r=Math.max(.5,dist(from,to))*V.c;fx.ring(V.X(from.x,from.y),V.Y(from.x,from.y),c,V.c*.3,r,ms+110,5,{hot:1,go:ms});yield ms}
+ function*ringTo(from,to,c,ms){const k=G.Chomu.cur;if(k&&k.q.a===to.i&&k.s&&T.now-k.t>300)return;const r=Math.max(.5,dist(from,to))*V.c;fx.ring(V.X(from.x,from.y),V.Y(from.x,from.y),c,V.c*.3,r,ms+110,5,{hot:1,go:ms});yield ms}
  const hit=(u,by,e)=>{n++;P.chain=n;const src=by&&by!==u?by:null;let d=[0,-1];if(src){const l=dist(src,u)||1;d=[(u.x-src.x)/l,(u.y-src.y)/l]}if(e&&e.d)d=e.d;
    u.st='air';count();u.stars=1;u.red=0;u.mood='';const x=V.X(u.x,u.y),y=V.Y(u.x,u.y),col=Art.H(u.c);A.hit(n,u.c);if(u.k!=='F')P.crackCheck(u.c);
    const w=Math.min(24,6+n*3);fx.part(x,y-V.c*.15,w,{c:[col.l,'#fff',col.c],v:150+n*12,s:3.2,l:420,up:40});fx.ring(x,y,'#fff',V.c*.15,V.c*(.55+Math.min(n,6)*.06),240,4);if(n>=3)fx.kick(Math.min(3,n*.6));A.vib(n>4?18:10);
@@ -85,7 +88,8 @@ function*chain(ev,over){const L0=P.L,U=P.u,h=P.hero;let n=0,k=0;P.chain=0;P.trai
    T.tw(u,{x:clamp(u.x+d[0]*.16,-.2,6.2),y:clamp(u.y+d[1]*.16,-.2,8.2)},200);
    if(q){T.tw(u,{z:.42},100);T.tw(u,{z:0},130,E.in,100);T.tw(u,{rot:(s%2?1:-1)*TAU},220,E.out)}T.after(q?225:60,()=>{if(u.st==='air'){u.st='sit';u.rot=0;land(u,0);A.bounce();fx.part(V.X(u.x,u.y),V.Y(u.x,u.y)+V.c*.3,4,{k:'puff',c:'rgba(255,255,255,.5)',v:60,g:-10,s:5,l:280})}});
    P.mark.push({u,n,c:by&&by!==u?Art.H(by.c).c:col.c});fell.push(u);lastV=u;P.beat=T.now};
- for(let i=0;i<ev.length;i++){const e=ev[i];if(G.School.on){const w=G.School.gate(ev,i);if(w)yield w}
+ const sweep=()=>{for(const t of P.trail.concat(P.mark))t.fade=t.fade||T.now};
+ for(let i=0;i<ev.length;i++){const e=ev[i];if(i>lastShot&&(e.t==='calm'||e.t==='join'))sweep();if(G.School.on){const w=G.School.gate(ev,i);if(w)yield w}{const w=G.Chomu.gate(ev,i);if(w)yield*w}
   if(e.t==='swap'){const x=U[e.x];x.mood='wide';x.moodT=0;const a={x:h.x,y:h.y},b={x:x.x,y:x.y};A.poof();A.vib(8);h.mood='joy';h.moodT=900;
    for(const p of[a,b])fx.part(V.X(p.x,p.y),V.Y(p.x,p.y),9,{k:'puff',c:['#fff','#ffd9ea','#e8dcff'],v:110,g:-30,s:8,l:380,dr:3});
    P.drawCard=1;P.cards=T.now;
@@ -94,14 +98,14 @@ function*chain(ev,over){const L0=P.L,U=P.u,h=P.hero;let n=0,k=0;P.chain=0;P.trai
    P.lit.add(x);P.lit.add(h);if(P.firstTap!==null&&n===0)fx.bubble('?',x,{ms:420});yield 130*slow}
   else if(e.t==='druh')yield*G.Druh.anim(e);
   else if(e.t==='trade'){const a=U[e.a],b=U[e.b];A.poof();for(const p of[a,b])fx.part(V.X(p.x,p.y),V.Y(p.x,p.y),9,{k:'puff',c:['#fff','#d9ecff'],v:110,g:-30,s:8,l:380,dr:3});const pa={x:a.x,y:a.y},pb={x:b.x,y:b.y};for(const[q,to]of[[a,pb],[b,pa]]){q.mood='wide';q.moodT=900;if(!calm()){T.tw(q,{z:.8},110,E.out);T.tw(q,{z:0},110,E.in,110)}T.tw(q,{x:to.x,y:to.y},220,E.io)}yield 240;land(a,0);land(b,0);say(a,'trade',{ms:800});yield 260}
-  else if(e.t==='shot'){const a=U[e.a],v=e.wall?null:U[e.v],to=e.wall?{x:e.at[0],y:e.at[1]}:v,goal=e.wall?to:U[e.meant];P.lit.add(a);if(v)P.lit.add(v);
+  else if(e.t==='shot'){const a=U[e.a],v=e.wall?null:U[e.v],goal=U[e.meant],wh=e.wall?G.wallHit([a.x,a.y],[goal.x,goal.y],e.at):0,to=wh?{x:wh[0],y:wh[1]}:v;P.lit.add(a);if(v)P.lit.add(v);
    if(ring0){ring0=false;yield*ringTo({x:goal.x,y:goal.y},a,'#fff',150*slow);hop(a,.16,150);a.mood='angry';A.angry(a.c);face(a,goal);yield 110*slow}
    face(a,goal);T.tw(a,{pull:1},60*f());A.pull(k);yield 70*f();
    const last=i===lastShot&&(over==='win'||long>=4),fl=Math.max(80,150*f())*(last?over==='win'?2.6:1.9:1);
    if(last){P.slowmo=over==='win'?.35:.55}
    a.pull=0;a.rec=1;T.tw(a,{rec:0},160);A.loose(k);const ar={a,x0:a.x,y0:a.y,x1:to.x,y1:to.y,u:0,c:a.c,bolt:e.bolt};P.arrows.push(ar);T.tw(ar,{u:1},fl,E.lin);if(v){v.mood='wide'}
    // хто стоїть на дорозі, той і дістав
-   yield fl;P.arrows.splice(P.arrows.indexOf(ar),1);P.trail.push({x0:a.x,y0:a.y,x1:to.x,y1:to.y,c:a.c,o:T.now,g:v&&v!==goal?{x:goal.x,y:goal.y}:null});P.slowmo=1;k++;
+   yield fl;P.arrows.splice(P.arrows.indexOf(ar),1);P.trail.push({x0:a.x,y0:a.y,x1:to.x,y1:to.y,c:a.c,o:T.now,g:v!==goal?{x:goal.x,y:goal.y}:null});P.slowmo=1;k++;
    if(e.wall){A.wall();const w=P.walls.find(w=>w.x===e.at[0]&&w.y===e.at[1]);if(w)w.sh=1;P.stuck={x:to.x,y:to.y,a:Math.atan2(V.Y(to.x,to.y)-V.Y(a.x,a.y),V.X(to.x,to.y)-V.X(a.x,a.y)),c:a.c,t:T.now};fx.part(V.X(to.x,to.y),V.Y(to.x,to.y)-V.c*.2,7,{c:'#ddd',v:110,s:3});U.forEach(u=>{if(u.st==='up'){u.lx=0}});say(a,'wall');yield 320}
    else if(v!==goal&&!e.bolt){P.oops=v;yield 40}
    else yield 24}
@@ -128,15 +132,15 @@ function*chain(ev,over){const L0=P.L,U=P.u,h=P.hero;let n=0,k=0;P.chain=0;P.trai
  P.best=Math.max(P.best,n);P.lit=null;yield 120;
  // хвалимо лише те, після чого ще можна виграти. Відповідь розв'язувача чекаємо недовго
  if(!over&&!G.School.on){const L=level(P.L),t0=T.now;if(!G.Solver.known(L,P.st))yield()=>G.Solver.known(L,P.st)||T.now-t0>260;const r=G.Solver.known(L,P.st)?G.Solver.get(L,P.st):undefined;if(n>=3&&r){A.word(n);praise(n)}}
- if(over==='win'){yield*win(n,ev);return}
+ if(over==='win'){sweep();yield*win(n,ev);return}
  if(over==='lose'){yield*lose(ev);return}
  // безнадію вже показано, а дотик нікого не звалив: це програш. Приховану на королівському полі тоді ж і показуємо
  if(P.stale&&!L0.taps&&!n&&!G.School.on){if(P.stale===2){yield*lose(ev);return}P.tell=true}
- T.after(350,()=>clean());T.after(600,()=>{P.trail.forEach(t=>t.fade=T.now);P.mark.forEach(t=>t.fade=T.now)});
+ T.after(350,()=>clean());T.after(600,()=>{P.trail.forEach(t=>t.fade=t.fade||T.now);P.mark.forEach(t=>t.fade=t.fade||T.now)});
  T.rate=1;P.busy=false;h.mood='';U.forEach(u=>{if(u.mood==='angry'||u.mood==='wide')u.mood=''});aimAll(25);P.idle=0;P.save();if(P.tell){P.tell=false;P.dead=true;P.tellDead()}else G.Learn.after(ev)}
 const exitDist=(u,d)=>{let t=20;if(d[0]>.01)t=Math.min(t,(6.6-u.x)/d[0]);if(d[0]<-.01)t=Math.min(t,(-.6-u.x)/d[0]);if(d[1]>.01)t=Math.min(t,(8.6-u.y)/d[1]);if(d[1]<-.01)t=Math.min(t,(-.6-u.y)/d[1]);return Math.max(.4,t)};
 // рядок поля, де найменше людей і слідів: сюди йдуть вигуки, щоб нікого не закрити
-P.freeRow=function(){let b=1e9,y=V.cy;const R0=V.land?6:8;for(let q=.5;q<=R0-.3;q+=.5){const yy=V.oy+(q+.5)*V.c;let n=Math.abs(q-R0*.45)*.12;for(const u of P.u)if(u.st!=='gone'&&!u.hank){const d=Math.abs(V.Y(u.x,u.y)-yy)/V.c;if(d<1.1&&Math.abs(V.X(u.x,u.y)-V.cx)<V.c*3)n+=1.3-d;if(u.st==='pal'&&Math.abs(V.Y(u.x,u.y)+V.c*.3-yy)<V.c*1.15)n+=1.5}for(const t of P.trail)if(!t.fade){const a=V.Y(t.x0,t.y0),c=V.Y(t.x1,t.y1);if(yy>Math.min(a,c)-V.c*.3&&yy<Math.max(a,c)+V.c*.3)n+=.35}if(Math.abs(V.Y(P.hero.x,P.hero.y)-yy)<V.c)n+=1.5;if(n<b){b=n;y=yy}}return y};
+P.freeRow=function(){let b=1e9,y=V.cy;const R0=V.land?6:8;for(let q=.5;q<=R0-.3;q+=.5){const yy=V.oy+(q+.5)*V.c;let n=Math.abs(q-R0*.45)*.12;for(const u of P.u)if(u.st!=='gone'&&!u.hank){const d=Math.abs(V.Y(u.x,u.y)-V.c*(u.st==='pal'?.4:.22)-yy)/V.c-(u.st==='pal'?.35:0);if(d<1.1&&Math.abs(V.X(u.x,u.y)-V.cx)<V.c*3)n+=2*(1.25-d);if(u.st==='pal'&&Math.abs(V.Y(u.x,u.y)+V.c*.3-yy)<V.c*1.15)n+=1.5}for(const t of P.trail)if(!t.fade){const a=V.Y(t.x0,t.y0),c=V.Y(t.x1,t.y1);if(yy>Math.min(a,c)-V.c*.3&&yy<Math.max(a,c)+V.c*.3)n+=.35}for(const q of G.Scr.tagsAt||[])if(Math.abs(q[1]-yy)<38*V.u&&Math.abs(q[0]-V.cx)<120*V.u+q[2])n+=3;if(Math.abs(V.Y(P.hero.x,P.hero.y)-V.c*.6-yy)<V.c*1.45)n+=2;if(n<b){b=n;y=yy}}return y};
 function praise(n){G.praised=P.log.length;const w=G.T.praise,q=n>=12?w[3]:n>=8?w[2]:n>=5?w[1]:w[0];fx.word(pick('praise'+q[0],q),V.cx,P.freeRow(),{size:n>=8?42:n>=5?36:30,c:n>=5?'#ffd23e':'#fff',ms:950,rot:-.04,id:'pr'})}
 P.crackCheck=c=>{if(c>=0&&P.cnt[c]===0&&!P.crack[c]&&!P.kept[c]){P.crack[c]=T.now||1;A.crack()}};
 // упалі махають хустинкою й тікають з поля
@@ -144,28 +148,30 @@ function clean(now){P.u.forEach(u=>{if(u.st==='sit'&&u!==P.hurt){if(now&&u.hank)
 // останній з дому кидає лук, знімає шолом, і там людина. Наприкінці рівня показуємо повільно, посеред коротко
 function*join(us,king){const h=P.hero,end=P.st.over==='win',c1=calm(),full=end?1:.55;{const k=P.u.find(u=>u.k==='K')||h;if(king)us.sort((a,b)=>dist(a,k)-dist(b,k))}A.duck(.25);if(king)yield 420;P.lit=null;P.trail.forEach(t=>t.fade=t.fade||T.now);P.mark.forEach(t=>t.fade=t.fade||T.now);clean();us.forEach(u=>{if(u.c>=0)P.kept[u.c]=1});
  const all=P.evs.flatMap(e=>e.filter(q=>q.t==='join').flatMap(q=>q.ids));us.forEach((u,i)=>{const k=all.indexOf(u.i);u.who=P.whoId(k<0?P.whoBase()+i:k,P.L.u[u.i].name);u.face='shut';u.arms=0});const st=us.length>4?55:140*full;
- us.forEach((u,i)=>T.after(i*st,()=>{u.mood='wide';u.moodT=0;if(i===0&&!king)say(u,end?'alone':'join',{ms:700*full+200})}));yield 230*full;
- us.forEach((u,i)=>T.after(i*st,()=>{u.bow=0;A.drop();if(u.k!=='F'&&u.k!=='M')P.gone.push({k:'bow',c:u.c,x:X0(u),y:Y0(u),vx:(Math.random()-.5)*70,vy:-120,r:0,t:0})}));yield 210*full;
- us.forEach((u,i)=>T.after(i*st,()=>{u.st='pal';u.zz=false;u.face='shut';u.arms=1;u.helm=u.k==='F'||u.k==='M'?null:{x:0,y:-.3,r:0,vx:u.x<3?-.45:.45,z:.25,t:0,up:1};if(u.k==='F')u.c=homeOf(u.name);if(!c1){T.tw(u,{sy:1.12,sx:.93},90);T.tw(u,{sx:1,sy:1},200,E.back,90)}count();
-   if(i===0&&end&&!c1&&!G.School.on&&frame([h,...us])){T.tw(P.cam,{k:1},250,E.io);T.tw(P.cam,{k:0},260,E.io,620)}
-   T.after(190*full,()=>{u.face='wide';u.arms=0;fx.part(X0(u),Y0(u)-V.c*.4,king?4:8,{k:'star',c:['#ffe07a','#fff'],v:90,s:5,g:40,l:600})});T.after(320*full,()=>{u.face='joy';u.arms=1;A.join(i%5);if(!end&&(us.length<4||P.L.u[u.i].name))u.tag=P.nameOf(u.who)})}));
- yield (end?720:330)+us.length*st*.6;const b=P.bench?P.bench():{x:V.cx,y:V.h};
  // у ряд, по клітинці на кожного, блазень поміж ними
  // стають на вільні клітинки поруч із блазнем: не на стіну й не за неї, найближчі перші
  const n=us.length;if(end){const cs=[],c=V.c,hx=X0(h),hy=Y0(h),W=(a,b)=>P.walls.some(w=>Math.abs(V.X(w.x,w.y)-a)<c*.7&&Math.abs(V.Y(w.x,w.y)-b)<c*.7)||P.u.some(q=>!us.includes(q)&&(q.goal||q.st==='up')&&Math.abs(X0(q.goal||q)-a)<c*.7&&Math.abs(Y0(q.goal||q)-b)<c*.7);for(let a=0;a<7;a++)for(let b=0;b<9;b++){const px=V.X(a,b),py=V.Y(a,b),dx=Math.abs(px-hx)/c,dy=Math.abs(py-hy)/c;if(dx<.7&&dy<.7||W(px,py))continue;cs.push({x:a,y:b,px,k:dx+dy*1.7+(dy>.5&&dx<.6?1.2:0)+(W(px,py+c)?1.2:0)})}
   const g=cs.sort((a,b)=>a.k-b.k).slice(0,n).sort((a,b)=>a.px-b.px);us.slice().sort((a,b)=>X0(a)-X0(b)).forEach((u,i)=>{const q=g[i%g.length];u.goal={x:q.x,y:q.y};u.nm=i%2})}
- us.forEach((u,i)=>{if(end){T.tw(u,u.goal,330,E.io,i*25);if(n<4||P.L.u[u.i].name)T.after(350+i*25,()=>u.tag=P.nameOf(u.who))}
+ us.forEach((u,i)=>T.after(i*st,()=>{u.mood='wide';u.moodT=0;if(i===0&&!king)say(u,end?'alone':'join',{ms:700*full+200})}));yield 230*full;
+ us.forEach((u,i)=>T.after(i*st,()=>{u.bow=0;A.drop();if(u.k!=='F'&&u.k!=='M')P.gone.push({k:'bow',c:u.c,x:X0(u),y:Y0(u),vx:(Math.random()-.5)*70,vy:-120,r:0,t:0})}));yield 210*full;
+ us.forEach((u,i)=>T.after(i*st,()=>{u.st='pal';u.zz=false;u.face='shut';u.arms=1;u.helm=u.k==='F'||u.k==='M'?null:{x:0,y:-.3,r:0,vx:u.x<3?-.45:.45,z:.25,t:0,up:1};if(u.k==='F')u.c=homeOf(u.name);if(!c1){T.tw(u,{sy:1.12,sx:.93},90);T.tw(u,{sx:1,sy:1},200,E.back,90)}count();
+   if(i===0&&end&&!c1&&!G.School.on&&frame([h,...us,...us.map(u=>u.goal).filter(Boolean),...P.u.filter(u=>u.st==='pal'&&!us.includes(u))])){T.tw(P.cam,{k:1},250,E.io);T.tw(P.cam,{k:0},260,E.io,620)}
+   T.after(190*full,()=>{u.face='wide';u.arms=0;fx.part(X0(u),Y0(u)-V.c*.4,king?4:8,{k:'star',c:['#ffe07a','#fff'],v:90,s:5,g:40,l:600})});T.after(320*full,()=>{u.face='joy';u.arms=1;A.join(i%5);if(!end&&!G.School.on&&(us.length<4||P.L.u[u.i].name))u.tag=P.nameOf(u.who)})}));
+ yield (end?720:330)+us.length*st*.6;const b=P.bench?P.bench():{x:V.cx,y:V.h};
+ us.forEach((u,i)=>{if(end){T.tw(u,u.goal,330,E.io,i*25);if(!G.School.on&&(n<4||P.L.u[u.i].name))T.after(350+i*25,()=>u.tag=P.nameOf(u.who))}
   else{T.after(i*60,()=>{u.tag='';T.tw(u,{x:h.x+(i%2?.6:-.6),y:h.y},240,E.io);T.after(260,()=>{A.star(1);u.tag='';P.toBench.push({id:u.who,c:u.c,x:X0(u),y:Y0(u),t:0});u.st='gone'})})}});
  if(end){h.mood='joy';h.moodT=9e9;yield 360;A.star(2);us.forEach(u=>{hop(u,.22,200)});hop(h,.22,200);yield 170}else yield 60;A.duck(1)}
 // наїзд камери: у рамку входять блазень і всі, хто переходить
-function frame(q){const c=V.c,xs=q.map(X0),ys=q.map(Y0),a=[Math.min(...xs)-c*.62,Math.min(...ys)-c*1.3],b=[Math.max(...xs)+c*.62,Math.max(...ys)+c*.7],A=V.land?[2,2]:[2,V.oy-c*.6],B=V.land?[V.px-6,V.h-2]:[V.w-2,V.oy+V.fh+c*.3];
- const z=Math.min(1.35,(B[0]-A[0])/(b[0]-a[0]),(B[1]-A[1])/(b[1]-a[1]));if(z<1.06)return false;const f=i=>clamp((a[i]+b[i])/2,(b[i]*z-B[i])/(z-1),(a[i]*z-A[i])/(z-1));P.cam.x=f(0);P.cam.y=f(1);P.cam.z=z-1;return true}
+function frame(q){const c=V.c,xs=q.map(X0),ys=q.map(Y0),a=[Math.min(...xs)-c*.75,Math.min(...ys)-c*1.3],b=[V.land?V.ox+V.fw+c*.16:Math.max(...xs)+c*.75,Math.max(...ys)+c*.7],A=V.land?[Math.min(...ys)-c*1.3<70*V.u?V.ox-c*.1:2,2]:[2,Math.max(V.oy-c*.6,V.chipY+V.chips*.43+4)],B=V.land?[V.px-6,V.h-2]:[V.w-2,Math.min(V.oy+V.fh+c*.3,V.footY-25*V.u)];
+ const z=Math.min(1.35,(B[0]-A[0])/(b[0]-a[0]),(B[1]-A[1])/(b[1]-a[1]));if(z<1.06)return false;const f=i=>clamp((a[i]+b[i])/2,(b[i]*z-B[i])/(z-1),(a[i]*z-A[i])/(z-1));P.cam.x=clamp(f(0),0,V.w);P.cam.y=clamp(f(1),0,V.h);P.cam.z=z-1;P.cam.w=V.w;return true}
 const X0=u=>V.X(u.x,u.y),Y0=u=>V.Y(u.x,u.y);
 // номер людини сталий: хто перейшов на сьомому рівні, того самого видно й у таборі
 P.whoBase=function(){let n=0;for(const e of P.evs.slice(0,-1))for(const q of e)if(q.t==='join')n+=q.ids.length;return n};
-const NAMED={'Гнат':0,'Марта':29,'Панас':8,'Марко':26,'Устим':110,'Леся':117};P.NAMED=NAMED;const homeOf=n=>{for(const L of G.LEVELS)for(const u of L.u)if(u.name===n&&u.k!=='F')return Math.max(0,u.c);return 3};P.homeOf=homeOf;const SEQ=[11,2,3,4,5,6,7,1,9,10].concat([...Array(60)].map((_,i)=>i).filter(i=>i<1||i>7&&i!==9&&i!==10&&i!==11)).filter(i=>!Object.values(NAMED).includes(i));
-P.nameOf=p=>p===26?'Марко':G.Oblychchya.NAMES[p%60];
-P.whoId=function(k,name){if(name in NAMED)return NAMED[name];if(G.School.on)return SEQ[(P.id*13+k)%SEQ.length];const B=G.S.d.band,mine=B.filter(b=>b.l===P.id&&!G.endless);return SEQ[((mine.length?B.indexOf(mine[0]):B.length)+k)%SEQ.length]};
+const NAMED={'Гнат':0,'Марта':29,'Панас':8,'Марко':26,'Устим':110,'Леся':117,'Ярина':113,'Левко':121};P.NAMED=NAMED;const homeOf=n=>{for(const L of G.LEVELS)for(const u of L.u)if(u.name===n&&u.k!=='F')return Math.max(0,u.c);return 3};P.homeOf=homeOf;const SEQ=[11,2,3,4,5,6,7,1,9,10].concat([...Array(60)].map((_,i)=>i).filter(i=>i<1||i>7&&i!==9&&i!==10&&i!==11)).filter(i=>!Object.values(NAMED).some(p=>p%60===i)&&!(G.Oblychchya.NAMES[i]in NAMED));
+const BYP={};for(const n in NAMED)BYP[NAMED[n]]=n;P.nameOf=p=>BYP[p]||G.Oblychchya.NAMES[p%60];
+P.whoId=function(k,name){if(name in NAMED)return NAMED[name];
+ // у навчанні люди без імен і з кінця черги: у село вони прийдуть уже потім, як нові
+ if(G.School.on)return SEQ[SEQ.length-1-(P.id*3+k)%12];const B=G.S.d.band,mine=B.filter(b=>b.l===P.id&&!G.endless);return SEQ[((mine.length?B.indexOf(mine[0]):B.length)+k)%SEQ.length]};
 // повернулись по людину, а її збили
 P.missed=function(){const L=P.L,q=L&&L.again&&L.u.find(u=>u.name&&u.k!=='F');if(!q||G.S.d.band.some(b=>b.p===NAMED[q.name])||P.joined().some(b=>b.p===NAMED[q.name]))return null;return{'Марта':['Марту збили','її'],'Панас':['Панаса збили','його']}[q.name]||null};
 P.joined=function(){const r=[];for(const e of P.evs)for(const q of e)if(q.t==='join')for(const i of q.ids)r.push({p:P.whoId(r.length,P.L.u[i].name),c:P.L.u[i].k==='F'?homeOf(P.L.u[i].name):Math.max(0,P.L.u[i].c),l:P.id});return r};
@@ -173,7 +179,7 @@ function*win(n,ev){P.over='win';const h=P.hero,x=V.cx;T.rate=1;A.win(n);A.vib([3
  fx.part(x-V.fw*.42,V.oy+V.fh*.2,34,{k:'conf',c:cols,v:430,a:-1.1,w:1.1,g:380,l:1500,s:5,dr:.8});fx.part(x+V.fw*.42,V.oy+V.fh*.2,34,{k:'conf',c:cols,v:430,a:-2.04,w:1.1,g:380,l:1500,s:5,dr:.8});
  if(!G.School.on)fx.word(P.missed()?P.missed()[0]:'Перемога!',V.cx,P.freeRow(),{size:42,c:'#ffd23e',ms:1500,rot:-.05});
  h.mood='joy';h.moodT=9e9;h.hv+=14;for(let i=0;i<2;i++){hop(h,.45,330);P.u.forEach(u=>{if(u.st==='pal'){u.arms=1;u.face='joy';hop(u,.3,300)}});yield 340}T.tw(h,{sy:.75,sx:1.1},140);T.tw(h,{sy:1,sx:1},260,E.back,220);yield 420;clean();G.onWin&&G.onWin(n)}
-function*lose(ev){P.over='lose';const h=P.hero;T.rate=1;clean();T.after(700,()=>{P.trail.forEach(t=>t.fade=T.now);P.mark.forEach(t=>t.fade=T.now)});const fr=ev.some(e=>e.t==='lose'&&e.friend),q=P.u.filter(u=>u.st==='up'&&u.k!=='B'&&u.k!=='F').sort((a,b)=>dist(a,h)-dist(b,h));P.first=-1;
+function*lose(ev){P.over='lose';const h=P.hero;T.rate=1;clean();T.after(700,()=>{P.trail.forEach(t=>t.fade=t.fade||T.now);P.mark.forEach(t=>t.fade=t.fade||T.now)});const fr=ev.some(e=>e.t==='lose'&&e.friend),q=P.u.filter(u=>u.st==='up'&&u.k!=='B'&&u.k!=='F').sort((a,b)=>dist(a,h)-dist(b,h));P.first=-1;
  const c=P.u.find(u=>u.k==='K'&&u.st==='up')||q[0];if(c&&!fr){hop(c,.4,300);say(c,c.k==='K'?'laugh':'lose',{ms:1500});if(c.k==='K')c.mood='joy'}h.mood=fr?'sad':'wide';h.moodT=9e9;yield 420;A.lose();if(!fr){P.net=.01;T.tw(P,{net:1},calm()?120:260,E.in);yield 270;fx.kick(5);A.vib(30);T.tw(h,{sx:1.15,sy:.8},70);T.tw(h,{sx:1,sy:.92},180,E.out,70);h.mood='sad'}
  q.slice(0,8).forEach((u,i)=>T.after(i*70,()=>hop(u,.2,220)));yield 480;P.losses++;G.onLose&&G.onLose(fr)}
 // чи видно програш і без нас: стріляти нікому або лишився один дім. Інакше мовчимо, хай гравець шукає сам

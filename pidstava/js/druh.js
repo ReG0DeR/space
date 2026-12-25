@@ -7,9 +7,9 @@ const calm=()=>S.d.set.calm;
 // off: перевіркам, які грають без друга; ask: чекаємо на вибір; m: режим «кого торкнути»; hint: хід, який радить лампа; vis: друг вибіг на поле; at: де його кнопка
 const Dr={ask:false,m:null,hint:null,doubt:null,vis:null,at:null,save:false,cart:false};
 
-// ---- збереження: S.d.druh={k кого брали востаннє, m{ключ:{p,c}} господарі будівель, g{l,d} хто зараз на полі} ----
+// ---- збереження: S.d.druh={k кого брали востаннє, a рівень, на якому востаннє з кимось знайомили, m{ключ:{p,c}} господарі будівель, g{l,d} хто зараз на полі} ----
 const isId=k=>typeof k==='string'&&!!Gu.by(k),blank=()=>({k:'',m:{},g:null});
-const load=S.load;S.load=function(){load();const d=blank();try{const q=JSON.parse(localStorage.getItem('pidstava-1')).druh;if(q&&typeof q==='object'){if(isId(q.k))d.k=q.k;for(const k in q.m||{})if(isId(k)&&q.m[k]&&Number.isInteger(q.m[k].p)&&Number.isInteger(q.m[k].c))d.m[k]={p:q.m[k].p,c:clamp(q.m[k].c,0,4)};if(q.g&&Number.isInteger(q.g.l)&&isId(q.g.d))d.g={l:q.g.l,d:q.g.d};if(Number.isInteger(q.n)&&q.n>=0)d.n=q.n}}catch(e){}if(d.n===undefined)d.n=S.d.band.length;S.d.druh=d;return S.d};
+const load=S.load;S.load=function(){load();const d=blank();try{const q=JSON.parse(localStorage.getItem('pidstava-1')).druh;if(q&&typeof q==='object'){if(isId(q.k))d.k=q.k;for(const k in q.m||{}){const z=q.m[k];if(isId(k)&&z&&Number.isInteger(z.p)&&z.p>=0&&z.p<1000&&Number.isInteger(z.c)&&z.c>=0&&z.c<5)d.m[k]={p:z.p,c:z.c}}if(q.g&&Number.isInteger(q.g.l)&&isId(q.g.d))d.g={l:q.g.l,d:q.g.d};if(Number.isInteger(q.n)&&q.n>=0)d.n=q.n;if(Number.isInteger(q.a)&&q.a>0)d.a=q.a}}catch(e){}if(d.n===undefined)d.n=S.d.band.length;S.d.druh=d;return S.d};
 const my=()=>S.d.druh||(S.d.druh=blank());
 // S.d.druh.n: скільки людей було, коли востаннє вибирали друга. «Відкрилась» кажемо лише про будівлю, що стала після того, бо саме її щойно показало село;
 // у старому збереженні з людьми, але без друзів, просто знайомимо з ними по одному, від першого
@@ -21,17 +21,33 @@ Dr.list=list;
 // ---- рівень ----
 const bare=L=>({...L,dr:undefined,u:L.u.filter(u=>!u.sp)});
 const quit=()=>{Dr.m=null;if(P.ribbon&&P.ribbon.k==='dm')P.ribbon=null};
-const start=P.start;P.start=function(L,id,saved){quit();Dr.hint=Dr.vis=null;Dr.ask=Dr.cart=false;Dr.nod=null;Dr.job=null;L=bare(L);
- if(id<9000&&!G.School.on&&!Dr.off){const d=my(),q=list();if(saved&&d.g&&d.g.l===id)L=R.arm(L,d.g.d);else if(q.length&&!(saved&&saved.t.length)){if(q.length===1&&seen('d_'+q[0].id)){L=R.arm(L,q[0].id);d.g={l:id,d:q[0].id}}else{Dr.ask=true;d.g=null}}}
+// чи є тут кого торкнути цим фокусом: фарбі й коханню треба двоє сусідів, і не на кожному рівні вони є
+const able=(L,id)=>{const A=R.arm(L,id);return R.friends(A,R.init(A)).length>0},can=id=>!Dr.able||Dr.able[id]!==false;
+// аркуш сам відкривається лише заради нового друга. Щойно збудований іде одразу, а з рештою зі старого збереження знайомимо не частіше, ніж раз на три рівні.
+// Знайомимо там, де фокус можна зробити
+const fresh=(q,id)=>{const d=my(),w=q.filter(b=>!seen('d_'+b.id)&&can(b.id));return w.filter(b=>b.need>d.n).pop()||(!d.k||!d.a||Math.abs(id-d.a)>=3?w[0]:null)||null};
+// хто йде без запитань: той, кого вибрали востаннє, а коли йому тут нема що робити, останній зі знайомих, хто може
+const pal0=q=>{const d=my(),w=q.filter(b=>seen('d_'+b.id)&&can(b.id));return w.some(b=>b.id===d.k)?d.k:w.length?w[w.length-1].id:''};
+const start=P.start;P.start=function(L,id,saved){quit();Dr.hint=Dr.vis=Dr.to=null;Dr.ask=Dr.cart=false;Dr.nod=null;Dr.job=null;L=bare(L);
+ Dr.able={};if(id<9000&&!G.School.on&&!Dr.off){const d=my(),q=list();for(const b of q)Dr.able[b.id]=able(L,b.id);
+  if(saved&&d.g&&d.g.l===id)L=R.arm(L,d.g.d);else if(q.length&&!(saved&&saved.t.length)){if(fresh(q,id))Dr.ask=true;else{const k=pal0(q);if(k)L=R.arm(L,k);d.g=k?{l:id,d:k}:null;d.n=total()}if(Dr.ask)d.g=null}}
  start(L,id,saved)};
-const back=P.back;P.back=function(n){quit();Dr.hint=Dr.vis=null;Dr.cart=false;const r=back(n);if(P.last&&P.last[0].t!=='swap')P.last=null;return r};
+const back=P.back;P.back=function(n){quit();Dr.hint=Dr.vis=Dr.to=null;Dr.cart=false;const r=back(n);if(P.last&&P.last[0].t!=='swap')P.last=null;return r};
 const useTrick=P.useTrick;P.useTrick=function(){quit();Dr.hint=null;useTrick()};
 const play=P.play;P.play=function(m){quit();Dr.hint=null;play(m);if(P.last&&P.last[0].t!=='swap')P.last=null};
-// «Спочатку» це нова спроба, тож друга можна змінити
-const restart=Scr.restart;Scr.restart=function(){restart();if(list().length>1&&!G.School.on&&!Dr.off)Dr.ask=true};
+// до першого ходу друга можна змінити: кнопка з його обличчям у вільному кутку поля
+const free=()=>Scr.at==='play'&&!G.School.on&&!Dr.off&&!Scr.sheet&&!Scr.wipe&&!P.busy&&!P.over&&!P.log.length&&!Dr.m&&!P.mode&&!Dr.ask&&P.id<9000&&list().length>1;
+Dr.open=of=>{const d=my(),q=list();Scr.title=null;P.ribbon=null;Scr.open({k:'druh',sel:P.L.dr||(q.some(b=>b.id===d.k)?d.k:q[0].id),nw:'',of:of?1:0,at:C.now})};
+const spot=()=>{const w=V.land?R.H:R.W,h=V.land?R.W:R.H,B=new Set([P.hero,...P.u.filter(u=>u.st==='up')].map(u=>Math.round(u.x)+','+Math.round(u.y)).concat((P.L.w||[]).map(q=>q+'')));for(const[a,b]of[[w-1,h-1],[0,h-1],[w-2,h-1],[1,h-1],[w-1,0],[0,0]]){const c=V.land?[R.W-1-b,a]:[a,b];if(!B.has(c+''))return c}return null};
 // кому цей рівень до смаку: з ним є фокус і один хід, що виграють, хоча самому треба більше. Рахуємо потроху, показуємо одного
 function*suit(){const L0=bare(P.L),r=[];let n=0;if((L0.min||0)>1)for(const b of list()){const L=R.arm(L0,b.id),s=R.init(L);let ok=false;for(const m of R.friends(L,s)){const z=R.friend(L,s,m)[0];for(const x of R.legal(L,z)){if(++n%20===0)yield;if(R.tap(L,z,x)[0].over==='win'){ok=true;break}}if(ok)break}if(ok)r.push(b.id)}const o=r.filter(k=>k!==my().k),q=o.length?o:r;return q.length?q[P.id%q.length]:''}
-function take(id){const d=my();mark('d_'+id);d.k=id;d.g={l:P.id,d:id};P.L=R.arm(bare(P.L),id);P.u=P.u.slice(0,P.L.u.filter(u=>!u.sp).length);P.L.u.forEach((q,i)=>{if(q.sp){const u=P.mk(q,i);u.st='gone';P.u.push(u)}});P.st=R.init(P.L);P.hist=[P.st];d.n=total();Dr.ask=false;Dr.in=C.now;P.save();S.save();G.Solver.ask(P.level(),P.st);A.join(1)}
+// чи можна радити фокус: з кожною ціллю питаємо розв'язувач, чи виграти рівень і після нього. good: null ще рахуємо, false нічого радити, інакше хід, після якого виграти можна
+function*safe(L,s){for(const m of R.friends(L,s)){const z=R.friend(L,s,m)[0];if(z.over==='win')return m;if(z.over)continue;if(yield*G.Solver.find(L,z))return m}return false}
+let gs=null,gj=null;Dr.good=null;
+function judge(){if(gs!==P.st){gs=P.st;gj=null;Dr.good=null}if(Dr.good!==null||!Dr.has()||P.busy||Scr.wipe||G.Solver.busy()||!Dr.m&&seen('du')&&seen('du_'+P.L.dr))return;if(!gj)gj=safe(P.level(),P.st);const t=G.time();do{const r=gj.next();if(r.done){Dr.good=r.value||false;gj=null;return}}while(G.time()-t<3)}
+// рівень закрив саме фокус: останній стан, з якого ще можна було виграти, стоїть просто перед ним. Кажемо про це там, де гра пояснює програш
+function blame(){const k=Scr.rescueAt,h=P.hist[k],s=Scr.sheet&&Scr.sheet.k==='lose'?Scr.sheet:null,rb=P.ribbon&&P.ribbon.k==='why'?P.ribbon:null;if(!(k>=0)||!h||!s&&!rb||!isF(P.log[k])||!G.Solver.get(P.level(),{...h,over:null}))return;const b=Gu.by(P.log[k][0]),t='Завадив фокус «'+b.fok+'». Спробуй інакше';if(s&&!s.fr)s.why=t;if(rb&&!(s&&s.fr))rb.s=t}
+function take(id,keep){const d=my();mark('d_'+id);if(!keep)d.k=id;d.g={l:P.id,d:id};P.L=R.arm(bare(P.L),id);P.u=P.u.slice(0,P.L.u.filter(u=>!u.sp).length);P.L.u.forEach((q,i)=>{if(q.sp){const u=P.mk(q,i);u.st='gone';P.u.push(u)}});P.st=R.init(P.L);P.hist=[P.st];d.n=total();if(Dr.ask)d.a=P.id;Dr.ask=false;Dr.in=C.now;P.save();S.save();G.Solver.ask(P.level(),P.st);A.join(1)}
 Dr.take=take;
 Dr.who=()=>P.L&&P.L.dr&&!G.School.on?list().find(q=>q.id===P.L.dr)||null:null;
 Dr.on=()=>!!(P.L&&P.L.dr&&P.st&&!G.School.on);
@@ -40,7 +56,7 @@ const moves=()=>R.friends(P.level(),P.st);
 // передумали: сказати вголос, бо тихе скасування ніхто не помічає. Фокус лишається
 const cancel1=()=>{quit();A.slide();bub('Фокус скасовано','friend',1300)};
 // ---- режим «кого торкнути» ----
-Dr.use=function(){if(P.busy||P.over||!P.st.dr)return;if(Dr.m){cancel1();return}const q=moves(),b=Gu.by(P.L.dr);if(!q.length){bub('Зараз нікому','friend');A.nobody();return}P.mode=null;P.hint=-1;P.hintM=null;Scr.title=null;Dr.m={b,q,a:-1,sel:null};mark('du_'+b.id);mark('du');A.touch();P.u.forEach(u=>{if(aims().some(t=>t.i===u.i))hopu(u)})};
+Dr.use=function(){if(P.busy||P.over||!P.st.dr)return;if(Dr.m){cancel1();return}const q=moves(),b=Gu.by(P.L.dr);if(!q.length){bub('Зараз нікому','friend');A.nobody();return}P.mode=null;P.hint=-1;P.hintM=null;Scr.title=null;Dr.m={b,q,a:-1,sel:null,first:!seen('du_'+b.id)};mark('du_'+b.id);mark('du');A.touch();P.u.forEach(u=>{if(aims().some(t=>t.i===u.i))hopu(u)})};
 const hopu=u=>{if(calm())return;T.tw(u,{z:.14},90,E.out);T.tw(u,{z:0},110,E.in,90)};
 // куди зараз можна торкнути: [{x,y,i,mv}]
 function aims(){const m=Dr.m;if(!m)return[];if(m.b.pick==='cell')return m.q.map(q=>({x:q[1],y:q[2],i:-1,mv:q}));if(m.b.pick==='one')return m.q.map(q=>({x:P.u[q[1]].x,y:P.u[q[1]].y,i:q[1],mv:q}));
@@ -60,7 +76,9 @@ const unsure=()=>!!Dr.doubt&&Dr.doubt===P.st&&!P.busy&&!P.over;
 
 // ---- поле й екран у різні боки ----
 const inv=(px,py)=>{const a=(px-V.ox)/V.c-.5,b=(py-V.oy)/V.c-.5;return V.land?{x:6-b,y:a}:{x:a,y:b}};
-function bub(s,u,ms=900){const fr=u==='friend';if(fr){if(Dr.vis)u=Dr.vis;else{if(!Dr.at)return;u={...inv(Dr.at[0],Dr.at[1]),z:0}}}fx.bubble(s,u,{ms,many:fr?1:0})}
+// місце для хмаринки шукає fx.place, та блазня й друга вона не бачить: показуємо їх їй, а ще місце, куди блазень зараз поїде
+const fpl=fx.place;fx.place=(p,a,b,w,h)=>{const U0=P.u,ex=[...Array(8).fill(P.hero),Dr.vis,Dr.to,Dr.to].filter(z=>z&&z!==p.u);P.u=U0.concat(ex);try{return fpl(p,a,b,w,h)}finally{P.u=U0}};
+function bub(s,u,ms=900){const fr=u==='friend';if(fr){if(Dr.vis)u=Dr.vis.home||Dr.vis;else{if(!Dr.at)return;u={...inv(Dr.at[0],Dr.at[1]),z:0}}}fx.bubble(s,u,{ms,many:fr?1:0})}
 // ---- показ фокуса на полі: викликає ланцюг у play.js ----
 const COL=['Руде','Синє','Фіолетове','Зелене','Жовте'];
 const recount=()=>{P.cnt=P.cnt.map((_,c)=>P.u.reduce((a,u)=>a+(u.c===c&&u.st==='up'?1:0),0))};
@@ -68,10 +86,12 @@ const splash=(x,y,c,n=14)=>fx.part(V.X(x,y),V.Y(x,y)-V.c*.1,n,{c,v:170,s:5,l:460
 const puff=(x,y,n=8)=>fx.part(V.X(x,y),V.Y(x,y)+V.c*.25,n,{k:'puff',c:['#fff','#e8dcff'],v:90,g:-30,s:7,l:360,dr:3});
 // де стати другові: вільна клітинка поля поруч із ціллю, не впритул до блазня й не на шляху поштовху. Збоку краще, а просто над кимось ні: закрив би йому шолом
 function place(k,g,to){const st=P.st,h=P.hero,busy=new Set([h.x+','+h.y,...(P.L.w||[]).map(w=>w+''),...P.u.filter(u=>u.st==='up').map(u=>Math.round(u.x)+','+Math.round(u.y)),g.x+','+g.y,st.hero+'']);let b=null,bv=1e9;
- for(let y=0;y<R.H;y++)for(let x=0;x<R.W;x++){const d=Math.hypot(x-g.x,y-g.y);if(d>2.9||busy.has(x+','+y))continue;let n=d*1.5+Math.abs(V.dy(x-g.x,y-g.y))*.5;if(k!=='vizo')n+=Math.max(0,2-Math.hypot(x-h.x,y-h.y))*6;if(busy.has(V.land?x-1+','+y:x+','+(y+1)))n+=1.6;if(to){const t=(x-g.x)*Math.sign(to[0]-g.x)+(y-g.y)*Math.sign(to[1]-g.y),o=to[0]===g.x?Math.abs(x-g.x):Math.abs(y-g.y);if(t>0&&o<1)n+=9}if(n<bv){bv=n;b=[x,y]}}
+ for(let y=0;y<R.H;y++)for(let x=0;x<R.W;x++){const d=Math.hypot(x-g.x,y-g.y);if(d>2.9||busy.has(x+','+y))continue;let n=d*1.5+Math.abs(V.dy(x-g.x,y-g.y))*.5;if(k!=='vizo')n+=Math.max(0,2-Math.hypot(x-h.x,y-h.y))*6;if(busy.has(V.land?x-1+','+y:x+','+(y+1)))n+=1.6;
+  // просто під блазнем не ставати: репліка над другом лягла б йому на обличчя
+  const vx=Math.abs(V.dx(h.x-x,h.y-y)),vy=V.dy(h.x-x,h.y-y);if(vy<-.4&&vy>-1.6&&vx<2.2)n+=14;else if(vy<=-1.6&&vy>-2.6&&vx<1.2)n+=3;if(to){const t=(x-g.x)*Math.sign(to[0]-g.x)+(y-g.y)*Math.sign(to[1]-g.y),o=to[0]===g.x?Math.abs(x-g.x):Math.abs(y-g.y);if(t>0&&o<1)n+=9}if(n<bv){bv=n;b=[x,y]}}
  return b||[g.x,g.y]}
 Dr.anim=function*(e){const k=e.k,cell=k==='vizo'||k==='bary',u=cell?null:P.u[e.a],h=P.hero,w=Dr.who()||{p:2,c:0},at=cell?{x:e.a,y:e.b}:{x:u.x,y:u.y},goal=k==='vizo'?h:at;
- const X=V.X(goal.x,goal.y),Y=V.Y(goal.x,goal.y),cell0=place(k,goal,e.to),spot=[0,V.X(...cell0),V.Y(...cell0)],sd=spot[1]>X?1:-1,p0=Dr.at?inv(Dr.at[0],Dr.at[1]):inv(V.cx,V.h),p1=inv(spot[1],spot[2]),v=Dr.vis={x:p0.x,y:p0.y,z:0,p:w.p,c:w.c,m:'joy',arms:0};
+ const X=V.X(goal.x,goal.y),Y=V.Y(goal.x,goal.y),cell0=place(k,goal,e.to),spot=[0,V.X(...cell0),V.Y(...cell0)],sd=spot[1]>X?1:-1,p0=Dr.at?inv(Dr.at[0],Dr.at[1]):inv(V.cx,V.h),p1=inv(spot[1],spot[2]);Dr.to=k==='vizo'?at:null;const v=Dr.vis={x:p0.x,y:p0.y,z:0,p:w.p,c:w.c,m:'joy',arms:0,home:{x:p1.x,y:p1.y,z:0}};
  const run=(to,ms)=>{if(calm()){v.x=to.x;v.y=to.y;return 60}T.tw(v,{x:to.x,y:to.y},ms,E.io);for(let i=0;i<3;i++){T.tw(v,{z:.22},ms/6,E.out,i*ms/3);T.tw(v,{z:0},ms/6,E.in,(i+.5)*ms/3)}return ms};
  A.poof();yield run(p1,330);v.arms=1;
  if(k==='yush'){bub('Юшка готова!','friend',900);A.star(0);for(let i=0;i<3;i++){fx.part(V.X(v.x,v.y)-sd*V.c*.35,V.Y(v.x,v.y)-V.c*.1,5,{k:'puff',c:['#fff3dc','#ffe0a8'],v:60,g:-60,s:8,l:520});yield 130}u.mood='wide';u.moodT=900;if(!calm()){T.tw(u,{z:.25},110,E.out);T.tw(u,{z:0},120,E.in,110)}yield 300}
@@ -82,20 +102,26 @@ Dr.anim=function*(e){const k=e.k,cell=k==='vizo'||k==='bary',u=cell?null:P.u[e.a
  else if(k==='mlyn'){bub('Ану, посунься!','friend',800);yield 620;const l=Math.hypot(e.to[0]-u.x,e.to[1]-u.y),ms=calm()?120:110+l*75;u.mood='wide';u.moodT=900;bub('А-а-а!',u,ms+200);A.poof();if(!calm()){T.tw(u,{rot:(sd>0?-1:1)*TAU},ms,E.lin);T.tw(u,{z:.35},ms/2,E.out);T.tw(u,{z:0},ms/2,E.in,ms/2)}T.tw(u,{x:e.to[0],y:e.to[1]},ms,E.lin);yield ms;u.rot=0;A.wall();fx.kick(3);A.vib(16);puff(u.x,u.y);T.tw(u,{sx:1.25,sy:.72},60);T.tw(u,{sx:1,sy:1},240,E.back,60);yield 280}
  else if(k==='farb'){const c=Art.H(e.c);bub('Тобі личить!','friend',800);yield 200;A.poof();splash(u.x,u.y,[c.c,c.l,c.d],20);fx.ring(V.X(u.x,u.y),V.Y(u.x,u.y),c.c,V.c*.2,V.c*.9,340,6);u.c=e.c;recount();u.mood='wide';u.moodT=900;T.tw(u,{sx:1.18,sy:.84},70);T.tw(u,{sx:1,sy:1},200,E.back,70);yield 560;bub(COL[e.c]+'? Мені?',u,850);yield 480}
  else if(k==='svat'){const b=P.u[e.b];bub('Гляньте!','friend',900);yield 300;for(const q of[u,b]){q.love=99;q.mood='wide';q.moodT=900;fx.part(V.X(q.x,q.y),V.Y(q.x,q.y)-V.c*.4,8,{c:['#ff6b9d','#fff'],v:90,k:'star',s:5,g:-50})}u.tx=b.x;u.ty=b.y;b.tx=u.x;b.ty=u.y;u.wait=b.wait=0;A.join(2);if(!calm())for(const q of[u,b]){T.tw(q,{z:.28},120,E.out);T.tw(q,{z:0},130,E.in,120)}yield 640;bub('Ох…',u,800);yield 480}
- v.arms=0;run(p0,260);T.after(calm()?70:270,()=>{if(Dr.vis===v)Dr.vis=null})};
+ v.arms=0;run(p0,260);T.after(calm()?70:270,()=>{if(Dr.vis===v)Dr.vis=Dr.to=null})};
 
 // ---- щокадру ----
 let was=null;
 Dr.step=function(dt){if(Scr.at!=='play'||G.School.on)return;
- if(Dr.ask&&Dr.nod===null){if(!Dr.job)Dr.job=suit();const t=G.time();do{const r=Dr.job.next();if(r.done){Dr.nod=r.value;Dr.job=null;break}}while(G.time()-t<3)}if(P.over&&Dr.m)quit();
- if(Dr.ask&&!Scr.wipe&&!Scr.sheet&&!P.busy&&!P.over){const q=list(),nw=q.filter(b=>!seen('d_'+b.id)),fr=nw.filter(b=>b.need>my().n).pop(),k=fr?fr.id:nw.length?nw[0].id:q.some(b=>b.id===my().k)?my().k:q[q.length-1].id;if(q.length===1&&!nw.length){take(k);return}Scr.title=null;P.ribbon=null;Scr.open({k:'druh',sel:k,nw:nw.length?k:'',fr:fr?1:0,at:C.now});if(nw.length)A.word&&A.word(5);return}
+ if((Dr.ask||Scr.sheet&&Scr.sheet.k==='druh')&&Dr.nod===null){if(!Dr.job)Dr.job=suit();const t=G.time();do{const r=Dr.job.next();if(r.done){Dr.nod=r.value;Dr.job=null;break}}while(G.time()-t<3)}if(P.over&&Dr.m)quit();
+ if(Dr.ask&&!Scr.wipe&&!Scr.sheet&&!P.busy&&!P.over){const q=list(),f=fresh(q,P.id),nw=f?[f]:[],fr=f&&f.need>my().n,k=f?f.id:pal0(q)||q[q.length-1].id;if(!f){take(k,1);return}Scr.title=null;P.ribbon=null;Scr.open({k:'druh',sel:k,nw:nw.length?k:'',fr:fr?1:0,at:C.now});if(nw.length)A.word&&A.word(5);return}
+ if(P.ribbon&&P.ribbon.k==='sw'&&(P.ribbon.t>5200||!free()))P.ribbon=null;
+ // вийшли в меню чи в село просто з відкритого аркуша: вертаємось теж у нього
+ if(Scr.sheet&&Scr.sheet.k==='druh')Dr.ws={id:P.id,of:Scr.sheet.of};else if(Dr.ws&&Dr.ws.id!==P.id)Dr.ws=null;else if(Dr.ws&&!Dr.ask&&free()){Dr.open(Dr.ws.of);return}
+ // двічі програли те саме поле: пропонуємо іншого друга, один раз
+ if(P.losses>=2&&Dr.of!==P.id&&free()&&list().filter(b=>can(b.id)).length>1){Dr.of=P.id;Dr.open(1);return}
  if(Dr.m&&(P.hint>=0||P.hintM))quit();
+ judge();if(P.over==='lose'||P.deadShown)blame();
  if(Dr.m)P.ribbon={s:Dr.m.b.ask[Dr.m.a<0?0:1]||'',t:600,k:'dm'};
  // звідси без друга вже ніяк, а з другом ще можна: хай гукне
  if(P.st!==was){was=P.st;Dr.save=null}if(Dr.has()&&Dr.save===null&&!P.busy){const L=P.level();if(G.Solver.known(L,P.st)){const r=G.Solver.get(L,P.st);Dr.save=!!(r&&r.some(isF));if(Dr.save&&P.st.taps)bub('Я допоможу!','friend',1700)}}};
 // ---- малюнок на полі ----
 const ringAt=(x,a,b,r,c,w,dash)=>{x.setLineDash([]);x.strokeStyle=INK;x.lineWidth=w+3;x.beginPath();x.arc(a,b,r,0,TAU);if(!dash)x.stroke();x.strokeStyle=c;x.lineWidth=w;if(dash)x.setLineDash([6,6]);x.stroke();x.setLineDash([])};
-const isHint=t=>{const m=Dr.hint;if(!m)return false;if(!t.mv)return m[1]===t.i;return String(m)===String(t.mv)};
+const fits=(t,m)=>!m?false:!t.mv?m[1]===t.i:String(m)===String(t.mv),isHint=t=>fits(t,Dr.hint);
 function arrow(x,p,q,c,w=5,gap=.42){const a=V.X(p[0],p[1]),b=V.Y(p[0],p[1]),d=V.X(q[0],q[1]),e=V.Y(q[0],q[1]),an=Math.atan2(e-b,d-a),s=V.c*gap,x0=a+Math.cos(an)*s,y0=b+Math.sin(an)*s,k=V.c*.2;x.lineCap='round';for(const[cc,ww]of[[INK,w+4],[c,w]]){x.strokeStyle=cc;x.lineWidth=ww;x.beginPath();x.moveTo(x0,y0);x.lineTo(d-Math.cos(an)*k*.6,e-Math.sin(an)*k*.6);x.stroke()}x.save();x.translate(d,e);x.rotate(an);x.beginPath();x.moveTo(0,0);x.lineTo(-k*1.3,-k*.75);x.lineTo(-k*1.3,k*.75);x.closePath();x.strokeStyle=INK;x.lineWidth=4;x.lineJoin='round';x.stroke();x.fillStyle=c;x.fill();x.restore()}
 // під бійцями: кого й куди можна
 Dr.under=function(x){const m=Dr.m;if(!m||P.busy)return;const c=V.c,pu=calm()?1:1+Math.sin(C.now*.007)*.05,k=m.b.id;
@@ -118,19 +144,31 @@ function cart(x){const{sh,el}=Art;for(const s of[-.27,.27])sh(x,'#8a5630',el(s,.
 // віз під блазнем, поки їде
 Dr.drawCart=x=>{if(!Dr.cart)return;const h=P.hero;x.save();x.translate(V.X(h.x,h.y),V.Y(h.x,h.y));x.scale(V.c,V.c);cart(x);x.restore()};
 // ---- кнопка-друг біля поля: стоїть людина, поруч її значок ----
-Dr.btn=function(x,a,b,s){const q=Dr.who();if(!q)return;Dr.at=[a,b,s];const live=!!P.st.dr&&!P.over,k=U.k('druh'),u=V.u,on=!!Dr.m,call=live&&!P.busy&&(!seen('du_'+q.id)||Dr.hint||Dr.save),j=calm()?0:call?Math.abs(Math.sin(C.now*.006))*5*u:Math.sin(C.now*.003)*1,e=Dr.in?E.back(clamp((C.now-Dr.in)/320,0,1)):1,m=P.over==='win'?'joy':P.over==='lose'?'sad':call||on?'joy':'ok';
+Dr.btn=function(x,a,b,s){const q=Dr.who();if(!q)return;Dr.at=[a,b,s];if(Scr.sheet&&Scr.sheet.k==='druh')return;const live=!!P.st.dr&&!P.over,k=U.k('druh'),u=V.u,on=!!Dr.m,call=live&&!P.busy&&(!seen('du_'+q.id)&&Dr.good||Dr.hint||Dr.save),j=calm()?0:call?Math.abs(Math.sin(C.now*.006))*5*u:Math.sin(C.now*.003)*1,e=Dr.in?E.back(clamp((C.now-Dr.in)/320,0,1)):1,m=P.over==='win'?'joy':P.over==='lose'?'sad':call||on?'joy':'ok';
  x.save();x.translate(a,b);x.scale((1-k*.06)*Math.max(.01,e),(1-k*.06)*Math.max(.01,e));
  if(live){x.fillStyle='#170d2b';x.beginPath();x.arc(0,1.5,s/2+3,0,TAU);x.fill();x.fillStyle='#0f7d72';x.beginPath();x.arc(0,3*u,s/2,0,TAU);x.fill();x.fillStyle=P.busy?'#1c6f69':TEAL;x.beginPath();x.arc(0,0,s/2,0,TAU);x.fill();if(on||call){x.strokeStyle=on?'#fff':'#ffe07a';x.lineWidth=3.5;x.beginPath();x.arc(0,0,s/2-1,0,TAU);x.stroke()}}
  if(!Dr.vis){x.save();x.translate(0,(live?-s*.2:0)-j);x.scale(s*1.1,s*1.1);if(!live)x.globalAlpha=.75;Art.blit(x,Art.buddy(q.p,q.c,m,on||call&&!calm()?1:0));x.restore()}
  if(live){const r=s*.25,iy=handBtn()?-s*.34:s*.3,ix=handBtn()?s*.42:s*.36;x.fillStyle='#fff3dc';x.strokeStyle=INK;x.lineWidth=2.5;x.beginPath();x.arc(ix,iy,r,0,TAU);x.stroke();x.fill();Dr.icon(x,q.ic,ix,iy,r*.68)}x.restore();
  if(live&&!P.busy)U.hit('druh',a-s/2,b-s*.75,s,s*1.25,Dr.use)};
-const handBtn=()=>!P.mode&&!P.busy&&!P.over&&!Scr.sheet&&!Scr.title&&Dr.has()&&!Dr.m&&!!Dr.at&&!unsure()&&(!seen('du')||!!Dr.hint)&&!(P.ribbon&&P.ribbon.k!=='dm'&&P.ribbon.k!=='why')&&P.idle>700;
-// рука на кнопку, поки друга ще жодного разу не кликали, і на ціль, поки вона одна
-Dr.draw=function(x){Dr.over(x);if(unsure()&&!Scr.sheet){const h=U.hits().find(z=>z.id==='undo');if(h){G.School.glow(x,[h.x,h.y,h.w,h.h]);const z=(C.now%1500)/1500,dn=z>.42&&z<.62;U.hand(x,h.x+h.w/2+3,h.y+h.h*(dn?.55:.75),46*V.u,dn?-1:0)}return}if(P.busy||P.over||Scr.sheet||Scr.title||!Dr.has())return;const z=(C.now%1500)/1500,dn=z>.42&&z<.62;if(handBtn()){const[a,b,s]=Dr.at;U.hand(x,a+3,b+s*(dn?.05:.25),s*.95,dn?-1:0)}
- else if(Dr.m&&!Dr.m.dn){const t=Dr.hint?aims().find(isHint):Dr.m.b.id==='yush'?aims()[0]:null;if(t)U.hand(x,V.X(t.x,t.y)+4,V.Y(t.x,t.y)+V.c*(dn?.1:.28),V.c*.8,dn?-1:0)}};
-const myTurn=()=>Dr.has()&&(!seen('du')||!!Dr.hint||!!Dr.m||!!Dr.doubt);
-const learn=G.Learn.draw;G.Learn.draw=function(x){const c=G.Learn.cur;if(Dr.m||P.mode&&c&&c.k!=='btn'||c&&c.k==='btn'&&(myTurn()||unsure())){if(G.Learn.glow)G.Learn.glow(x);return}learn(x)};
-const btn=U.btn;U.btn=function(x,id,...a){if(V.land&&Scr.sheet&&Scr.sheet.k==='druh'&&['pause','hint','undo','trick'].includes(id))return;btn(x,id,...a)};
+const handBtn=()=>!P.mode&&!P.down&&!P.busy&&!P.over&&!Scr.sheet&&!Scr.title&&Dr.has()&&!Dr.m&&!!Dr.at&&!unsure()&&(!seen('du')&&!!Dr.good||!!Dr.hint)&&!(P.ribbon&&P.ribbon.k!=='dm'&&P.ribbon.k!=='why')&&P.idle>700;
+// рука на кнопку, поки друга ще жодного разу не кликали, і на ціль, коли цей фокус уперше чи ціль одна. Лише тоді, коли після нього рівень ще виграється
+Dr.draw=function(x){Dr.over(x);Dr.swap(x);if(unsure()&&!Scr.sheet){const h=U.hits().find(z=>z.id==='undo');if(h){G.School.glow(x,[h.x,h.y,h.w,h.h]);const z=(C.now%1500)/1500,dn=z>.42&&z<.62;U.hand(x,h.x+h.w/2+3,h.y+h.h*(dn?.55:.75),46*V.u,dn?-1:0)}return}if(P.busy||P.over||Scr.sheet||Scr.title||!Dr.has())return;const z=(C.now%1500)/1500,dn=z>.42&&z<.62;if(handBtn()){const[a,b,s]=Dr.at;U.hand(x,a+3,b+s*(dn?.05:.25),s*.95,dn?-1:0)}
+ else if(Dr.m&&!Dr.m.dn){const t=Dr.hint?aims().find(isHint):(Dr.m.first||Dr.m.b.id==='yush')&&Dr.good?aims().find(t=>fits(t,Dr.good)):null;if(t)U.hand(x,V.X(t.x,t.y)+4,V.Y(t.x,t.y)+V.c*(dn?.1:.28),V.c*.8,dn?-1:0)}};
+// кнопка «інший друг»: обличчя того, хто зараз іде, і дві стрілки. Є ще незнайомі, то з рожевою цяткою
+Dr.swap=function(x){if(!free()||Scr.title&&Scr.title.t<300)return;const c=spot();if(!c)return;const q=list(),b=q.find(z=>z.id===P.L.dr)||q[0],u=V.u,r=Math.max(20,Math.min(V.c*.44,24*u)),a=V.X(...c),y=V.Y(...c),k=U.k('swap'),e=calm()?1:E.back(clamp((C.now-(Dr.in||0))/320,0,1));
+ x.save();x.translate(a,y);x.scale((1-k*.07)*Math.max(.01,e),(1-k*.07)*Math.max(.01,e));x.fillStyle='rgba(23,13,43,.5)';x.beginPath();x.arc(0,3*u,r+2,0,TAU);x.fill();x.fillStyle='#fff3dc';x.strokeStyle=INK;x.lineWidth=2.5;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.save();x.beginPath();x.arc(0,0,r-1.5,0,TAU);x.clip();x.scale(r*1.75,r*1.75);Art.blit(x,Art.face1(b.p,0,'ok'));x.restore();
+ x.fillStyle=TEAL;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.arc(r*.72,r*.68,r*.46,0,TAU);x.fill();x.stroke();U.icon(x,'trade',r*.72,r*.68,r*.28,'#fff');
+ if(q.some(z=>!seen('d_'+z.id))){x.fillStyle='#ff4f93';x.beginPath();x.arc(-r*.7,-r*.68,r*.24,0,TAU);x.fill();x.stroke()}x.restore();const h=Math.max(22,r+2);U.hit('swap',a-h,y-h,h*2,h*2,()=>{mark('sw');A.touch();Dr.open()});
+ // порада стоїть у рядку під полем, а кнопка світиться: на полі слова щоразу когось закривали б
+ if(!seen('sw')&&seen('du')&&!Scr.title&&!Dr.hey&&!P.ribbon&&!P.down){Dr.hey=1;P.ribbon={s:'Тут можна змінити друга',t:200,k:'sw',tip:'swap'}}
+ if(P.ribbon&&P.ribbon.k==='sw'&&!P.down){G.School.glow(x,[a-h,y-h,h*2,h*2]);const z=(C.now%1500)/1500,dn=z>.42&&z<.62;U.hand(x,a+3,y+r*(dn?.1:.4),r*2,dn?-1:0)}};
+const myTurn=()=>Dr.has()&&(!seen('du')&&Dr.good!==false||!!Dr.hint||!!Dr.m||!!Dr.doubt);
+const learn=G.Learn.draw;G.Learn.draw=function(x){const c=G.Learn.cur;if(Dr.m||P.mode&&c&&c.k!=='btn'||c&&c.k==='btn'&&(myTurn()||unsure())){if(G.Learn.glow)G.Learn.glow(x);return}
+ // друг мовчить, бо його фокус тут зайвий: решта порад іде своїм ходом
+ const h=Dr.has;if(Dr.good===false&&!seen('du'))Dr.has=()=>false;try{learn(x)}finally{Dr.has=h}};
+const btn=U.btn;U.btn=function(x,id,...a){if(V.land&&Scr.sheet&&Scr.sheet.k==='druh'&&['hint','undo','trick'].includes(id))return;btn(x,id,...a)};
+// боком аркуш стоїть на місці рядка «Не лиши двох…»: поки він відкритий, рядка нема
+const sdr=Scr.draw;Scr.draw=function(x,dt){if(!(V.land&&Scr.sheet&&Scr.sheet.k==='druh')){sdr(x,dt);return}const t=G.Ch.goalTill,g=G.Goal&&G.Goal.short;G.Ch.goalTill=0;if(g)G.Goal.short=()=>'';try{sdr(x,dt)}finally{G.Ch.goalTill=t;if(g)G.Goal.short=g}};
 // поки фокус чекає на ціль, рука на екрані лише одна: та, що веде цей фокус. Хто б не малював іншу
 let mine=false;const hand=U.hand;U.hand=function(...a){if(!mine&&!G.School.on&&Scr.at==='play'&&(Dr.m||P.mode))return;hand(...a)};
 const draw0=Dr.draw;Dr.draw=function(x){mine=true;try{draw0(x)}finally{mine=false}};
@@ -165,22 +203,25 @@ Dr.scene=function(x,q,a,b,w,h,age){const t=calm()?.7:(age%3400)/3400,s=Math.min(
 // ---- аркуш вибору. Поле видно над ним (боком: ліворуч від нього) ----
 // широке вікно: аркуш стає праворуч від поля, а коли тісно, трохи меншає, та не дрібніше, ніж на телефоні
 Dr.sheet=function(x,s){const u0=V.u,k=V.land?Math.min(1,(V.w-10-V.px)/(330*u0)):0,side=k*u0>=.95;if(side)V.u=u0*k;try{sheet(x,s,side)}finally{V.u=u0}};
-function sheet(x,s,side){const u=V.u,q=list(),land=V.land,cur=q.find(b=>b.id===s.sel)||q[0],nx=Gu.next(total()),lone=q.length===1,cards=lone?[]:q.concat(nx?[{...nx,lock:1}]:[]).slice(0,8),n=cards.length,nw=s.nw&&s.nw===cur.id,go=()=>{const id=s.sel;Scr.close();take(id)},pad=11*u;
+function sheet(x,s,side){const u=V.u,q=list(),land=V.land,cur=q.find(b=>b.id===s.sel)||q[0],nx=Gu.next(total()),lone=q.length===1,cards=lone?[]:q.concat(nx?[{...nx,lock:1}]:[]).slice(0,8),n=cards.length,nw=s.nw&&s.nw===cur.id,go=()=>{const id=s.sel;Dr.ws=null;Scr.close();take(id)},no=!can(cur.id),top=nw?s.fr?cur.bud+' '+cur.v+'!':'Знайомся, це '+P.nameOf(cur.p)+'!':s.of?'Може, з іншим другом?':'',pad=11*u;
  // торкнув поле чи кнопку «Поле»: аркуш згортається в рядок, і видно все
  const flip=()=>{s.low=s.low?0:1;A.slide()};U.hit('veil',0,0,V.w,V.h,flip,{quiet:1,exact:1});
  s.q=(s.q===undefined?0:s.q)+((s.low?1:0)-(s.q||0))*(calm()?1:.25);
- const w=side?330*u:land?Math.min(330*u,V.w*.52):Math.min(V.w-12,460*u),bh=(land?44:50)*u,per=n>4?4:Math.max(n,1),rows=Math.ceil(n/per),ch=(land?52:62)*u,hd=nw?(land?25:31)*u:0,sw=w*(nw?(land?.4:.45):.31),tw=w-sw-2*pad-10*u,fz=land?13:14,txt=cur.nav?cur.s+' '+cur.nav:cur.s,sh=Math.max((nw?(land?62:86):54)*u,U.wrap(x,txt,0,0,fz,tw,{dry:1,w:600})+21*u);
- const hb=hd+sh+8*u+(n?rows*(ch+6*u):0),hF=pad+hb+bh+pad+3*u,h=hF-hb*s.q,X0=side?V.px:land?V.w-V.sa.r-w-6:(V.w-w)/2,yF=side?Math.max(4,V.h-V.sa.b-6-hF):land?V.sa.t+Math.max(4,(V.h-V.sa.t-V.sa.b-hF)/2):V.h-Math.max(6,V.sa.b)-hF,yL=V.h-Math.max(6,V.sa.b)-(hF-hb),Y0=lerp(yF,yL,s.q)+(1-s.v)*(h+40);
- x.save();U.panel(x,X0,Y0,w,h,20*u);U.hit('pan',X0,Y0,w,h,()=>{},{quiet:1,exact:1});const cx=X0+w/2;let y=Y0+pad;
- if(s.q<.5){x.globalAlpha=clamp(1-s.q*2,0,1);if(nw){U.text(x,s.fr?cur.bud+' '+cur.v+'!':'Знайомся, це '+P.nameOf(cur.p)+'!',cx,y+hd*.42,land?18:21,{w:800,c:'#ffe07a',max:w-24*u});y+=hd}
+ const w=side?330*u:land?Math.min(330*u,V.w*.52):Math.min(V.w-12,460*u),bh=(land?44:50)*u,per=n>4?4:Math.max(n,1),rows=Math.ceil(n/per),ch0=(land?52:62)*u,hd=top?(land?25:31)*u:0,sw=w*(nw?(land?.4:.45):.31),tw=w-sw-2*pad-10*u,fz=land?13:14,txt=no?cur.s+' Але тут нема сусідів різного кольору.':cur.nav?cur.s+' '+cur.nav:cur.s,sh=Math.max((nw?(land?62:86):54)*u,U.wrap(x,txt,0,0,fz,tw,{dry:1,w:600})+21*u);
+ const hb0=hd+sh+8*u+(n?rows*(ch0+6*u):0),low=pad+bh+pad+3*u,top0=(q=>q?q[1]+q[3]:0)(Scr.rects&&Scr.rects.chips)+8,fit=!land||V.h-V.sa.b-6-low-hb0>=top0,hA=V.h-V.sa.b-6-V.sa.t-4,ch=fit||!n?ch0:ch0+clamp((hA-low-hb0)/rows*.8,0,ch0*.45),hb=hb0+(n?rows*(ch-ch0):0),hF=low+hb,hO=fit?hF:Math.max(hF,hA),h=lerp(hO,hF-hb,s.q),X0=side?V.px:land?V.w-V.sa.r-w-6:(V.w-w)/2,yF=land?V.h-V.sa.b-6-hO:V.h-Math.max(6,V.sa.b)-hF,yL=V.h-Math.max(6,V.sa.b)-(hF-hb),Y0=lerp(yF,yL,s.q)+(1-s.v)*(h+40);
+ x.save();U.panel(x,X0,Y0,w,h,20*u);U.hit('pan',X0,Y0,w,h,()=>{},{quiet:1,exact:1});const cx=X0+w/2;let y=Y0+pad+(hO-hF)*.45*(1-s.q);
+ if(s.q<.5){x.globalAlpha=clamp(1-s.q*2,0,1);if(top){U.text(x,top,cx,y+hd*.42,land?18:21,{w:800,c:'#ffe07a',max:w-24*u});y+=hd}
+ // боком аркуш або стоїть під лічильниками, або, коли місця мало, закриває стовпчик цілком: розрізаних рядків не буває
  // ліворуч картинка, праворуч хто й що
- if(!s.t0||s.for!==cur.id){s.for=cur.id;s.t0=C.now}Dr.scene(x,cur,X0+pad,y,sw,sh,C.now-s.t0);const tx=X0+pad+sw+10*u;U.text(x,nw&&!s.fr?cur.fok:P.nameOf(cur.p)+': '+cur.fok.toLowerCase(),tx,y+9*u,land?14.5:16,{al:'left',w:800,c:'#fff',max:tw});U.wrap(x,txt,tx,y+19*u,fz,tw,{al:'left',w:600,c:'#e6dcff'});y+=sh+8*u;
+ if(!s.t0||s.for!==cur.id){s.for=cur.id;s.t0=C.now}const lk=s.lk&&C.now-s.lk<3200?nx:null,tx=X0+pad+sw+10*u;
+ // торкнули замкненого: там, де опис, на мить кажемо, скільки ще людей треба
+ if(lk){x.fillStyle='#251a42';x.beginPath();rr(x,X0+pad,y,sw,sh,12*u);x.fill();U.icon(x,'lock',X0+pad+sw/2,y+sh/2,Math.min(sw,sh)*.2,'#8d80b8')}else Dr.scene(x,cur,X0+pad,y,sw,sh,C.now-s.t0);U.text(x,lk?lk.bud+': '+lk.fok.toLowerCase():nw&&!s.fr?cur.fok:P.nameOf(cur.p)+': '+cur.fok.toLowerCase(),tx,y+9*u,land?14.5:16,{al:'left',w:800,c:'#fff',max:tw});U.wrap(x,lk?'Відкриється, коли прийде ще '+lk.left+' '+pl(lk.left)+'.':txt,tx,y+19*u,fz,tw,{al:'left',w:600,c:'#e6dcff'});y+=sh+8*u;
  // картки
- const cw=(w-2*pad-(per-1)*7*u)/per;cards.forEach((b,i)=>{const r=Math.floor(i/per),k=i%per,m=Math.min(per,n-r*per),a=cx+(k-(m-1)/2)*(cw+7*u),t=y+r*(ch+6*u),on=b.id===cur.id,pr=U.k('dc'+b.id);x.save();x.translate(a,t+ch/2);x.scale(1-pr*.05,1-pr*.05);x.fillStyle=on?'#ffe07a':'#170d2b';x.beginPath();rr(x,-cw/2-2.5,-ch/2-2.5,cw+5,ch+5,15*u);x.fill();x.fillStyle=b.lock?'#251a42':on?TEAL:'#46367a';x.beginPath();rr(x,-cw/2,-ch/2,cw,ch,13*u);x.fill();
+ const cw=(w-2*pad-(per-1)*7*u)/per;cards.forEach((b,i)=>{const r=Math.floor(i/per),k=i%per,m=Math.min(per,n-r*per),a=cx+(k-(m-1)/2)*(cw+7*u),t=y+r*(ch+6*u),on=b.id===cur.id,pr=U.k('dc'+b.id);x.save();x.translate(a,t+ch/2);x.scale(1-pr*.05,1-pr*.05);const ga=x.globalAlpha;if(!b.lock&&!can(b.id)&&!on)x.globalAlpha=ga*.55;x.fillStyle=on?'#ffe07a':'#170d2b';x.beginPath();rr(x,-cw/2-2.5,-ch/2-2.5,cw+5,ch+5,15*u);x.fill();x.fillStyle=b.lock?'#251a42':on?TEAL:'#46367a';x.beginPath();rr(x,-cw/2,-ch/2,cw,ch,13*u);x.fill();
   const fs=ch*.62;if(b.lock){U.icon(x,'lock',0,-ch*.16,ch*.17,'#8d80b8');U.text(x,'ще '+b.left,0,ch*.28,13,{w:800,c:'#c9bdf0',max:cw-6})}
   else{x.save();x.translate(-cw*.1,-ch*.1);x.scale(fs*1.25,fs*1.25);const nd=Dr.nod===b.id,hp=nd&&!calm()?Math.max(0,Math.sin(C.now*.008))*.13:0;x.translate(0,-hp);Art.blit(x,Art.face1(b.p,0,on||nd?'joy':'ok'));x.restore();x.fillStyle='#fff3dc';x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.arc(cw*.5-ch*.2,-ch*.24,ch*.17,0,TAU);x.stroke();x.fill();Dr.icon(x,b.ic,cw*.5-ch*.2,-ch*.24,ch*.115);U.text(x,b.fok,0,ch*.36,12.5,{w:800,c:'#fff',max:cw-6,st:INK,sw:.2});if(!seen('d_'+b.id)&&!on){x.fillStyle='#ff4f93';x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.arc(-cw/2+6*u,-ch/2+6*u,6*u,0,TAU);x.stroke();x.fill()}}
   if(Dr.nod===b.id){x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=2.5;x.beginPath();x.arc(-cw/2+ch*.17,-ch/2+ch*.13,ch*.18,0,TAU);x.stroke();x.fill();U.text(x,'!',-cw/2+ch*.17,-ch/2+ch*.15,14,{w:900,c:'#d1246a'})}
-  x.restore();U.hit('dc'+b.id,a-cw/2,t,cw,ch,b.lock?()=>{Scr.toast={s:b.bud+': ще '+b.left+' '+pl(b.left),t:0}}:()=>{mark('d_'+cur.id);s.sel=b.id})});y+=n?rows*(ch+6*u):0;}
+  x.restore();U.hit('dc'+b.id,a-cw/2,t,cw,ch,b.lock?()=>{s.lk=C.now;A.slide()}:()=>{s.lk=0;if(can(cur.id))mark('d_'+cur.id);s.sel=b.id})});y+=n?rows*(ch+6*u):0;}
  const by=Y0+h-pad-3*u-bh/2,b1=(land?92:104)*u,b2=w-2*pad-b1-8*u;x.globalAlpha=1;U.btn(x,'dpole',X0+pad+b1/2,by,b1,bh,{label:s.low?'Друзі':'Поле',kind:'dark',fs:15.5,f:flip});U.btn(x,'dgo',X0+w-pad-b2/2,by,b2,bh,{label:'Ходімо!',icon:'play',kind:'gold',pulse:C.now-s.at>1500,f:go});x.restore();Scr.box={x:X0,y:Y0,w,h}}
 const pl=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'людина':a>1&&a<5&&(b<12||b>14)?'людини':'людей'};
 G.Druh=Dr})(globalThis.PID=globalThis.PID||{});

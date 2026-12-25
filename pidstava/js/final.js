@@ -52,6 +52,6 @@ F.draw=function(x){const g=geo(),t=F.t,calm=S.d.set.calm;x.save();x.translate(fx
  // корона злітає з трону й знаходить собі голову
  if(t<=CROWN){const c0=[g.x,g.y-g.ts*1.62],c1=spot(g,CW),k=clamp((t-FALL)/(CROWN-FALL),0,1),a=lerp(c0[0],c1[0],k),b=lerp(c0[1],c1[1]-.62*g.s,k)-Math.sin(k*Math.PI)*g.s*1.4;x.save();x.translate(a,Math.max(V.sa.t+g.s*.3,b)-(t>UP&&t<FALL?Math.abs(Math.sin(t*.02))*3:0));x.rotate(k>0?k*TAU*2-.18*k:wob);x.scale(g.s*.7,g.s*.7);Art.blit(x,Art.crown());x.restore()}
  fx.draw(x);x.restore();
- const a=clamp((t-GO-300)/300,0,1)*clamp((END-t)/200,0,1);if(a>0){x.save();x.globalAlpha=a;x.translate(g.x,g.y+(V.land?2.75:4.1)*g.s);x.rotate(-.03);U.text(x,'Дорога далі',0,0,V.land?34:42,{w:900,c:'#ffd23e',st:INK,sw:.26});x.restore()}
+ const a=clamp((t-GO-300)/300,0,1)*clamp((END-t)/200,0,1);if(a>0){x.save();x.globalAlpha=a;x.translate(g.x,Math.min(g.y+(V.land?2.75:4.1)*g.s,g.H-Math.max(8,V.sa.b+6)-(V.land?24:30)*V.u));x.rotate(-.03);U.text(x,'Дорога далі',0,0,V.land?34:42,{w:900,c:'#ffd23e',st:INK,sw:.26});x.restore()}
  U.hit('fin',0,0,g.W,g.H,F.done,{quiet:1,exact:1})};
 G.Final=F})(globalThis.PID=globalThis.PID||{});

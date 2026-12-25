@@ -11,7 +11,7 @@ const SECOND={...f([[0,4,0],[6,6,0],[6,2,0],[3,2,1],[2,5,1]]),taps:1};
 const D={
  sorry:{L:f([[1,5,0],[5,6,0],[2,2,1],[5,3,1]]),x:0,h:'Свій збив свого',s:'Якщо найближчий лицар того самого кольору, він збиває свого. Мстити нікому, стрілянина спиняється, а хід витрачено.'},
  stray:{L:f([[0,2,0],[6,6,0],[3,3,1],[0,8,1],[0,5,2],[6,2,2]]),x:1,h:'Хто на дорозі',s:'Стріла влучає в першого, хто стоїть на дорозі. Далі мстить уже його колір. А крізь тебе стріли пролітають.'},
- w:{L:f([[0,7,0],[5,5,0],[0,5,1],[4,4,1]],[[4,6],[2,5]]),x:0,h:'Стіна',s:'Стіна спиняє стріли, як і камінь чи копиця. Хто за нею, той тебе не бачить і не стріляє.'},
+ w:{L:f([[0,7,0],[5,5,0],[0,5,1],[4,4,1]],[[4,6],[2,5]]),x:0,h:'Стіна',s:'Стіна спиняє стріли. Хто за нею, той тебе не бачить і не стріляє.'},
  B:{L:f([[2,6,0],[4,3,1],[1,7,1],[6,3,1],[6,5,0],[5,4,-1,'B']]),x:0,h:'Бочка',s:'Стріла влучила в бочку, і вона вибухає. Падають усі, хто стоїть поруч.'},
  S:{L:f([[6,6,0,'S'],[5,3,0],[1,3,1],[0,6,1]]),x:0,h:'Щит',s:'Перша стріла збиває лише щит, і лицар сам стріляє у відповідь. Друга стріла вже звалить.'},
  K:{L:f([[0,8,0,'K',2],[6,7,0],[6,3,0],[0,5,1],[0,2,1],[3,4,1]]),x:1,h:'Король',s:'З королем не поміняєшся. Скільки над ним корон, стільки треба влучань. Свої в нього не ціляться, хіба він стоїть на дорозі. Упав король, і це перемога.'},
@@ -46,13 +46,13 @@ const MAIN=[
 const Sc={on:false,steps:[],i:0,cur:null,alt:null,wait:false,t:0,tries:0,kind:'',D,MAIN,TRICK};
 const c=()=>Sc.alt||Sc.cur||{};
 function show(q){Sc.cur=q;Sc.alt=null;Sc.t=0;Sc.wait=!!(q.at&&q.at[1]);Sc.a=0}
-function load(q){Sc.n=(Sc.n||0)+1;P.losses0=0;P.start(q.L,9000+(Sc.n%5));Sc.ev=null;G.Scr.sheet=null}
+function load(q){Sc.n=(Sc.n||0)+1;P.losses0=0;P.start(q.L,9001+(Sc.n%5));Sc.ev=null;G.Scr.sheet=null}
 function go(i){Sc.i=i;const q=Sc.steps[i];if(!q){finish();return}Sc.wait=false;if(q.L&&!q.at)load(q);if(!q.at)show(q);else{Sc.cur={...Sc.cur,want:'none',m:[]};Sc.alt=null}}
 Sc.next=function(){if(!Sc.on||Sc.over)return;const q=Sc.cur;if(q&&q.key)seen(q.key);go(Sc.i+1)};
 const seen=k=>{S.d.seen['i'+k]=1;S.save()};
 function run(steps,then,kind){Sc.on=true;Sc.over=false;Sc.steps=steps;Sc.then=then;Sc.kind=kind;Sc.cur=null;Sc.tries=0;G.Scr.at='play';G.Scr.sheet=null;G.Scr.camp=null;G.Scr.title=null;G.Scr.teach=null;G.Learn.cur=null;go(0)}
 function finish(){if(Sc.over)return;Sc.over=true;if(Sc.kind==='main'){S.d.seen.school=1;if(Sc.i>1)S.d.seen.hold=1}for(const q of Sc.steps)if(q.key)S.d.seen['i'+q.key]=1;S.save();G.Scr.sheet=null;G.Scr.go(()=>{Sc.on=false;Sc.cur=null;Sc.alt=null;Sc.then()},{x:V.w/2,y:V.h/2})}
-Sc.finish=finish;
+Sc.finish=finish;Sc.run=run;Sc.demo=k=>demo(k);
 // кому щойно показали історію, той уже знає, хто він
 Sc.start=(then,told)=>run(told?[{...MAIN[0],h:undefined,s:'Притисни цього лицаря й тримай.'},...MAIN.slice(1)]:MAIN,then,'main');
 const demo=k=>TRICK[k]?TRICK[k].map((q,i)=>({...q,key:i===TRICK[k].length-1?k:undefined})):[{L:D[k].L,h:D[k].h,s:D[k].s,auto:D[k].x,key:k,m:['piece'],go:'Зрозуміло'}];
@@ -91,8 +91,8 @@ function glow(x,r){const k=S.d.set.calm?0:Math.sin(G.ui.now*.007)*2,p=5+k,round=
 Sc.glow=glow;Sc.hud=()=>c();
 Sc.draw=function(x){const q=c(),u=V.u,land=V.land;if(!Sc.cur)return;const b=46*u,w=V.pw,pct=Sc.kind==='main';
  // верх: пропустити й лік кроків
- x.font=G.font(15*u,700);const sk=Sc.kind==='main'||q.auto===undefined?'Пропустити':'';if(sk){const sw=x.measureText(sk).width;U.text(x,sk,V.px+4,V.headY,15,{al:'left',w:700,c:'#cfc3f0',st:'rgba(20,12,40,.6)',sw:.2});U.hit('skip',V.px-4,V.headY-22,sw+18,44,()=>Sc.kind==='main'?G.Scr.open({k:'skip'}):finish())}
- if(pct){const n=Sc.steps.length;U.text(x,(Math.min(n,Sc.i+1))+' з '+n,V.px+w-4,V.headY,15,{al:'right',w:700,c:'#cfc3f0',st:'rgba(20,12,40,.6)',sw:.2})}
+ x.font=G.font(15*u,700);const sk=!G.Menu.replay()&&(Sc.kind==='main'||q.auto===undefined)?'Пропустити':'';if(sk){const sw=x.measureText(sk).width;U.text(x,sk,V.px+w-4,V.headY,15,{al:'right',w:700,c:'#cfc3f0',st:'rgba(20,12,40,.6)',sw:.2});U.hit('skip',V.px+w-sw-14,V.headY-22,sw+18,44,()=>Sc.kind==='main'&&!Sc.brief()?G.Scr.open({k:'skip'}):finish())}
+ if(pct){const n=Sc.steps.length;U.text(x,(Math.min(n,Sc.i+1))+' з '+n,land?V.px+4:G.Menu.edge(),V.headY,15,{al:'left',w:700,c:'#cfc3f0',st:'rgba(20,12,40,.6)',sw:.2})}
  // низ: кнопки, про які йдеться
  const fy=land?V.h-V.sa.b-14-b/2:V.footY,l=land?V.px+b/2+2:V.px+b/2+2;const lx=land?V.px+w-b/2-2:V.px+w-b/2-2,side=q.undo;
  if(q.undo)U.btn(x,'undo',V.px+w/2,fy,Math.min(230*u,w-8),50*u,{icon:'back',label:'Поверни хід',kind:'gold',pulse:1,dis:q.want!=='undo'||P.busy&&!P.over,f:undo});
@@ -108,13 +108,13 @@ const RULES=['Ти блазень. Усі лицарі ціляться в те�
 const NM={sv:['Свисток','Раз за рівень сам вибираєш, хто вистрілить першим.'],ob:['Обмін','Раз за рівень міняєш місцями двох лицарів. Ходу не забирає.']};
 Sc.known=()=>ORDER.concat('sv','ob','twant','tgate','twalk','tdawn').filter(k=>S.d.seen['i'+k]);
 function pic(x,k,a,b,s){x.save();x.translate(a,b);if(k==='sv'||k==='ob'||k[1]&&k[0]==='t'){x.fillStyle=k[0]==='t'?'#5a3f9e':'#ff4f93';x.strokeStyle=INK;x.lineWidth=3;x.beginPath();x.arc(0,0,s*.42,0,TAU);x.stroke();x.fill();if(k==='twant'){x.scale(s*1.3,s*1.3);G.heart(x,.2)}else if(k==='tdawn')G.Druh.icon(x,'moon',0,0,s*.24,'#ffe07a');else U.icon(x,{sv:'whistle',ob:'trade',tgate:'lock',twalk:'next'}[k],0,0,s*.22)}else if(k==='w'){x.scale(s*.8,s*.8);Art.blit(x,Art.wall(0))}else if(k==='sorry'||k==='stray'){for(const d of[-1,1]){x.save();x.translate(d*s*.24,s*.05);x.scale(s*.6,s*.6);Art.blit(x,Art.unit('',k==='stray'&&d>0?1:0));Art.eyes(x,'',-d*.8,.1,k==='stray'&&d>0?'wide':'sorry',false);x.restore()}}else if(k==='F'){x.scale(s*.85,s*.85);Art.blit(x,Art.unit('F',0));x.translate(0,-.2);G.Oblychchya.head(x,3,0,{mood:'sad'})}else{const z={x:0,y:0};x.scale(s*.85,s*.85);x.translate(0,.1);Art.blit(x,Art.unit('SAZ'.includes(k)||k==='love'?'':k,k==='B'||k==='M'?-1:0));if(k!=='B'){x.save();if(k==='H'){x.translate(-.07,-.24);x.scale(.86,.86)}Art.eyes(x,k==='love'||'SAZ'.includes(k)?'':k,0,.2,'',k==='Z');x.restore()}if(k==='S'){x.translate(-.1,.15);Art.blit(x,Art.shield(0))}if(k==='Z')Art.blit(x,Art.cap());if(k==='A'){x.translate(0,.11);Art.xbow(x,.5,.3,0,true)}if(k==='love'){x.translate(.35,-.33);G.heart(x,.14)}}x.restore()}
-Sc.help=function(x,s,w0,back){const u=V.u,land=V.land,w=Math.min(V.w-20,land?620*u:380*u),h=Math.min(V.h-20-V.sa.t-V.sa.b,land?V.h-16:600*u),cx=V.w/2,y=V.sa.t+(V.h-V.sa.t-V.sa.b-h)/2,L=cx-w/2;U.panel(x,L,y,w,h,22);U.hit('pan',L,y,w,h,()=>{},{quiet:1,exact:1});
- const ks=Sc.known(),bot=y+h-(land?58:118)*u,top=y+50*u,rowH=(land?56:84)*u,per=Math.max(1,Math.floor((bot-top)/rowH)),pages=1+Math.ceil(ks.length/per);s.pg=clamp(s.pg||0,0,pages-1);U.text(x,s.pg?'Хто є хто':'Як грати',L+20*u,y+28*u,21,{al:'left',w:800,c:'#ffe07a'});U.btn(x,'mx',L+w-28*u,y+28*u,38*u,38*u,{icon:'close',kind:'ghost',flat:1,r:19*u,f:back});
+Sc.help=function(x,s,w0,back){const u=V.u,land=V.land,t0=V.sa.t+(land?8:57*u),w=Math.min(V.w-(land?124*u:16),land?620*u:380*u),h=Math.min(V.h-t0-V.sa.b-10,land?430*u:600*u),cx=V.w/2,y=t0+(V.h-t0-V.sa.b-8-h)/2,L=cx-w/2;U.panel(x,L,y,w,h,22);U.hit('pan',L,y,w,h,()=>{},{quiet:1,exact:1});
+ const ks=Sc.known(),bot=y+h-(land?58:118)*u,top=y+50*u,rowH=(land?56:84)*u,per=Math.max(1,Math.floor((bot-top)/rowH)),pages=1+Math.ceil(ks.length/per);s.pg=clamp(s.pg||0,0,pages-1);U.text(x,s.pg?'Хто є хто':'Як грати',L+20*u,y+28*u,21,{al:'left',w:800,c:'#ffe07a'});
  if(!s.pg){let f=16;const rw=(r,z,o)=>Math.max(land?19*u:22*u,U.wrap(x,r,0,0,z,w-66*u,{dry:1,w:600})),hh=z=>RULES.reduce((a,r)=>a+rw(r,z)+(land?3:7)*u,0);while(hh(f)>bot-top&&f>12)f-=.5;let b=top;RULES.forEach((r,i)=>{U.wrap(x,r,L+50*u,b,f,w-66*u,{al:'left',w:600});const q=rw(r,f);x.fillStyle='#ffd23e';x.beginPath();x.arc(L+28*u,b+f*u*.66,(land?8.5:11)*u,0,TAU);x.fill();U.text(x,String(i+1),L+28*u,b+f*u*.7,land?11:13,{w:800,c:INK});b+=q+(land?3:7)*u});s.fit=b<=bot+4}
- else ks.slice((s.pg-1)*per,s.pg*per).forEach((k,i)=>{const b=top+i*rowH,q=D[k]||{h:NM[k][0],s:NM[k][1]},tw=w-74*u;pic(x,k,L+34*u,b+rowH*.5,48*u);let f=land?14:15;while(U.wrap(x,q.s,0,0,f,tw,{dry:1,w:600})>rowH-24*u&&f>11.5)f-=.5;U.text(x,q.h,L+62*u,b+11*u,15.5,{al:'left',w:800,c:'#ffb3d2'});U.wrap(x,q.s,L+62*u,b+20*u,f,tw,{al:'left',w:600});U.hit('kn'+k,L+8,b,w-16,rowH,()=>Sc.demos([k],Sc.back()))});
+ else ks.slice((s.pg-1)*per,s.pg*per).forEach((k,i)=>{const b=top+i*rowH,q=D[k]||{h:NM[k][0],s:NM[k][1]},tw=w-74*u;pic(x,k,L+34*u,b+rowH*.5,48*u);let f=land?14:15;const sb=q.b||q.s;while(U.wrap(x,sb,0,0,f,tw,{dry:1,w:600})>rowH-24*u&&f>11.5)f-=.5;U.text(x,q.h,L+62*u,b+11*u,15.5,{al:'left',w:800,c:'#ffb3d2'});U.wrap(x,sb,L+62*u,b+20*u,f,tw,{al:'left',w:600});U.hit('kn'+k,L+8,b,w-16,rowH,()=>Sc.demos([k],Sc.back()))});
  const fy=y+h-(land?32:34)*u,by=land?fy:fy-52*u;const bh=44*u,re=()=>Sc.start(Sc.back());
  if(land){U.btn(x,'h1',L+w*.3,fy,w*.44,38*u,{label:'Пройти навчання знову',icon:'again',kind:'dark',fs:14,f:re})}else U.btn(x,'h1',cx,by,w-32*u,bh,{label:'Пройти навчання знову',icon:'again',kind:'dark',fs:15.5,f:re});
- if(pages>1){const ax=land?L+w*.68:cx,g=land?64*u:92*u;if(s.pg>0)U.btn(x,'h2',land?ax:cx-w*.25,fy,land?80*u:w*.42,(land?38:40)*u,{label:'Назад',fs:14.5,kind:'dark',f:()=>s.pg--});if(s.pg<pages-1)U.btn(x,'h3',land?ax+90*u:s.pg?cx+w*.25:cx,fy,land?80*u:s.pg?w*.42:w-32*u,(land?38:40)*u,{label:s.pg?'Далі':'Фігури',fs:14.5,kind:'gold',f:()=>s.pg++})}};
+ if(pages>1){const ax=land?L+w*.68:cx,g=land?64*u:92*u;if(s.pg>0)U.btn(x,'h2',land?ax:cx-w*.25,fy,land?80*u:w*.42,(land?38:40)*u,{label:s.pg>1?'Попередні':'Правила',fs:14.5,kind:'dark',f:()=>s.pg--});if(s.pg<pages-1)U.btn(x,'h3',land?ax+90*u:s.pg?cx+w*.25:cx,fy,land?80*u:s.pg?w*.42:w-32*u,(land?38:40)*u,{label:s.pg?'Наступні':'Фігури',fs:14.5,kind:'gold',f:()=>s.pg++})}};
 // після перегляду вертаємось туди, де були; незакінчене поле лежить у збереженні
 Sc.back=function(){const at=G.Scr.at,id=P.id,en=G.endless,g=S.d.game;if(Sc.on)return Sc.then;return()=>{if(at==='map'||at==='camp'){G.Scr.at='map';G.Scr.scroll=null}else if(en)G.Scr.road(g&&g.e?g:null);else G.Scr.play(id,g&&!g.e&&g.l===id?g:null)}};
 G.School=Sc})(globalThis.PID=globalThis.PID||{});
