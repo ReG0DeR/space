@@ -1,4 +1,4 @@
-// Мапа «Кордону»: світ, сусіди, сила, що взято. Жодного малювання, тож те саме рахує і сторінка, і перевірка в Node.
+/*СТРІЛКИ*/// Мапа «Кордону»: світ, сусіди, сила, що взято. Жодного малювання, тож те саме рахує і сторінка, і перевірка в Node.
 // Сусід це прості дані: {id,x,y,n ім'я,p людей,lv вміння бота,own [ремесла],vd вдача,v вигляд,kr корона}. Живий гравець стане на те саме місце через put(id,дані).
 (function(G){
 'use strict';
@@ -84,6 +84,6 @@ const DIM=130;let cur=null;
 // підмога на один бій: караван привів, у бою згоріла
 const me=()=>S.p+S.pom;const dar=n=>{S.pom=Math.min(1e4,S.pom+Math.max(0,n|0));save();return S.pom};
 const hatky=s=>{const m=s.own[0],o=KD.filter(k=>k!==m),b=s.own[1]||o[(h2(s.i,s.j,51)*o.length)|0];return S.took.length<1?['koni','koni']:S.took.length<2?['hata','koni']:S.took.length<3?['koni','zuby']:[b,m]};
-const bii=id=>{const s=get(id||cur||next());if(!s||s.me)return null;const f=force(s),m=me(),r=f/m,q=cl(r<1.4?r:1.4+(r-1.4)*.75,.45,2.6);return{id:s.id,n:s.n,lv:s.lv,hard:Math.max(0,Math.round(s.lv)),dim:[DIM,Math.round(DIM*q)],kl:[m/DIM,f/Math.round(DIM*q)],own:KD.filter(k=>S.own[k]),rivni:Object.assign({},S.own),hatky:hatky(s),ln:[1,1+.22*cl(r-1.15,0,1.4)],foe:s.own.slice(),vd:s.vd,sk:s.sk,mis:s.mis,v:s.v,seed:1+((h2(s.i,s.j,40)*1e6)|0)+S.n*97}};
+const bii=id=>{const s=get(id||cur||next());if(!s||s.me)return null;const f=force(s),m=me(),r=f/m,q0=cl(r<1.4?r:1.4+(r-1.4)*.75,.45,2.6),q=q0<1?1-(1-q0)*(1-(G.SMQ===undefined?.55:G.SMQ)*cl((S.n-2)/6,0,1)):q0;return{id:s.id,n:s.n,lv:s.lv,hard:Math.max(0,Math.round(s.lv)),dim:[DIM,Math.round(DIM*q)],kl:[m/DIM,f/Math.round(DIM*q)],own:KD.filter(k=>S.own[k]),rivni:Object.assign({},S.own),hatky:hatky(s),ln:[1,1+.22*cl(r-1.15,0,1.4)],foe:s.own.slice(),vd:s.vd,sk:s.sk,mis:s.mis,v:s.v,seed:1+((h2(s.i,s.j,40)*1e6)|0)+S.n*97}};
 G.MD={KEY,KD,VD,KRAI,krai,DX,DY,P0,h2,vn,site,get,put,inBox,lord,own,load,save,force,gain,take,lose,land,setEdge,near,front,next,toward,bii,me,dar,vtik(id,l){if(id?S.vtik&&S.vtik.id===id:!S.vtik)return;if(id)S.vtik={id,l};else delete S.vtik;save()},wipe(){S=fresh();mine.clear();stamp++},get S(){return S},get stamp(){return stamp},get edge(){return edge},get cur(){return cur},set cur(v){cur=v}}
 })(typeof globalThis!=='undefined'?globalThis:window);

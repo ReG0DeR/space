@@ -1,4 +1,4 @@
-// Що дає хатка і яка вдача в сусіда: показує сама гра, без слів. Від хатки до місця удару тягнеться дуга, над ударом вискакує та сама хатка.
+/*СТРІЛКИ*/// Що дає хатка і яка вдача в сусіда: показує сама гра, без слів. Від хатки до місця удару тягнеться дуга, над ударом вискакує та сама хатка.
 // Перший удар кожної хатки (моєї, а потім сусідської) раз за всю гру йде сповільнено й під світлом. Ватажок робить своє, і над ним знак його вдачі, той самий, що на мапі.
 // Правил бою не чіпає. Що вже показано, лежить у збереженні (D.pz). Кличуть: hra.js (podiia, povil), vyd.js (mal).
 (function(G){
@@ -8,13 +8,13 @@ let L=[],B0=null,vd=null,DD=null,zb=0;
 const novyi=B=>{if(B0!==B){B0=B;L=[];vd=null}};
 // мене ріжуть: сусід уже тягне розріз, замахнувся, або червоний знак видно. Тоді ніякого показу, він дочекається іншого удару
 // я ріжу: наказ уже пішов або палець біля обіцяної шийки. Теж не час для показу
-const rizhu=(B,S)=>{const I=B.inp[0],n=S&&S.nk1;if(B.rk&&B.rk[0])return true;if(!n||!(n.al>.05)||!I||!I.on)return false;const u=n.bx-n.ax,v=n.by-n.ay,k=cl(((I.x-n.ax)*u+(I.y-n.ay)*v)/(u*u+v*v||1),0,1);return Math.hypot(n.ax+u*k-I.x,n.ay+v*k-I.y)<6.5};
+const rizhu=(B,S)=>{if(B.ar&&B.ar[0])return!!(B.rk&&B.rk[0]);const I=B.inp[0],n=S&&S.nk1;if(B.rk&&B.rk[0])return true;if(!n||!(n.al>.05)||!I||!I.on)return false;const u=n.bx-n.ax,v=n.by-n.ay,k=cl(((I.x-n.ax)*u+(I.y-n.ay)*v)/(u*u+v*v||1),0,1);return Math.hypot(n.ax+u*k-I.x,n.ay+v*k-I.y)<6.5};
 const bida=(B,S)=>!!(rizhu(B,S)||B.rk&&B.rk[1]||B.zamah&&B.zamah.s===1||S&&S.nk0&&S.nk0.al>.05);
 const kin=(o,ok)=>{if(!o.pe||o.zr)return;o.zr=1;if(ok&&DD){DD.pz=(DD.pz|0)|o.b;zb=1}};
 // S, D: бій і збереження з hra.js. Каже true, коли збереження змінилось
 function podiia(e,B,S,D){novyi(B);DD=D;const z=zb;zb=0;return pod(e,B,S,D)||!!z}
 function pod(e,B,S,D){
- if(e.k==='pryk'){const c=B.pryk.find(c=>c.v===e.v&&c.s===e.s&&c.t<.1);if(!c)return;const b=BIT[e.kd]<<(e.s?3:0),pe=!(D.pz&b)&&B.live&&!L.some(o=>o.pe&&!o.zr)&&!bida(B,S);L.push({c,v:e.v,s:e.s,k:e.kd,t:0,pe,b,x:0,y:0,hit:null});if(L.length>8)L.shift();return}
+ if(e.k==='pryk'){const c=B.pryk.find(c=>c.v===e.v&&c.s===e.s&&c.t<.1);if(!c)return;const b=BIT[e.kd]<<(e.s?3:0),pe=!(D.pz&b)&&B.live&&!L.some(o=>o.pe&&!o.zr)&&!bida(B,S);if(!pe&&e.s===0&&B.ar&&B.ar[0])return;L.push({c,v:e.v,s:e.s,k:e.kd,t:0,pe,b,x:0,y:0,hit:null});if(L.length>8)L.shift();return}
  if(e.k==='strily'||e.k==='vybuh'||e.k==='buc'){const k=e.k==='strily'?'hata':e.k==='buc'?'koni':'zuby';if(!(e.n>0)&&k!=='koni')return;for(let i=L.length-1;i>=0;i--){const o=L[i];if(o.s===e.s&&o.k===k){if(!o.hit)o.hit={x:e.x,y:e.y,t:0};break}}return}
  if(e.k==='zhest'&&B.vd)vd={t:0,T:Math.max(1.3,e.t+.4)}}
 // перший удар: час тече повільніше, але недовго; палець увесь час слухається
@@ -31,7 +31,7 @@ const pop=q=>q<.16?.3+q/.16*.88:q<.26?1.18-(q-.16)*1.8:1;
 function kruh(x,g,a,b,r,al,bg,ob){const c=g.c;g.mk4(a-r-c,b-r-c,r*2+c*2,r*2.5+c*2);x.globalAlpha=al;x.beginPath();x.arc(a,b,r,0,TAU);x.moveTo(a-r*.35,b+r*.85);x.lineTo(a,b+r*1.42);x.lineTo(a+r*.35,b+r*.85);x.lineWidth=c*1.05;x.strokeStyle=INK;x.lineJoin='round';x.stroke();x.fillStyle=ob;x.fill();x.beginPath();x.arc(a,b,r-c*.42,0,TAU);x.fillStyle=bg;x.fill()}
 // g: {c,X,Y,W,H,mk4,putk,col,sl} з vyd.js; x у точках екрана
 function mal(x,g,B,S,dt,t){novyi(B);const c=g.c,X=g.X,Y=g.Y;
- for(const o of L){o.t+=dt;const p=o.c,l=!p.end&&B.pryk.includes(p);if(l){let q;if(o.k==='zuby'&&p.T)q=[p.a,p.b];else if(o.k==='hata'&&p.z)q=[p.a,p.b];else if(o.k==='koni'&&p.st>=2)q=null;else{const z=B.cil(o.s,{x:p.x,y:p.y,c:p.c});q=o.k==='koni'?[z[0]+z[2]*7,z[1]+z[3]*7]:[z[0]+z[2]*z[4],z[1]+z[3]*z[4]]}
+ for(const o of L){o.t+=dt;const p=o.c,l=!p.end&&B.pryk.includes(p);if(l){let q;if(o.k==='zuby'&&p.T)q=[p.a,p.b];else if(o.k==='hata'&&p.z)q=[p.a,p.b];else if(o.k==='koni'&&p.st>=2)q=null;else{const z=B.cil(o.s,{x:p.x,y:p.y,c:p.c,fix:p.fix});q=o.k==='koni'?[z[0]+z[2]*7,z[1]+z[3]*7]:[z[0]+z[2]*z[4],z[1]+z[3]*z[4]]}
    if(q){if(!o.n){o.x=q[0];o.y=q[1];o.n=1}const z=1-Math.exp(-dt*16);o.x+=(q[0]-o.x)*z;o.y+=(q[1]-o.y)*z}}
   if(l&&!(o.hit&&o.k!=='hata'))o.al=Math.min(1,(o.al||0)+dt*9);else o.al=Math.max(0,(o.al||0)-dt*5);if(o.hit)o.hit.t+=dt;o.dead=!l&&o.al<=0&&!(o.hit&&o.hit.t<1.5)||o.t>8}
  L=L.filter(o=>!o.dead);if(B.over){vd=null;return}

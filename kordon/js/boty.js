@@ -1,10 +1,10 @@
-// Боти: грають тим самим пальцем, що й людина, з будь-якого боку. Складність у голові: як швидко бачить, як влучає, як вибирає мить.
+/*СТРІЛКИ*/// Боти: грають тим самим пальцем, що й людина, з будь-якого боку. Складність у голові: як швидко бачить, як влучає, як вибирає мить.
 // Людей і сили в них стільки ж. Характер = набір звичок (P), складність = GOLOVA.
 (function(G){
 'use strict';
 const W=G.BW,H2=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v;
 // re: за скільки секунд помічає; mim: на скільки клітинок маже; pau: пауза між рухами; hv: швидкість пальця, клітинок за секунду; duma: наскільки добре вибирає (0 навмання); znak: скільки ватажок стоїть, поки вдарить; oko: чи помітить шийку; zhad: наскільки жадібно чекає більшого; stoj: у скільки разів легше помічає, коли твій палець не рухається
-const GOLOVA=[{re:1.5,mim:3,pau:2.4,hv:11,duma:.1,znak:1,oko:.22,zhad:1.8,stoj:4,zamah:.95},{re:.7,mim:1.5,pau:.95,hv:18,duma:.6,znak:.55,oko:.6,zhad:1.25,stoj:1.6,zamah:.65},{re:.27,mim:.5,pau:.3,hv:28,duma:1,znak:.25,oko:1,zhad:1,zamah:.4}];
+const GOLOVA=[{re:1.5,mim:3,pau:2.4,hv:11,duma:.1,znak:1,oko:.22,zhad:1.8,stoj:4,zamah:.95},{re:.7,mim:1.5,pau:.95,hv:18,duma:.6,znak:.55,oko:.6,zhad:1.25,stoj:1.6,zamah:.65},{re:.27,mim:.5,pau:.3,hv:28,duma:1,znak:.25,oko:1,zhad:1,zamah:.4},{re:.16,mim:.35,pau:.06,hv:40,duma:1,znak:.12,oko:1,zhad:.8,zamah:.3}];
 // звички: [найменше, найбільше]
 const MEZHI={riz:[5,24],   // скільки людей має бути в язику, щоб різати
  tysk:[0,1],trym:[0,1],inde:[0,1], // коли той тисне: чекати, відбивати на місці чи бити в інший кінець
@@ -29,7 +29,17 @@ class Bot{
  inshyi(v){const x=v.hf?v.hf.x:this.x;return x<20?29+this.R()*7:4+this.R()*7}
  mm(){return(this.R()+this.R()-1)*this.g.mim}
  // рух: точки, крізь які веде палець, і скільки тримати в кінці
- do(k,pts,hold){this.vdacha(k);this.a={k,p:pts.map((q,i)=>[cl(q[0]+(i?this.mm():this.mm()*.5),0,W),q[1]+(i?this.mm():this.mm()*.5)]),i:1,h:hold};const p=this.a.p[0],I=this.b.inp[this.s];this.st=k;this.x=p[0];this.y=p[1];I.on=true;I.nw=1;this.put()}
+ do(k,pts,hold){this.vdacha(k);this.a={k,p:pts.map((q,i)=>[cl(q[0]+(i?this.mm():this.mm()*.5),0,W),q[1]+(i?this.mm():this.mm()*.5)]),i:1,h:hold};const p=this.a.p[0],I=this.b.inp[this.s];this.st=k;this.x=p[0];this.y=p[1];I.on=true;I.nw=1;this.put();this.str(k)}
+ // удар лишає на землі стрілку, як і в людини; решту (різати, стояти, відводити) робить рукою
+ str(k){const b=this.b,A=b.ar&&b.ar[this.s];if(!A)return;if(k==='lize'||k==='dobyv'||k==='obm'){const f=y=>this.s?b.H-y:y,m=this.P.mur?b.H/2-.5:0;b.nova(this.s,this.a.p.map(q=>[q[0],f(Math.max(m,q[1]))]),{w:k==='dobyv'?2:1});const Z=b.zhyvi(this.s),n=k==='obm'||this.g.duma>.8?this.g.pau<.2?3:2:1;while(Z.length>n)b.kinec(Z.shift(),'zmina');
+  // стрілка веде людей сама, тож рука вільна раніше: розумніший сусід одразу береться до іншого
+  this.a.h*=1-(G.STRH===undefined?.6:G.STRH)*this.g.duma}else if(k!=='riz'&&k!=='riat')A.length=0}
+ // споруди: той самий наказ, що й у людини. Простіша голова довше не помічає, що готово, і гірше цілить
+ nakS(dt){const b=this.b,s=this.s;if(!b.nk||!b.ar[s])return;this.nt=(this.nt===undefined?1.5:this.nt)-dt;if(this.nt>0)return;this.nt=.25;for(const h of b.sela){if(h.o!==s||!(h.hot>=1)){if(h.o===s)h.gt=0;continue}h.gt=(h.gt||0)+.25;if(h.gt<this.g.re*1.6+.2)continue;let q=null,m=0;const E=b.m[1-s].filter(p=>!p.run);for(const p of E){if(H2(p.px-h.x,p.py-h.y)>24)continue;let c=0;for(const o of E)if(H2(o.px-p.px,o.py-p.py)<5)c++;c*=1-.5*(1-this.g.duma)*this.R();if(c>m){m=c;q=p}}if(!q||m<(h.gt>6?3:4+3*this.g.duma))continue;const z=this.g.mim*1.2;if(b.bij(s,h,cl(q.px+(this.R()-.5)*2*z,1,W-1),cl(q.py+(this.R()-.5)*2*z,1,b.H-1))){h.gt=0;this.nt=.6+this.g.pau*.4;return}}}
+ // чужий удар уже намічено, а я там товплюсь: розумніший устигає відвести
+ uhyl(){const b=this.b,s=this.s,A=b.ar&&b.ar[s];if(!A||!A.length)return false;for(const c of b.pryk){if(c.s===s||!(c.zm>0)||c.bk||c.zT-c.zm<this.g.re)continue;c.bk=1;if(this.R()>.55*this.g.duma)continue;const x=c.fix[0],y=c.fix[1];for(const a of b.zhyvi(s))if(H2(a.x-x,a.y-y)<c.r+1){b.kinec(a,'nazad');const g=s?-1:1;this.do('dodomu',[[a.x,s?b.H-a.y:a.y],[a.x,(s?b.H-a.y:a.y)+9]],.4);return true}}return false}
+ // стрілка завела людей у язик, і його вже душать: кличе додому, як і людина
+ varta(v,dt){const b=this.b,A=b.ar&&b.ar[this.s];if(!A||!A.length)return false;this.vr=(this.vr||0)-dt;if(this.vr>0||!v.mine||v.mine.n<8||v.mine.d>5.4+1.1*this.g.duma+(this.g.pau<.2?1.4:0)||v.hz.n<10)return false;this.vr=.5;if(this.R()>(this.P.riat*.6+.35)*this.g.duma)return false;const x=(v.mine.ax+v.mine.bx)/2,y=(v.mine.ay+v.mine.by)/2;for(const a of b.zhyvi(this.s))if(Math.abs(a.x-x)<9)b.kinec(a,'nazad');this.do('dodomu',[[x,y-4],[x,y+9]],.45);return true}
  put(){if(this.P.mur&&this.a&&this.a.k!=='riz'&&this.y<this.b.H/2-.5)this.y=this.b.H/2-.5;// Мур далі середини не йде ніколи
   const I=this.b.inp[this.s];I.x=cl(this.x,0,W);I.y=cl(this.s?this.b.H-this.y:this.y,0,this.b.H)}
  // намір: ватажок рушає, тоді удар
@@ -52,7 +62,7 @@ class Bot{
    if((a.k==='lize'||a.k==='dobyv')&&v.mine&&v.mine.n>7&&v.mine.d<7.5&&v.hf&&!a.vd){a.vd=1;if(this.R()<P.riat*g.duma&&this.save(v))return;if(this.R()<P.vidv*g.duma){this.off();return}}
    if(q){const d=H2(q[0]-this.x,q[1]-this.y),m=g.hv*(a.k==='riz'?1:.75)*dt;if(d<=m){this.x=q[0];this.y=q[1];a.i++}else{this.x+=(q[0]-this.x)/d*m;this.y+=(q[1]-this.y)/d*m}this.put()}
    else{a.h-=dt;if(a.h<=0){if(a.nx){const n=a.nx;this.off(.12);this.nx=n}else this.off()}}return}
-  if(this.w>0&&!this.nx){if(v.his&&v.his.n>=P.riz&&this.w<g.pau*.5+P.terp)this.cut(v);return}
+  this.nakS(dt);if(this.uhyl()||this.varta(v,dt))return;if(this.w>0&&!this.nx){if(v.his&&v.his.n>=P.riz&&this.w<g.pau*.5+P.terp)this.cut(v);return}
   this.pick(v)}
  cut(v){const k=v.his,g=this.g;if(!k||k.d>9||k.area<30||this.b.t<(this.sl||0))return false;if(k.n<P0(this.P.riz,v)*g.zhad&&!(k.n>3&&v.near))return false;
   // не кожну шийку помічає
