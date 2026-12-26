@@ -17,7 +17,9 @@ let J=null;
 // хатки біля замку: узяв другу кузню, списники йдуть частіше. У дужчого сусіда хатки теж старші
 const riven=J=>{const n=Math.max(1,Math.min(4,1+(J.lv||0)*.5)),r={};for(const k of J.jogo||[])r[k]=n;return r};
 // голова сусіда: виграв з повним замком двічі поспіль, і він уже думає швидше, чотири рази, і ще; виграв ледь-ледь, нічого не міняється; програв, і наступний на щабель простіший. Людей не додаю
-const holova=k=>Math.max(0,Math.min(2,(k===undefined?1:k)+(D.ws>=8?2:D.ws>=4?1:0)-(D.ls?1:0)));
+// перші шість боїв голова в усіх проста, далі розумнішає потроху, без стіни; хто виграє впевнено, для того швидше
+const stelia=(n,ws)=>n<6?0:(n-5)*.17+(ws>=6?.4:0);
+const holova=k=>Math.max(0,Math.min(2,(k===undefined?1:k)+(D.ws>=8?2:D.ws>=4?1:0)-(D.ls?.7:0),stelia(D.n,D.ws)));
 function start(o){if(o!==undefined)J=o;const w=innerWidth,h=innerHeight,H=V.lenFor(w,h),first=!D.n&&!(J&&J.lv>=0),own=J&&J.my||D.own;const lv=J&&J.lv!==undefined?J.lv:first?-1:Math.max(-.6,Math.min(6,(D.w-1.5)*.5)-Math.min(3,D.ls)*.5);
  const l3=J&&J.zamok!==undefined?J.zamok:Math.min(3,D.w),dx=6.9+l3*1.15;B=G.B=new G.Bii({H,op:w>h?[[-7.2-l3*.35,0],[8.6+l3*.2,0],[-6.6-l3*.3,-8]]:[[-dx,-.6],[dx,-.6],[-dx,5]],op2:w>h?[[-7.2,0],[8.6,0],[-6.6,7.5]]:0,easy:first,own,own2:J&&J.jogo,riv:J&&J.rivni?[J.rivni,riven(J)]:0,n:J&&J.liudy,ln:J&&J.ln,kinds:J&&J.hatky,mis:J&&J.mis||G.MISC||'zyma',hard:J&&J.vd?0:Math.max(0,Math.round(lv)),seed:J&&J.seed||G.SEED||0});B.kl=J&&J.kl||[1,1];const nr=J&&J.vd&&G.NOROV&&G.NOROV[J.vd];U=nr?new G.Bot(B,1,nr.P,holova(J.sk)):new G.Susid(B,1,lv);V.clear();V.plan(B);
  S={t:0,bt:0,rate:1,snd:D.snd,lvl:l3,own:own.slice(),nozh:D.k<3,first,rv:0,hand:null,nk0:null,nk1:null,word:null,shake:0,vid:first?0:.6,stop:0,sr:sa('r'),st:sa('t')};

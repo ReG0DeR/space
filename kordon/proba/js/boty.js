@@ -15,8 +15,10 @@ const MEZHI={riz:[5,24],   // скільки людей має бути в яз�
  vidv:[0,1],riat:[0,1],   // відводить, коли його душать; рятує шийку
  dob:[10,90],terp:[0,1.6]};// коли йде добивати замок; терпіння між ударами
 const KEYS=Object.keys(MEZHI);
+// між простою головою й розумною є проміжні: 0, .3, 1.5 …
+const rozum=g=>{const i=Math.max(0,Math.min(GOLOVA.length-1,Math.floor(g))),a=GOLOVA[i],b=GOLOVA[Math.min(GOLOVA.length-1,i+1)],k=Math.min(1,Math.max(0,g-i)),o={};for(const n in a)o[n]=a[n]+(b[n]-a[n])*k;return o};
 class Bot{
- constructor(b,s,P,g=1){this.b=b;this.s=s;this.P=P;this.g=typeof g==='number'?GOLOVA[g]:g;this.buf=[];this.w=1+this.g.pau*.5;this.a=null;this.vt=0;let q=(b.seed*7+s*131+11)%2147483647;this.R=()=>{q=q*16807%2147483647;return(q-1)/2147483646};this.st='zhde'}
+ constructor(b,s,P,g=1){this.b=b;this.s=s;this.P=P;this.g=typeof g==='number'?rozum(g):g;this.buf=[];this.w=1+this.g.pau*.5;this.a=null;this.vt=0;let q=(b.seed*7+s*131+11)%2147483647;this.R=()=>{q=q*16807%2147483647;return(q-1)/2147483646};this.st='zhde'}
  // поле очима цього боку: своє внизу
  look(){const b=this.b,s=this.s,H=b.H,fy=s?y=>H-y:y=>y,L=b.L,nk=q=>{const k=b.neck[q];return k&&{ax:k.ax,ay:fy(k.ay),bx:k.bx,by:fy(k.by),d:k.d,n:k.n,area:k.area}},P=[];for(let u=1.5;u<L.len-1;u+=2.5){const p=b.at(L,u);P.push({x:p.x,y:fy(p.y),d:0})}
   for(const m of b.m[1-s])if(!m.run)for(const p of P)if(Math.abs(m.px-p.x)<4&&Math.abs(fy(m.py)-p.y)<4)p.d++;const f=b.foc[1-s],z=b.z[s],o=b.z[1-s];
