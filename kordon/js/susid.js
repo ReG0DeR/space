@@ -7,7 +7,7 @@ class Susid{constructor(b,s=1,lv=0){this.b=b;this.s=s;this.lv=lv;this.st='zhde';
  rnd(){this.r=(this.r*9301+.49297)%1;return this.r}
  // ватажок стає за лінією біля точки x,y, трохи в глиб своєї землі
  post(x,y,d=2.6){const b=this.b,g=b.gen,n=b.near(b.L,x,y),p=b.at(b.L,n.u),e=b.grad(p.x,p.y);g.tx=cl(p.x-e[0]*d,1.5,W-1.5);g.ty=cl(p.y-e[1]*d,1.5,b.H-1.5);return p}
- step(dt){const b=this.b,I=b.inp[1],g=b.gen,lv=this.lv,ez=lv<0;if(b.over){I.on=false;return}this.t+=dt;this.w-=dt;const hot=lv+Math.min(3,b.t/40);
+ step(dt){const b=this.b;b.bk[1]=.22;const I=b.inp[1],g=b.gen,lv=this.lv,ez=lv<0;if(b.over){I.on=false;return}this.t+=dt;this.w-=dt;const hot=lv+Math.min(3,b.t/40);
   if(g.cap>0){I.on=false;g.all=0;this.st='zhde';this.w=.35;this.seen=0;g.mad=1;return}
   // що глибше заліз, то більше люду за собою тягне: чекати вигідно, але страшно
   if(this.st==='lize')b.shb=Math.min(.82,b.shb+dt*.08);else b.shb=this.st==='vabank'?.86:this.st==='zustrich'?.74:this.st==='zhde'?.3:.6;
@@ -32,7 +32,11 @@ class Susid{constructor(b,s=1,lv=0){this.b=b;this.s=s;this.lv=lv;this.st='zhde';
      else if(this.nx==='zustrich'){const F=F0||{x:c[0],y:c[1]};I.x=F.x;I.y=F.y-1;this.way=[[F.x,F.y+9]];this.w=2.4;this.sp=5}
      else if(this.nx==='vabank'){this.way=[[c[2],c[3]]];this.w=8;this.sp=8}
      else{this.way=this.path.slice();this.w=this.len;this.sp=(g.mad?8.2:6.6)+hot*.2}}}
-  else{I.on=true;const T=this.way[0],d=H2(T[0]-I.x,T[1]-I.y),v=this.sp*dt;if(d>v){I.x+=(T[0]-I.x)/d*v;I.y+=(T[1]-I.y)/d*v}else if(this.way.length>1)this.way.shift();
+  else{I.on=true;
+   // б'ється лобом у юрбу й лише губить людей: відходить і шукає інше місце, а не до останнього
+   {const F=b.foc[1];if(F&&this.st!=='rizhe'){let a=0,d=0;for(const m of b.m[0])if(!m.run&&H2(m.px-F.x,m.py-F.y)<5)a++;for(const m of b.m[1])if(!m.run&&H2(m.px-F.x,m.py-F.y)<5)d++;this.lob=a>=8&&a>d*.7?(this.lob||0)+dt:Math.max(0,(this.lob||0)-dt);
+     if(this.lob>(ez?2.6:Math.max(.7,1.5-hot*.15))){this.lob=0;this.minaj=b.t+9;this.mx=F.x;this.w=0;this.more=1;g.all=0;if(this.st==='vabank')this.vb=b.t+16}}}
+   const T=this.way[0],d=H2(T[0]-I.x,T[1]-I.y),v=this.sp*dt;if(d>v){I.x+=(T[0]-I.x)/d*v;I.y+=(T[1]-I.y)/d*v}else if(this.way.length>1)this.way.shift();
    const F=b.foc[1];if(F&&this.st!=='rizhe'&&F.d>6.5){I.x+=(F.x-I.x)*dt*3.5;I.y+=(F.y-I.y)*dt*3.5}
    if(F&&this.st!=='riatuje'){const e=b.grad(F.x,F.y);g.tx=F.x-e[0]*2.8;g.ty=F.y-e[1]*2.8}
    if(F){const m=H2(F.x-(this.lx||0),F.y-(this.ly||0));this.lx=F.x;this.ly=F.y;this.stu=m<dt*.7?(this.stu||0)+dt:Math.max(0,(this.stu||0)-dt)}
@@ -51,7 +55,7 @@ class Susid{constructor(b,s=1,lv=0){this.b=b;this.s=s;this.lv=lv;this.st='zhde';
   let bp=null,q=1e9,dn=null,dy=0;for(let u=3;u<L.len-3;u+=2){const p=b.at(L,u);let d=0;for(const m of b.m[0])if(!m.run&&H2(m.px-p.x,m.py-p.y)<4)d++;if(d+R()*1.5<q){q=d;bp=p}if(p.y>dy){dy=p.y;dn=p}}
   if(bp)c.push({k:'dira',w:2,p:[[cl(bp.x+(R()-.5)*8,3,W-3),bp.y+8],[cl(bp.x+(R()-.5)*16,3,W-3),bp.y+15]],t:4.6});
   let av=0;for(let u=2;u<L.len;u+=2)av+=b.at(L,u).y;av/=L.len/2;if(dn&&dy>av+4)c.push({k:'vmyatyna',w:Math.min(9,(dy-av)*1.1)*(1+b.lost[1]*.4),p:[[dn.x,dy+7],[oz.x+(dn.x-oz.x)*.4,oz.y-2]],t:5});
-  for(const o of c){if(o.k===this.last)o.w*=.25;if(b.lost[1]&&Math.abs(o.p[0][0]-b.lx[1])<8)o.w*=.35}
+  for(const o of c){if(this.minaj>b.t){if(o.k==='zamok')o.w*=.1;if(Math.abs(o.p[0][0]-this.mx)<11)o.w*=.12;if(o.k==='dira')o.w*=2.5}if(o.k===this.last)o.w*=.25;if(b.lost[1]&&Math.abs(o.p[0][0]-b.lx[1])<8)o.w*=.35}
   // відрізали: наступного разу лізе ширше, шийку вже так просто не візьмеш
   this.wide=this.lv>=0&&R()<Math.min(.7,.12+b.lost[1]*.22+this.lv*.05);if(this.lv<0&&this.n===1)c.unshift({k:'zamok',w:99,p:[[oz.x+sd*7,b.H*.5+8],[oz.x+sd*5,oz.y-3]],t:7});
   let S=0;for(const o of c)S+=o.w;let r=R()*S,o=c[0];for(const z of c){r-=z.w;if(r<=0){o=z;break}}this.last=this.plan=o.k;this.path=o.p;this.len=o.t+R()*1.4;
