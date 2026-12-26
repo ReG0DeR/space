@@ -7,7 +7,9 @@ const TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,BIT={koni:1,hata:2,zuby:4},INK='#2
 let L=[],B0=null,vd=null,DD=null,zb=0;
 const novyi=B=>{if(B0!==B){B0=B;L=[];vd=null}};
 // мене ріжуть: сусід уже тягне розріз, замахнувся, або червоний знак видно. Тоді ніякого показу, він дочекається іншого удару
-const bida=(B,S)=>!!(B.rk&&B.rk[1]||B.zamah&&B.zamah.s===1||S&&S.nk0&&S.nk0.al>.05);
+// я ріжу: наказ уже пішов або палець біля обіцяної шийки. Теж не час для показу
+const rizhu=(B,S)=>{const I=B.inp[0],n=S&&S.nk1;if(B.rk&&B.rk[0])return true;if(!n||!(n.al>.05)||!I||!I.on)return false;const u=n.bx-n.ax,v=n.by-n.ay,k=cl(((I.x-n.ax)*u+(I.y-n.ay)*v)/(u*u+v*v||1),0,1);return Math.hypot(n.ax+u*k-I.x,n.ay+v*k-I.y)<6.5};
+const bida=(B,S)=>!!(rizhu(B,S)||B.rk&&B.rk[1]||B.zamah&&B.zamah.s===1||S&&S.nk0&&S.nk0.al>.05);
 const kin=(o,ok)=>{if(!o.pe||o.zr)return;o.zr=1;if(ok&&DD){DD.pz=(DD.pz|0)|o.b;zb=1}};
 // S, D: бій і збереження з hra.js. Каже true, коли збереження змінилось
 function podiia(e,B,S,D){novyi(B);DD=D;const z=zb;zb=0;return pod(e,B,S,D)||!!z}
