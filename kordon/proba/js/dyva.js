@@ -131,7 +131,7 @@ function tap(a,b,pick){if(!img)return false;const{X,Y,cam}=E.v();let t=null,q=1;
 G.Dyva={fall,zysk,skilky,lv,start,hid,stop,hits2,padut,ALL,BY,CIL,goal,way,want,tur,trail,sprites,badge,tap,vilno,place,away,has,at,viz,icon,total,busy:()=>hop.size>0||!!bgo||up.length>0,
  of:id=>BY[id]||null,z:k=>KY[k]?KY[k].z:.6,stand(x,k,a,b,e){const m=at(k);if(!m)return false;stand(x,m,img,a,b,e);return true},
  // '' значить: скаже сама мапа (добий, майже рівний, найслабший)
- sub(id){const g=goal(),w=way(),o=BY[id],n=fall(id).length;if(D.S.hurt[id])return'';if(n&&!(g&&w[0]===id&&w.length===1))return skilky(n);if(g&&w[0]===id)return w.length===1?CIL[g.n-1][6]+' тут':'Дорогою до '+CIL[g.n-1][5];return o&&!o.cil&&D.force(D.get(id))<=D.me()*.72?'Там '+IM[o.k.slice(2)]:''},
+ sub(id){const g=goal(),w=way(),o=BY[id],n=fall(id).length;if(D.S.hurt[id])return'';if(n&&!(g&&w[0]===id&&w.length===1))return skilky(n);if(g&&w[0]===id)return w.length===1?CIL[g.n-1][6]+' тут':(g.n===1?'Дорогою до дива':'Дорогою до '+CIL[g.n-1][5]);return o&&!o.cil&&D.force(D.get(id))<=D.me()*.72?'Там '+IM[o.k.slice(2)]:''},
  // мій замок: усе зібране, а чого ще нема, темніє силуетом
  row(x,l,y,w,u){const n=ALL.length,k=8,q=w/k;ALL.forEach((o,i)=>{const a=l+q*(i%k+.5),b=y+(i/k|0)*46*u;icon(x,o.k,a,b,Math.min(40*u,q-5*u),has(o)?0:'#dccfb4')})},
  env(e){E=e},set(i){img=i;gh.clear();sm.clear()},load(v,f){if(img||!G.Image)return;const q=new Image();q.onload=()=>{img=q;gh.clear();sm.clear();f()};q.src='img/dyva.webp?v='+v}};

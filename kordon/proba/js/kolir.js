@@ -10,7 +10,7 @@ const hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
 // c колір, d його тінь, l світле, n той самий колір на темному (мотузка, числа), t літери на ньому, b пасок і стрічка на брилі, y друга барва (дрібні дахи)
 // za: '' одразу, 'dyva' за чотири дива, 'kup' платний. Новий колір: ще один рядок
 const PAL=[
- {id:'zhovt',nm:'Соняшник',c:'#ffcb30',d:'#d98e17',l:'#fff1b8',za:''},
+ {id:'zhovt',nm:'Пшениця',c:'#ffcb30',d:'#d98e17',l:'#fff1b8',za:''},
  {id:'nich',nm:'Місячна ніч',c:'#34479c',d:'#1f2a68',l:'#8ea4f0',n:'#8fa6ff',t:'#fff',b:'#ffe08a',za:'dyva'},
  {id:'biriuza',nm:'Бірюза',c:'#16bdb4',d:'#0a7a80',l:'#a6f5e6',b:'#fff3da',za:'kup'},
  {id:'malva',nm:'Мальва',c:'#ff6fb4',d:'#c23684',l:'#ffd3ea',b:'#fff3da',za:'kup'},
@@ -44,15 +44,19 @@ function vikna(a,w,h){const W=w+1,S=new Uint32Array(W*(h+1)),Y=new Uint32Array(W
 // вінець ватажка світліший і жовтіший за бриль. Поодинокі точки брешуть, тож питаємо в сусідів
 function vinets(a,w,h,p){const n=w*h,H=new Float32Array(n);for(let q=0,i=0;q<n;q++,i+=4){const r=a[i],g=a[i+1],b=a[i+2],m=Math.min(g,b);if(a[i+3]>200&&r-m>60&&r>=g)H[q]=(g-b)/(r-m)*60*(r>205?1:.8)}
  return(x,y)=>{let c=0,z=0;for(let v=Math.max(0,y-2);v<=y+2&&v<h;v++)for(let u=Math.max(0,x-1);u<=x+1&&u<w;u++){const e=H[v*w+u];if(e>25){c++;z+=e}}return c?ss(47+p,48.6+p,z/c):0}}
-function farba(a,w,h,p,s,n){const T=p['_'+s]||(p['_'+s]=lut(p,s)),B=p.b&&n.slice(-1)!=='~'?hx(p.b):0,Y=!s&&p.y&&!/^(m\d|hat|fl|z|v|chv|luk|sp|str)/.test(n)?p._y||(p._y=lut({c:p.y,d:'#c98212',l:'#fff1b8'},0)):0,L=LYSHY[n.replace(/a$/,'')],man=LYUD.test(n),kor=/^m\d3/.test(n)&&!s&&n.slice(-2)!=='~~'&&vinets(a,w,h,n.slice(-1)==='~'?2.5:0),N=man?0:/^z\d|^m\d$/.test(n)?ramy(a,w,h):vikna(a,w,h),ZH=w*h*(/^hat/.test(n)?.62:.42);
+// стрічка на брилі: руде, над і під яким той самий жовтий бриль. Пасок і обличчя так не затиснуті. 1 там, де вона, разом із м'якими краями
+function strichky(a,w,h){const n=w*h,H=new Float32Array(n).fill(-99),M=new Uint8Array(n),R=Math.max(4,Math.round(h*.1));for(let q=0,i=0;q<n;q++,i+=4){const r=a[i],g=a[i+1],b=a[i+2],m=Math.min(g,b),x=Math.max(r,g,b);if(a[i+3]>60&&x>60&&r>=g&&x-m>x*.45)H[q]=(g-b)/(x-m)*60}
+ const kudy=(q,d)=>{for(let j=1,c=q+d;j<=R&&c>=0&&c<n;j++,c+=d){const v=H[c];if(v>=37)return j;if(v<-20)return 0}return 0};
+ for(let q=0;q<n;q++)if(H[q]>-20&&H[q]<(h<100?34:26)){const u=kudy(q,-w);if(!u)continue;const v=kudy(q,w);if(!v)continue;for(let j=-u-1;j<=v+1;j++){const c=q+j*w;if(c>=0&&c<n){M[c]=1;if(c%w)M[c-1]=M[c-1]||(H[c-1]>-20&&H[c-1]<37?1:0);if(c%w<w-1)M[c+1]=M[c+1]||(H[c+1]>-20&&H[c+1]<37?1:0)}}}return M}
+function farba(a,w,h,p,s,n){const T=p['_'+s]||(p['_'+s]=lut(p,s)),B=p.b&&n.slice(-1)!=='~'?hx(p.b):0,Y=!s&&p.y&&!/^(m\d|hat|fl|z|v|chv|luk|sp|str)/.test(n)?p._y||(p._y=lut({c:p.y,d:'#c98212',l:'#fff1b8'},0)):0,L=LYSHY[n.replace(/a$/,'')],man=LYUD.test(n),kor=/^m\d3/.test(n)&&!s&&n.slice(-2)!=='~~'&&vinets(a,w,h,n.slice(-1)==='~'?2.5:0),N=man?0:/^z\d|^m\d$/.test(n)?ramy(a,w,h):vikna(a,w,h),ST=man&&B&&!s?strichky(a,w,h):0;
  for(let i=0,q=0;i<a.length;i+=4,q++){if(!a[i+3])continue;const r=a[i],g=a[i+1],b=a[i+2],x=r>g?(r>b?r:b):g>b?g:b,m=r<g?(r<b?r:b):g<b?g:b,e=x-m;if(e<26||x!==r&&!(g>=r&&g-r<12))continue;const H=(g-b)/e*60,S=e/x;let k,U=T;// H відтінок від червоного: 0..60 жовтий
   if(s){k=(1-ss(12,20,Math.abs(H)))*ss(.5,.62,S)}
+  else if(ST&&ST[q]&&S>.4){const t=ss(15,37,H),f=.35+.85*r/215,j=Math.min(255,Math.round(lum(r,g,b)+(1-t)*70))*3;a[i]=Math.min(255,B[0]*f)*(1-t)+U[j]*t;a[i+1]=Math.min(255,B[1]*f)*(1-t)+U[j+1]*t;a[i+2]=Math.min(255,B[2]*f)*(1-t)+U[j+2]*t;continue}
   else{k=ss(28,34,H)*(1-ss(62,70,H))*ss(.48,.6,S);if(k>0&&man&&x<150)k*=ss(31,37,H);
     if(N&&k>0&&H<47)k*=1-N(q%w,q/w|0);// світло у вікні лишається світлом
    if(k>0&&kor)k*=1-kor(q%w,q/w|0);// вінець ватажка лишається золотим
    if(k>0&&L){const u=q%w/w,v=(q/w|0)/h;if(u>L[0]&&v>L[1]&&u<L[2]&&v<L[3])k=0}
-   if(k>0&&Y&&H<40)U=Y;
-   if(man&&B&&k<.9&&q<ZH&&(H<17&&H>-14&&S>.52||H>=17&&H<37&&S>.74&&x>140)){const z=(H<17?ss(.52,.64,S):ss(.74,.8,S))*(1-k),f=.35+.85*r/205;a[i]=r+(B[0]*f-r)*z;a[i+1]=g+(B[1]*f-g)*z;a[i+2]=b+(B[2]*f-b)*z;continue}}
+   if(k>0&&Y&&H<40)U=Y;}
   if(k<=0)continue;const z=lum(r,g,b)*3|0,j=(z/3|0)*3;a[i]=r+(U[j]-r)*k;a[i+1]=g+(U[j+1]-g)*k;a[i+2]=b+(U[j+2]-b)*k}}
 
 // ---- хто чий: за іменем малюнка. Моє: z0..z3, zl, m0.., hat0, fl0, хатки на «a» (і будь-яка нова: є така сама сіра на «n»); його: на «b», z0s, zv, m1.. ----
