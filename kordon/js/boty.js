@@ -29,7 +29,7 @@ class Bot{
  inshyi(v){const x=v.hf?v.hf.x:this.x;return x<20?29+this.R()*7:4+this.R()*7}
  mm(){return(this.R()+this.R()-1)*this.g.mim}
  // рух: точки, крізь які веде палець, і скільки тримати в кінці
- do(k,pts,hold){this.a={k,p:pts.map((q,i)=>[cl(q[0]+(i?this.mm():this.mm()*.5),0,W),q[1]+(i?this.mm():this.mm()*.5)]),i:1,h:hold};const p=this.a.p[0],I=this.b.inp[this.s];this.st=k;this.x=p[0];this.y=p[1];I.on=true;I.nw=1;this.put()}
+ do(k,pts,hold){this.vdacha(k);this.a={k,p:pts.map((q,i)=>[cl(q[0]+(i?this.mm():this.mm()*.5),0,W),q[1]+(i?this.mm():this.mm()*.5)]),i:1,h:hold};const p=this.a.p[0],I=this.b.inp[this.s];this.st=k;this.x=p[0];this.y=p[1];I.on=true;I.nw=1;this.put()}
  put(){if(this.P.mur&&this.a&&this.a.k!=='riz'&&this.y<this.b.H/2-.5)this.y=this.b.H/2-.5;// Мур далі середини не йде ніколи
   const I=this.b.inp[this.s];I.x=cl(this.x,0,W);I.y=cl(this.s?this.b.H-this.y:this.y,0,this.b.H)}
  // намір: ватажок рушає, тоді удар
@@ -82,6 +82,8 @@ class Bot{
   ad('obm',P.obm,()=>{const l=R()<.5,x=l?7:33,p=this.np(v,x,v.H/2);this.namir('obm',[[p.x,p.y],[p.x,p.y-6]],.55);this.pl.nx=[l?31:9]});
   if(!C.length){this.w=.3;return}let q=C[0];for(const c of C)if(c[1]>q[1])q=c;q[2]();if(q[0]==='vym')this.w=1.2}
  pt(p){return[p.x,p.y]}
+ // вдачу видно весь бій, а не лише на початку: перед своїм коронним ходом ватажок робить свій жест
+ vdacha(k){if(this.s!==1||!this.poch||this.b.t<(this.vtm||0))return;const p=this.P.poch,z=p==='hariachyj'&&k==='lize'?'rev':p==='hospodar'&&k==='lize'?'moie':p==='hytrun'&&k==='obm'?'hop':p==='rybalka'&&k==='vym'?'maniu':p==='lavyna'&&k==='lize'?'bum':p==='mur'&&(k==='stoit'||k==='lize')?'stoiu':0;if(!z)return;this.vtm=this.b.t+8;this.zhest(z,p==='rybalka'?1.6:1)}
  zhest(n,t=1.1){if(this.s!==1)return;const g=this.b.gen;g.zn=n;g.zh=t;this.b.ev.push({k:'zhest',n,t})}
  // хатка, по яку варто йти: чужа чи нічия, ближча до мене й готова до приколу
  hatka(v){let q=null,m=-1e9;for(const h of v.ha)if(!h.me){const e=h.y-v.H/2+(h.hot>.75?6:0);if(e>m){m=e;q=h}}return q}

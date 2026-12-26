@@ -142,10 +142,10 @@ function play(fresh){const on=!fresh&&live();if(G.Mapa&&!on&&!fresh)return go(()
 // мапа: G.Mapa малює й слухає палець, коли M.at==='map'
 M.go=(f,c)=>go(f,c);M.map=()=>go(()=>{M.at='map';M.sheet=null;G.Mapa.open();hist()});M.fought=()=>{const h=H();M.b=h.B;h.S.vid=0;M.at='play';M.sheet=null;M.ramp=1;for(const c of bg)if(c)c.width=c.height=1;bg=[];sc=null;hist()};M.home=()=>home();
 M.kit={x:()=>x,img:()=>img,K:id=>K(id),clear(){hits.length=0},calm,live:()=>live(),play:f=>play(f),open:k=>open(k),back:()=>back(),btn,text,box,icon,hit,rr:(q,...a)=>rr(q,...a),wide,u:()=>u,W:()=>W,H:()=>Hh,get sa(){return sa},get sheet(){return M.sheet}};
-function home(){if(M.at==='menu')return;go(()=>{M.at='menu';M.t=0;L.f=null;if(G.Misto)G.Misto.home();hist()},[W/2,Hh/2])}
+function home(){if(M.at==='menu')return;if(M.at==='play'&&G.Mapa&&G.Mapa.pokynuv)G.Mapa.pokynuv();go(()=>{M.at='menu';M.t=0;L.f=null;if(G.Misto)G.Misto.home();hist()},[W/2,Hh/2])}
 const open=k=>{M.sheet={k,v:0};hist()};
 function back(){if(wv)return true;if(M.at==='map'&&G.Mapa.back())return true;if(M.at!=='menu'){home();return true}const s=M.sheet;if(!s)return false;if(s.k==='wipe')M.sheet={k:'set',v:1};else M.sheet=null;if(G.Misto){G.Misto.zakr();G.Misto.wake()}hist();return true}
-function wipe(){try{G.Harderob.wipe();G.Nik.wipe();localStorage.removeItem('kordon-druzi');localStorage.removeItem('kordon-1');for(const k of['kordon-mapa','kordon-viz'])localStorage.removeItem(k)}catch(e){}if(M.reload)M.reload();else location.reload()}
+function wipe(){try{G.Harderob.wipe();G.Nik.wipe();localStorage.removeItem('kordon-druzi');localStorage.removeItem('kordon-1');for(const k of['kordon-mapa','bak-kordon-mapa','zlam-kordon-mapa','kordon-viz'])localStorage.removeItem(k)}catch(e){}if(M.reload)M.reload();else location.reload()}
 // «назад» телефона: з бою в меню, з налаштувань у меню, а з самого меню як завжди. Один запис на все, що не меню
 let dep=0,ign=0;const root=()=>M.at==='menu'&&!M.sheet;
 function hist(){const h=G.history;if(!h||!h.pushState||ign)return;try{if(!root()){if(!dep){h.pushState({kordon:1},'');dep=1}}else if(dep){dep=0;ign=1;h.back()}}catch(e){}}

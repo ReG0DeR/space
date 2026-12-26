@@ -108,7 +108,7 @@ function menu(dt){G.Mapa.ready&&G.Mapa.ready();if(!K0){K0=1;while(H0.perevir());
  if(!vyb||cam<.5){const A=1-cam*2;if(A<1)x.globalAlpha=Math.max(0,A);
   nazva(land?116*S+k.sa.l:112*S,k.sa.t+36*S,40*S);
   // брама: чесно, що її відчинить
-  const g=cilZ(),on=G.Onlain&&G.Onlain.ye;nal('Онлайн',bx,by+21*S,17);if(!on)nal(sonia()?'брама ще будується':'відчинить соняшник, ще '+skilky(lyshylos(),'замок','замки','замків'),bx,by+40*S,12.5,{w:700});
+  const g=cilZ(),on=G.Onlain&&G.Onlain.ye;if(land){const a=bx+145*S,q=on?['','']:sonia()?['брама ще','будується']:['відчинить соняшник,','ще '+skilky(lyshylos(),'замок','замки','замків')];nal('Онлайн',a,by-(on?22:40)*S,17);q.forEach((e,i)=>e&&nal(e,a,by+(i*16-20)*S,12.5,{w:700}))}else{nal('Онлайн',bx,by+21*S,17);if(!on)nal(sonia()?'брама ще будується':'відчинить соняшник, ще '+skilky(lyshylos(),'замок','замки','замків'),bx,by+40*S,12.5,{w:700})}
   for(let i=0;i<nd;i++){const[a,b]=slots[i];strichka(druzi[i].n,a,b+20*S,K.BY[barva(druzi[i],i)],1)}if(!nd)nal('Тут стане друг',slots[0][0],slots[0][1]+20*S,12,{w:700});
   nal('Поклич друга',X(R.ruky[0]),Y(R.ruky[1],'b')+27*S,16);nal('Ачівки',X(R.kubok[0]),Y(R.kubok[1],'b')+(land?22:18)*S,14.5);nal('Гардероб',X(R.kapel[0]),Y(R.kapel[1],'b')+27*S,16);
   if(H0.nove()){const a=X(R.kapel[0])+34*S,b=Y(R.kapel[1],'b')-72*S;nal('новий!',a,b,13,{c:'#b3202a'})}
