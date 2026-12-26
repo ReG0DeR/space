@@ -22,6 +22,7 @@
   for(const c of d.split(';')){if(!c)continue;if(c[0]==='~')await nap(+c.slice(1));else if(c[0]==='@'){const[a,b]=c.slice(1).split(',').map(Number);await tap(a,b)}
    else if(/^w-?\d+x\d+$/.test(c)){const[a,n]=c.slice(1).split('x').map(Number);run=1;for(let i=0;i<n;i++){cv.dispatchEvent(new WheelEvent('wheel',{clientX:W*.55,clientY:H*.45,deltaY:a,bubbles:true,cancelable:true}));await nap(Math.abs(a)>50?60:16)}await nap(500);run=0}
    else if(c==='p+'||c==='p-'){run=1;const s=c==='p+'?1:-1,r0=s>0?60:170;const X=W/2,Y=H*.45;P('pointerdown',X-r0/2,Y,1);P('pointerdown',X+r0/2,Y,2);for(let i=1;i<=50;i++){const r=r0+s*i*2.2;P('pointermove',X-r/2,Y,1);P('pointermove',X+r/2,Y,2);await nap(16)}P('pointerup',X-20,Y,1);P('pointerup',X+20,Y,2);await nap(500);run=0}
+   else if(/^pan/.test(c)){const[a,b]=c.slice(3).split(',').map(Number),X=W*.5,Y=H*.55;P('pointerdown',X,Y);for(let i=1;i<=20;i++){P('pointermove',X+a*i/20,Y+b*i/20);await nap(16)}P('pointerup',X+a,Y+b)}
    else if(c[0]==='K'){box('КРОК '+c.slice(1)+' '+stan());await nap(+q.get('p')||1600);continue}
    else if(/^(str|tovst|svoia|nazad|korot|dim|riz)/.test(c)){const r=await RUH[c.replace(/\d+$/,'')](+(c.match(/\d+$/)||[0])[0]);log.push(c+(r===false?'!':''));box(log.join(' ')+' '+stan());await nap(250);continue}
    else if(/^gra/.test(c)){const T=performance.now(),m=+c.slice(3)*1000||60000;let i=0;while(performance.now()-T<m&&!Hra.B.over){await graj(i++);if(i%8===0)box('граю '+stan())}box('КІНЕЦЬ '+stan());await nap(1200);continue}

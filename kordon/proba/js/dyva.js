@@ -103,20 +103,28 @@ function trail(sc,sel,t,calm){if(sc&&sc.k!=='tur')return;const w=way();if(!w.len
 
 // ---- значок цілі на краю: куди йти і скільки вже пройдено ----
 let bp=null,bgo=0;
-function badge(K,u,land,nxt,f){const g=goal();if(!g||!img){bp=null;return}const{X,Y,cam,W,H}=E.v(),x=E.x(),c=cam.c,sa=K.sa,r=25*u,a0=X(away(g.it)[0]),b0=Y(g.s.y-1);bgo=0;if(a0>30&&a0<W-30&&b0>70*u&&b0<H-110*u){bp=null;return}
- const cx=W/2,cy=H*.46,dx=a0-cx,dy=b0-cy,m=r+13*u,x0=m+sa.l,x1=W-m-sa.r,y0=m+sa.t,y1=H-m-sa.b-(land?66*u:130*u);let k=1e9;if(dx>0)k=Math.min(k,(x1-cx)/dx);if(dx<0)k=Math.min(k,(x0-cx)/dx);if(dy>0)k=Math.min(k,(y1-cy)/dy);if(dy<0)k=Math.min(k,(y0-cy)/dy);const ia=cx+dx*k,ib=cy+dy*k;
- // що не можна затулити: замки з числами й дивини
- const N=[[0,0,sa.l+60*u,sa.t+60*u,9]];if(G.Mini&&G.Mini.at){const m=G.Mini.at;N.push([m.x-8*u,m.y-8*u,m.s+16*u,m.s+16*u,40])}for(const s of D.inBox(cam.x-W/c/2-3,cam.y-H/c/2-3,cam.x+W/c/2+3,cam.y+H/c/2+3)){if(s.hole)continue;const w=(s.me?4.3:s.kr?2.5:1.6)*c;N.push([X(s.x)-w,Y(s.y)-2*c,w*2,(s.kr?4.5:4)*c,s.id===nxt?6:3]);}for(const o of ALL){const q=has(o)?place(o):away(o);if(Math.abs(q[0]-cam.x)>W/c||Math.abs(q[1]-cam.y)>H/c)continue;const b=body(o,q[0],q[1]);N.push([X(b[0]),Y(b[1]),b[2]*c,b[3]*c,2])}for(const q in sp)if(q[0]==='?'&&sp[q]){const b=sp[q][3];N.push([X(b[0]),Y(b[1]),b[2]*c,b[3]*c,1])}if(sp.viz)N.push([X(sp.viz[0]-2.1),Y(sp.viz[1]-2.5),4.6*c,2.7*c,2]);
- const pay=(a,b)=>{let p=hyp(a-ia,b-ib)/(380*u)+Math.min(a-x0,x1-a,b-y0,land?y1-b:1e9)/(60*u)*.8;for(const n of N){const ox=Math.min(a+r+u,n[0]+n[2])-Math.max(a-r-u,n[0]),oy=Math.min(b+r+u,n[1]+n[3])-Math.max(b-r-u,n[1]);if(ox>0&&oy>0)p+=n[4]*(.7+ox*oy/(4*r*r))}return p};
- let bx=ia,by=ib,bq=1e9;const go=(a,b)=>{const p=pay(a,b);if(p<bq){bq=p;bx=a;by=b}};go(ia,ib);const st=12*u;for(const e of[0,30*u,60*u]){for(let b=y0;b<=y1;b+=st){if(dx>0||land)go(x1-e,b);if(dx<0||land)go(x0+e,b)}for(let a=x0;a<=x1;a+=st){if(dy<0)go(a,y0+e);else go(a,y1-e)}}
- // нове місце помітно краще, то переїжджає; інакше стоїть, щоб не смикалось під пальцем
- if(!bp)bp=[bx,by,bx,by];else{bp[2]=cl(bp[2],x0,x1);bp[3]=cl(bp[3],y0,y1);if(pay(bp[2],bp[3])>bq+.3){bp[2]=bx;bp[3]=by}bp[0]+=(bp[2]-bp[0])*.18;bp[1]+=(bp[3]-bp[1])*.18;if(hyp(bp[2]-bp[0],bp[3]-bp[1])>.6)bgo=1;else{bp[0]=bp[2];bp[1]=bp[3]}}const a=bp[0],b=bp[1];
- const t=Math.atan2(b0-b,a0-a),n=Math.max(total(g),1),dn=cl(n-way().length,0,n);x.save();x.translate(a,b);
+// Значок стоїть там, де пряма від середини екрана до дива перетинає край, і їде лише вздовж краю. Кнопка чи мінімапа на дорозі: зупиняється перед нею, а далі виринає з того боку, що ближче.
+// S місце на краю (точок за годинниковою стрілкою від верхнього лівого кута), v наскільки він видимий, h диво вже на екрані, sd по який бік перешкоди стоїмо
+function badge(K,u,land,nxt,f,Z=[],dt=1/60){const g=goal();if(!g||!img){bp=null;bgo=0;return}const{X,Y,W,H}=E.v(),x=E.x(),sa=K.sa,r=25*u,a0=X(away(g.it)[0]),b0=Y(g.s.y-1);
+ const m=r+13*u,x0=m+sa.l,x1=W-m-sa.r,y0=m+sa.t,y1=H-m-sa.b,w=x1-x0,h=y1-y0,P=2*(w+h),cx=W/2,cy=H/2,o=bp&&bp.id===g.it.k?bp:null;
+ const pt=q=>{q=(q%P+P)%P;return q<w?[x0+q,y0]:(q-=w)<h?[x1,y0+q]:(q-=h)<w?[x1-q,y1]:[x0,y1-(q-w)]};
+ const pd=(p,q,z)=>Z.some(n=>p>n[0]-z&&p<n[0]+n[2]+z&&q>n[1]-z&&q<n[1]+n[3]+z),zas=q=>{const p=pt(q);return pd(p[0],p[1],r+3*u)};
+ // диво видно: значок сідає на нього й гасне. Поріг із запасом, щоб на самій межі не блимало
+ const e0=(o&&o.h?8:22)*u,tut=a0>e0&&a0<W-e0&&b0>e0&&b0<H-e0&&!pd(a0,b0,0);
+ let dx=a0-cx,dy=b0-cy;if(!dx&&!dy)dy=-1;const k=Math.min(dx>0?(x1-cx)/dx:dx<0?(x0-cx)/dx:1e9,dy>0?(y1-cy)/dy:dy<0?(y0-cy)/dy:1e9),ia=cx+dx*k,ib=cy+dy*k;
+ let S=Math.abs(ib-y0)<.01?ia-x0:Math.abs(ia-x1)<.01?w+ib-y0:Math.abs(ib-y1)<.01?w+h+x1-ia:w+h+w+y1-ib,sd=0;
+ if(zas(S)){const kr=z=>{let q=0;while(q<P&&zas(S+z*(q+4)))q+=4;let l=q,t=q+4;for(let i=0;i<7;i++){const c=(l+t)/2;zas(S+z*c)?l=c:t=c}return t},A=kr(-1),B=kr(1);sd=A<B?-1:1;if(o&&o.sd&&o.sd!==sd&&Math.abs(A-B)<70*u)sd=o.sd;S+=sd<0?-A:B}
+ // d: 0 на краю, 1 сів на диво й згас. j: 0 сховався, коли перескакує перешкоду. Решту часу значок рівно там, де каже пряма
+ const q=bp=o||{id:g.it.k,S,d:tut?1:0,h:tut,sd,z:0,j:0},st=E.calm()?1:dt/.14;q.h=tut;q.d=cl(q.d+(tut?st*.5:-st*.5),0,1);
+ {const z=Math.abs(((q.S-S)%P+P*1.5)%P-P/2);if(q.sd!==sd&&z>40*u)q.z=1}if(q.z){q.j-=st;if(q.j<=0||q.d>=1){q.j=0;q.z=0}}if(!q.z){q.S=S;q.sd=sd;q.j=Math.min(1,q.j+st)}
+ bgo=q.d>0&&q.d<1||q.j<1&&q.d<1||q.z?1:0;if(q.d>=1)return;
+ let[a,b]=pt(q.S);const zd=q.d*q.d*(3-2*q.d);a+=(a0-a)*zd;b+=(b0-b)*zd;const vy=q.j*(1-Math.max(0,q.d*2-1)),mz=q.j*(2-q.j)*(1-.45*zd);if(vy<=0)return;
+ const t=Math.atan2(b0-b,a0-a),n=Math.max(total(g),1),dn=cl(n-way().length,0,n);x.save();x.globalAlpha=cl(vy*1.6,0,1);x.translate(a,b);x.scale(mz,mz);
  x.save();x.rotate(t);x.beginPath();x.moveTo(r+12*u,0);x.lineTo(r-3*u,-12*u);x.lineTo(r-3*u,12*u);x.closePath();x.lineJoin='round';x.lineWidth=3*u;x.strokeStyle=x.fillStyle='#ffcb30';x.shadowColor='transparent';x.stroke();x.fill();x.restore();
  x.beginPath();x.arc(0,2.5*u,r+1*u,0,TAU);x.fillStyle='rgba(51,35,63,.30)';x.fill();x.beginPath();x.arc(0,0,r,0,TAU);x.fillStyle='#fffaf0';x.fill();
  // обід: по дузі на кожен замок дорогою
- for(let i=0;i<n;i++){const q=TAU/n,s=n>1?.13:0;x.beginPath();x.arc(0,0,r-3.2*u,-TAU/4+i*q+s,-TAU/4+(i+1)*q-s);x.lineCap='round';x.lineWidth=5*u;x.strokeStyle=i<dn?'#f0a81c':'#e6d9bd';x.stroke()}
- icon(x,g.it.k,0,0,r*1.42);x.restore();K.hit('cil',a-r,b-r,r*2,r*2,()=>f(g.s.id))}
+ for(let i=0;i<n;i++){const j=TAU/n,s=n>1?.13:0;x.beginPath();x.arc(0,0,r-3.2*u,-TAU/4+i*j+s,-TAU/4+(i+1)*j-s);x.lineCap='round';x.lineWidth=5*u;x.strokeStyle=i<dn?'#f0a81c':'#e6d9bd';x.stroke()}
+ icon(x,g.it.k,0,0,r*1.42);x.restore();q.a=a;q.b=b;q.t=t;if(!q.h)K.hit('cil',a-r,b-r,r*2,r*2,()=>f(g.s.id))}
 
 // раз на ціль: політ до неї й назад
 const want=()=>{const g=goal();return g&&img&&D.S.took.length&&(D.S.cil|0)<g.n?g:null};
@@ -128,7 +136,7 @@ function tur(sc,dt){const g=D.get(sc.s.id),o=BY[g.id],{cam,cN,land}=E.v(),calm=E
 function tap(a,b,pick){if(!img)return false;const{X,Y,cam}=E.v();let t=null,q=1;for(const o of ALL){const m=at(o.k),mine=has(o),p=mine?place(o):away(o),e=o.z*cam.c/m[6],w=Math.max(20,m[9]*e/2),h=Math.max(20,m[10]*e/2),cx=X(p[0])+(m[7]+m[9]/2-m[4])*e,cy=Y(p[1])+(m[8]+m[10]/2-m[5])*e,z=Math.max(Math.abs(a-cx)/w,Math.abs(b-cy)/h);if(z<q){q=z;t=o}}
  if(!t)return false;if(!has(t)){pick(t.id);return true}hop.set(t.k,{t:0});if(t.cil&&E.say)E.say('Часом здасться ще один');const n=ALL.indexOf(t);[0,1,2].forEach(i=>E.snd('lu',[62,65,67,69,72,74,77][(n+i*2)%7]+(n%2?12:0),.28,i*.08));return true}
 
-G.Dyva={fall,zysk,skilky,lv,start,hid,stop,hits2,padut,ALL,BY,CIL,goal,way,want,tur,trail,sprites,badge,tap,vilno,place,away,has,at,viz,icon,total,busy:()=>hop.size>0||!!bgo||up.length>0,
+G.Dyva={fall,zysk,skilky,lv,start,hid,stop,hits2,padut,ALL,BY,CIL,goal,way,want,tur,trail,sprites,badge,get znachok(){return bp},tap,vilno,place,away,has,at,viz,icon,total,busy:()=>hop.size>0||!!bgo||up.length>0,
  of:id=>BY[id]||null,z:k=>KY[k]?KY[k].z:.6,stand(x,k,a,b,e){const m=at(k);if(!m)return false;stand(x,m,img,a,b,e);return true},
  // '' значить: скаже сама мапа (добий, майже рівний, найслабший)
  sub(id){const g=goal(),w=way(),o=BY[id],n=fall(id).length;if(D.S.hurt[id])return'';if(n&&!(g&&w[0]===id&&w.length===1))return skilky(n);if(g&&w[0]===id)return w.length===1?CIL[g.n-1][6]+' тут':(g.n===1?'Дорогою до дива':'Дорогою до '+CIL[g.n-1][5]);return o&&!o.cil&&D.force(D.get(id))<=D.me()*.72?'Там '+IM[o.k.slice(2)]:''},
