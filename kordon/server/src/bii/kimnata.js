@@ -3,19 +3,21 @@
 (function(G){'use strict';const K=G.KP;
 const VIDLIK=3000,DALI=1500,TYSHA=2500,VIDPUST=1200,CHEKAI=60000,ZABRATY=15000,STARE=60000;
 const nik=s=>String(s??'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff<>]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
+// вигляд гравця: колір, земля, замок. Сервер їх не розуміє, лише переказує другові
+const VYD=['kol','zem','zam'],vyd=(q,m)=>{for(const k of VYD)q[k]=typeof m[k]==='string'&&/^[\w-]{1,12}$/.test(m[k])?m[k]:''},pro=(q,g)=>{const o={n:q.nick,g,on:q.conn?1:0};for(const k of VYD)if(q[k])o[k]=q[k];return o};
 const tok=s=>typeof s==='string'&&/^[\w-]{8,64}$/.test(s)?s:'';
 class Kimnata{
  constructor(o={}){this.now=o.now||(()=>Date.now());this.every=o.every||((f,ms)=>{const t=setInterval(f,ms);return()=>clearInterval(t)});this.after=o.after||((f,ms)=>{const t=setTimeout(f,ms);return()=>clearTimeout(t)});
   this.save=o.save||(()=>{});this.rand=o.rand||(()=>crypto.getRandomValues(new Uint32Array(1))[0]);this.log=o.log||(()=>{});
   this.m=[null,null];this.rah=[0,0];this.ph='lobby';this.ep=0;this.d=null;this.code=o.code||''}
  // --- сон лобі: що записати й що прочитати
- zapys(){return this.m.some(Boolean)?{m:this.m.map(q=>q&&{tok:q.tok,id:q.id,nick:q.nick,got:q.got,seen:q.seen}),rah:this.rah,code:this.code}:null}
+ zapys(){return this.m.some(Boolean)?{m:this.m.map(q=>q&&{tok:q.tok,id:q.id,nick:q.nick,kol:q.kol,zem:q.zem,zam:q.zam,got:q.got,seen:q.seen}),rah:this.rah,code:this.code}:null}
  vidnova(z,conns=[]){this.rah=z.rah||[0,0];this.code=z.code||this.code;z.m.forEach((q,s)=>{if(q)this.m[s]={...q,got:!!q.got&&!!conns[s],conn:conns[s]||null}})}
  seat(c){return this.m.findIndex(q=>q&&q.conn===c)}
  send(s,o){const q=this.m[s];if(q&&q.conn)try{q.conn.send(typeof o==='string'?o:JSON.stringify(o))}catch(e){}}
  all(o){const t=JSON.stringify(o);this.send(0,t);this.send(1,t)}
  say(c,o,end){try{c.send(JSON.stringify(o));if(end)c.close()}catch(e){}}
- lobby(){const p=this.m.map(q=>q&&{n:q.nick,g:q.got?1:0,on:q.conn?1:0});for(const s of[0,1])this.send(s,{t:'kim',you:s,code:this.code,ph:this.ph,p,rah:this.rah});this.save()}
+ lobby(){const p=this.m.map(q=>q&&pro(q,q.got?1:0));for(const s of[0,1])this.send(s,{t:'kim',you:s,code:this.code,ph:this.ph,p,rah:this.rah});this.save()}
  // --- вхідне
  msg(c,text){if(typeof text!=='string'||text.length>4000)return;let m;try{m=JSON.parse(text)}catch(e){return}if(!m||typeof m!=='object')return;const s=this.seat(c);
   if(s<0){if(m.t==='hi')this.hi(c,m);return}const q=this.m[s];q.seen=this.now();
@@ -36,8 +38,8 @@ class Kimnata{
    if(!m.mk&&!this.m.some(Boolean))return this.say(c,{t:'ni',w:'nema'},1);
    s=this.m.findIndex(q=>!q);if(s<0){s=this.m.findIndex(q=>!q.conn&&this.now()-q.seen>STARE);if(s>=0)this.rah=[0,0]}
    if(s<0)return this.say(c,{t:'ni',w:'povna'},1);this.m[s]={nick:'',got:false}}
-  const q=this.m[s],old=q.conn;q.tok=t;q.id=tok(m.id);q.nick=nik(m.nick)||q.nick||'Гість';q.conn=c;q.seen=this.now();if(old&&old!==c)this.say(old,{t:'ni',w:'dubl'},1);
-  if(this.ph==='play'){this.send(s,{t:'kim',you:s,code:this.code,ph:'play',p:this.m.map(q=>({n:q.nick,g:1,on:q.conn?1:0})),rah:this.rah});this.send(s,{t:'go',seed:this.seed,e:this.ep,re:1});if(!this.pz){q.conn=null;this.vidpav(s);q.conn=c}this.full(s);q.tut=true;this.povernuvs();if(this.pz)this.pzMsg(s)}
+  const q=this.m[s],old=q.conn;q.tok=t;q.id=tok(m.id);q.nick=nik(m.nick)||q.nick||'Гість';vyd(q,m);q.conn=c;q.seen=this.now();if(old&&old!==c)this.say(old,{t:'ni',w:'dubl'},1);
+  if(this.ph==='play'){this.send(s,{t:'kim',you:s,code:this.code,ph:'play',p:this.m.map(q=>pro(q,1)),rah:this.rah});this.send(s,{t:'go',seed:this.seed,e:this.ep,re:1});if(!this.pz){q.conn=null;this.vidpav(s);q.conn=c}this.full(s);q.tut=true;this.povernuvs();if(this.pz)this.pzMsg(s)}
   else{if(this.ph==='count')this.stopCount();this.lobby();this.mozhe()}}
  close(c){const s=this.seat(c);if(s<0)return;const q=this.m[s];q.conn=null;q.seen=this.now();if(this.ph==='play')this.vidpav(s);else{q.got=false;this.stopCount();this.lobby()}}
  // пішов сам

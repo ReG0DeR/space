@@ -1,14 +1,15 @@
 // Спільне для сервера й сторінки: бій на двох сталим кроком, знімок бою, черга пальця. Без мережі й без малювання.
 (function(G){'use strict';const K=G.KP,W=K.BW;
 const TPS=30,DT=1/TPS,H=76,MEZHA=180*TPS,LIUDY=130,MISTSIA=['zyma','osin','lid','speka'];
-// --- палець: одне число. 0 відпущений, інакше 1 + x·50 + y·50·2048
+// --- палець: одне число. 0 відпущений, інакше 1 + x·50 + y·50·2048, а понад те RZ: цим кроком палець перейшов чужу шийку (riz() у palets.js)
+const RZ=2048*4096,rz=v=>v>RZ,bez=v=>v>RZ?v-RZ:v,zrz=v=>v&&v<=RZ?v+RZ:v;
 const pal=(on,x,y)=>on?1+Math.max(0,Math.min(2000,Math.round(x*50)))+2048*Math.max(0,Math.min(H*50,Math.round(y*50))):0;
-const okPal=v=>Number.isInteger(v)&&v>=0&&v<=1+2000+2048*H*50&&(v===0||(v-1)%2048<=2000);
-const px=v=>(v-1)%2048/50,py=v=>Math.floor((v-1)/2048)/50;
+const okPal=v=>{if(!Number.isInteger(v)||v<0)return false;const q=bez(v);return q<=1+2000+2048*H*50&&(q===0?v===0:(q-1)%2048<=2000)};
+const px=v=>(v-1)%2048/50,py=v=>Math.floor((v-1)/2048)%4096/50;
 const daleko=(a,b)=>a===b?0:!a||!b?99:Math.sqrt((px(a)-px(b))**2+(py(a)-py(b))**2);
 
 // --- знімок: усе, від чого залежить бій далі. Чернетки кроку не беремо
-const SKIP=new Set(['g','A','B','lab','nb','st','q','wt','wg','cum','bsw','f0','w0','R','cs','sk','ev','own','ot','op','op2','mob','geo']);
+const SKIP=new Set(['g','A','B','lab','nb','st','q','wt','wg','cum','bsw','f0','w0','R','cs','sk','ev','own','op','op2','mob','geo']);
 function deep(v,m){if(!v||typeof v!=='object')return v;let r=m.get(v);if(r)return r;if(ArrayBuffer.isView(v)){m.set(v,r=v.slice());return r}
  if(Array.isArray(v)){r=new Array(v.length);m.set(v,r);for(let i=0;i<v.length;i++)r[i]=deep(v[i],m);return r}r={};m.set(v,r);for(const k in v){const q=v[k];r[k]=q&&typeof q==='object'?deep(q,m):q}return r}
 function copy(d,s){const m=new Map;if(s.L)m.set(s.L,s.L);for(const k of Object.keys(s)){if(SKIP.has(k))continue;if(k==='f'){d.f.set(s.f);continue}const v=s[k];d[k]=v&&typeof v==='object'?deep(v,m):v}for(const k of Object.keys(d))if(!SKIP.has(k)&&!(k in s))d[k]=undefined;d.ev.length=0}
@@ -20,21 +21,19 @@ function unpack(d,{o,T}){const R=[],go=v=>{if(!v||typeof v!=='object')return v;i
  const s={};for(const k in o)s[k]=go(o[k]);copy(d,s)}
 // відбиток бою: два однакові бої дають одне число
 const F8=new Float64Array(1),U8=new Uint32Array(F8.buffer);
-function hash(b){let h=2166136261;const u=new Uint32Array(b.f.buffer,b.f.byteOffset,b.f.length);for(let i=0;i<u.length;i++)h=Math.imul(h^u[i],16777619);const n=v=>{F8[0]=v+0;h=Math.imul(h^U8[0],16777619);h=Math.imul(h^U8[1],16777619)};for(const s of[0,1]){n(b.z[s].n);n(b.z[s].q);n(b.m[s].length);for(const p of b.m[s]){n(p.px);n(p.py)}}n(b.sid);return h>>>0}
+function hash(b){let h=2166136261;const u=new Uint32Array(b.f.buffer,b.f.byteOffset,b.f.length);for(let i=0;i<u.length;i++)h=Math.imul(h^u[i],16777619);const n=v=>{F8[0]=v+0;h=Math.imul(h^U8[0],16777619);h=Math.imul(h^U8[1],16777619)};for(const s of[0,1]){n(b.z[s].n);n(b.z[s].q);n(b.m[s].length);for(const p of b.m[s]){n(p.px);n(p.py)}}for(const v of b.sela){n(v.o);n(v.hot)}n(b.pryk.length);for(const c of b.pryk){n(c.t);n(c.x);n(c.y)}n(b.sid);return h>>>0}
 
 class Duel{
  constructor(seed){this.seed=seed;this.k=0;let r=(Math.imul(seed^0x5bd1e995,48271)>>>0)%2147483646+1;const R=()=>(r=r*16807%2147483647,(r-1)/2147483646);for(let i=0;i<4;i++)R();
-  // місцевість каже сам номер бою; хатки дзеркальні, середня нічия
-  const mis=this.mis=MISTSIA[seed%MISTSIA.length],kd=K.CR.slice();for(let i=2;i>0;i--){const j=R()*(i+1)|0;[kd[i],kd[j]]=[kd[j],kd[i]]}const x=7.5+R()*3.5,d=H*(.13+R()*.035),q=R()<.5?1:-1,mk=(x,y,k)=>({x,y,k,o:-1,up:0,g:0}),X=q>0?x:W-x;
-  const b=this.b=new K.Bii({H,seed:r%1000003+1,mis,n:[LIUDY,LIUDY],own:[],own2:[],sela:[mk(X,H/2+d,kd[0]),mk(W-X,H/2-d,kd[0])]}),g=b.geo||{},S=b.sela;
-  if(g.hai){const a=g.hai[0].y>g.hai[1].y?0:1;S.forEach((v,i)=>{const h=g.hai[i?1-a:a];v.x=h.x;v.y=h.y})}
-  // на річці нічиї хатки стоять при обох бродах, деінде одна посередині
-  for(const x of g.brid?g.brid.map(p=>p.x):[W/2])S.push({...S[0],x,y:H/2,k:kd[1],o:-1});
+  // місцевість каже сам номер бою, споруди ставлять самі правила (place): дзеркально, нічия посередині
+  const mis=this.mis=MISTSIA[seed%MISTSIA.length],b=this.b=new K.Bii({H,seed:r%1000003+1,mis,n:[LIUDY,LIUDY],own:[],own2:[]}),S=b.sela;
+  if(S.length===3)Object.assign(S[2],{x:W/2,o:-1});// нічия рівно посередині, щоб до неї обом було однаково
   // замки посередині клітинки, щоб мури лежали дзеркально
   Object.assign(b.z[0],{x:W/2+.5,y:H-7.5});Object.assign(b.z[1],{x:W/2-.5,y:7.5});
-  b.gen.cap=1e9;S.forEach((v,i)=>{v.o=i<2?i:-1;v.g=K.BT.every*.6});b.live=true;b.ev.length=0}
- // один крок: два пальці
- step(a,c){const b=this.b;for(const s of[0,1]){const v=s?c:a,q=b.inp[s];if(v){if(!q.on)q.nw=1;q.on=true;q.x=px(v);q.y=py(v)}else q.on=false}
+  b.gen.cap=1e9;b.live=true;b.ev.length=0}
+ // один крок: два пальці. Кажемо лише, куди веде рука (X,Y); саму точку правила ведуть туди не швидше за palV.
+ // Це рахує й сервер, тому підправлений телефон межі не обійде
+ step(a,c){const b=this.b;for(const s of[0,1]){const v=s?c:a,q=b.inp[s];if(v){q.X=px(v);q.Y=py(v);if(!q.on||q.vid){q.on=true;q.nw=1;q.vid=0;q.vt=0;q.x=q.X;q.y=q.Y}if(rz(v))q.rz=1}else if(q.on&&!q.vid){q.vid=1;q.vt=0}}
   b.step(DT);this.k++;if(!b.over&&this.k%3===0)b.necks();
   if(!b.over&&this.k>=MEZHA){let l=0;for(let i=0;i<b.f.length;i++)l+=b.f[i];const n=Math.ceil(b.z[0].n)-Math.ceil(b.z[1].n);b.over=(n||l)>=0?1:-1;b.ev.push({k:b.over>0?'win':'lose',chas:1})}
   if(b.dom)for(const p of b.dom)if(p.uid===undefined)p.uid=b.uid=(b.uid|0)+1;const e=b.ev;b.ev=[];return e}
@@ -48,7 +47,7 @@ class Duel{
 // Черга пальця. Сервер і телефон споживають її однаково, тому телефон угадує сервер. Запізнілі рухи дограються втричі швидше, та натиск і відпускання не губляться ніколи
 class Cherha{constructor(){this.a=[];this.v=0;this.n=-1;this.top=-1}
  push(n,v){if(n<=this.top)return false;this.top=n;this.a.push([n,v]);return true}
- take(T){const a=this.a;if(!a.length||a[0][0]>T)return this.v;let skip=0;while(skip<2&&a.length>1&&a[1][0]<=T&&!a[0][1]===!this.v&&!a[0][1]===!a[1][1]){a.shift();skip++}const s=a.shift();this.n=s[0];return this.v=s[1]}
+ take(T){const a=this.a;if(!a.length||a[0][0]>T)return this.v;let skip=0,z=false;while(skip<2&&a.length>1&&a[1][0]<=T&&!a[0][1]===!this.v&&!a[0][1]===!a[1][1]){z=rz(a.shift()[1])||z;skip++}const s=a.shift();this.n=s[0];this.v=bez(s[1]);return z||rz(s[1])?zrz(this.v):this.v}// розріз спрацьовує раз і не губиться, коли рухи запізнились
  clone(){const c=new Cherha;c.a=this.a.slice();c.v=this.v;c.n=this.n;c.top=this.top;return c}}
-Object.assign(K,{TPS,DT,H,MEZHA,LIUDY,MISTSIA,pal,okPal,px,py,daleko,Duel,Cherha,hash,PROT:1});
+Object.assign(K,{TPS,DT,H,MEZHA,LIUDY,MISTSIA,pal,okPal,px,py,rz,bez,zrz,daleko,Duel,Cherha,hash,PROT:1});
 })(typeof globalThis!=='undefined'?globalThis:window);
