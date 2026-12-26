@@ -395,7 +395,7 @@ class Druh{
  get vin(){return this.kim&&this.kim.p[1-this.you]}
  set(ph){if(ph==='bii'||ph==='vidlik'||ph==='pauza')this.z.boi=true;else this.z.boi=false;const was=this.ph;this.ph=ph;this.zm(ph,was)}
  on(m){const b=this.boi;switch(m.t){
-  case'kim':this.net=true;this.kim=m;if(m.ph==='lobby'){if(this.ph==='kin'){this.zm('kin','kin');break}if(this.ph==='bii'||this.ph==='pauza')this.boi=null;this.set('lobi')}break;
+  case'kim':this.net=true;this.kim=m;if(G.Nik&&G.Nik.chuzhi)for(const q of m.p||[])if(q&&q.n)q.n=G.Nik.chuzhi(q.n);if(m.ph==='lobby'){if(this.ph==='kin'){this.zm('kin','kin');break}if(this.ph==='bii'||this.ph==='pauza')this.boi=null;this.set('lobi')}break;
   case'go':this.kin=null;this.boi=new Boi({s:this.you,seed:m.seed,e:m.e,now:this.now,send:o=>this.z.send(o),onev:(e,s)=>this.o.podia&&this.o.podia(e,s)});if(m.re){this.vid=0;this.set('pauza')}else{this.boi.start(0,m.e,m.in,this.z.rtt());this.vid=this.now()+m.in;this.set('vidlik')}break;
   case'f':if(b)b.frames(m);break;
   case'full':if(b)b.full(m);break;
@@ -529,7 +529,7 @@ const para=s=>el('p','',s);
 let hs='';function hud(){if(!hu)return;const b=dr.ph==='bii'||dr.ph==='vidlik'||dr.ph==='pauza';hu.hidden=!b;if(!b)return;const k=dr.boi.P.k,l=K.MEZHA-k,c=l<31*K.TPS&&l>0?'0:'+String(Math.floor(l/K.TPS)).padStart(2,'0'):'',n=dr.vin?dr.vin.n:'';if(c+n!==hs){hs=c+n;hu.c.textContent=c;hu.n.textContent=n}if(dr.ph==='pauza')pauza()}
 
 // ============ шлях гравця ============
-const link=()=>location.origin+location.pathname+'?room='+kod;
+const link=()=>location.origin+location.pathname+'?room='+kod+(G.Zapros?G.Zapros.hvist():'');
 const adr=c=>{try{const u=new URL(location.href);c?u.searchParams.set('room',c):u.searchParams.delete('room');u.searchParams.delete('o');history.replaceState(history.state,'',u)}catch(e){}};
 // «назад» телефона чи жест: з бою питає, з лобі виходить у меню, гру не закриває
 let hd=0;const bii=()=>dr&&(dr.ph==='bii'||dr.ph==='vidlik'||dr.ph==='pauza'),vpered=()=>{if(!hd)try{history.pushState({...(history.state||{}),kd:1},'');hd=1}catch(e){}};
@@ -548,12 +548,12 @@ const riad=(n,s,c,ok)=>{const r=el('div','hr');r.innerHTML='<svg width="30" heig
 async function klych(b){const u=link(),t='Ходи битися в «Кордон»';const touch=G.matchMedia&&matchMedia('(pointer:coarse)').matches;if(touch&&navigator.share)try{await navigator.share({title:'Кордон',text:t,url:u});return}catch(e){if(e&&e.name==='AbortError')return}
  let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){const i=el('input');i.value=u;D.body.append(i);i.select();try{ok=D.execCommand('copy')}catch(q){}i.remove()}if(ok){b.textContent='Скопійовано, кидай другу';setTimeout(()=>{b.textContent='Кинути посилання'},2600)}else ark('lobi','Посилання',[Object.assign(el('input'),{value:u,readOnly:true,onclick(){this.select()}}),btn('Готово',lobi,'g')])}
 function lobi(){const d=dr;if(!d||!d.kim)return;const me=d.ya,he=d.vin,ae=D.activeElement,edit=ae&&ae.dataset&&ae.dataset.n;
- const nm=el('input');nm.dataset.n='1';nm.maxLength=14;nm.placeholder='Як тебе звати?';nm.value=edit?ae.value:ya.nick;nm.autocomplete='off';nm.enterKeyHint='done';nm.setAttribute('aria-label','Твоє імʼя');const zap=()=>{const v=nm.value.replace(/\s+/g,' ').trim();if(v!==ya.nick){ya.nick=v;zber();if(dr===d)d.nick(v||'Гість')}};nm.onchange=nm.onblur=zap;nm.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')nm.blur()};
+ const nm=el('input');nm.dataset.n='1';nm.maxLength=14;nm.placeholder='Як тебе звати?';nm.value=edit?ae.value:ya.nick;nm.autocomplete='off';nm.enterKeyHint='done';nm.setAttribute('aria-label','Твоє імʼя');const zap=()=>{const v=nm.value.replace(/\s+/g,' ').trim();if(v!==ya.nick){ya.nick=v;zber();nm.value=ya.nick;if(dr===d)d.nick(ya.nick||'Гість')}};nm.readOnly=!!(G.Nik&&G.Nik.svij);nm.onchange=nm.onblur=zap;nm.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')nm.blur()};
  const his=el('b','',he?he.n:'Чекаємо друга…');const L=[riad(nm,he?(me.g?'Готовий':''):'',G.Kolir?G.Kolir.m.c:'#ffcb30',1),riad(his,he?(!he.on?'вийшов на хвильку':he.g?'Готовий':'ще ні'):'','#ff5a3c',he&&he.g)];
  if(d.kim.rah[0]+d.kim.rah[1])L.unshift(rahunok());
  if(!he)L.push(btn('Кинути посилання',klych,'g'),el('div','kod',kod),para('або хай друг уведе цей код'),btn('У мене є код друга',vvesty,'t'));
  else L.push(me.g?Object.assign(btn(he.on?'Чекаємо, '+he.n+' ще не готовий':'Чекаємо, поки '+he.n+' вернеться',()=>{}),{disabled:true}):btn('Готовий',()=>{zap();d.gotovyi()},'g'));
- L.push(btn('Вийти',vyity,'t'));ark('lobi','Бій із другом',L);if(edit){nm.focus();try{nm.setSelectionRange(ae.selectionStart,ae.selectionEnd)}catch(e){}}
+ {const z=G.Zapros&&G.Zapros.riadok();if(z)L.push(para(z))}L.push(btn('Вийти',vyity,'t'));ark('lobi','Бій із другом',L);if(edit){nm.focus();try{nm.setSelectionRange(ae.selectionStart,ae.selectionEnd)}catch(e){}}
  if(he&&!d.buv){d.buv=1;[69,74,77].forEach((n,i)=>ins('lu',n,.4,i*.09,.5))}}
 const rahunok=()=>{const r=dr.kim.rah,s=dr.you,e=el('div','rah');const a=el('span','',r[s]);a.style.color='#c4800f';const b=el('span','',r[1-s]);b.style.color='#e0432f';e.append(a,' : ',b);return e};
 function vvesty(){const i=el('input','k');i.maxLength=4;i.autocapitalize='characters';i.autocomplete='off';i.placeholder='КОД';i.setAttribute('aria-label','Код друга');const go=()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===4){if(dr)dr.vyity();dr=null;dzvin(c,0)}else i.focus()};i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};ark('kod','Код друга',[i,btn('Зайти',go,'g'),btn('Назад',lobi,'t')]);i.focus()}
@@ -597,5 +597,5 @@ function start(){hak();const gc=/^#google=(.+)$/.exec(location.hash||'');if(gc)v
 if(D){G.addEventListener('popstate',nazadTel);D.addEventListener('visibilitychange',()=>{if(dr&&(dr.ph==='bii'||dr.ph==='pauza'||dr.ph==='vidlik'))dr.skhov(D.hidden);else if(dr&&!D.hidden)dr.z.prokyn();if(D.hidden)vh.poklasty()});
  // меню готове, коли готова гра
  const w=()=>G.Meniu&&G.Hra&&G.Hra.B?start():setTimeout(w,60);G.Dvoe_w=w;if(!G.DVOE_STOP)w()}
-G.Dvoe={start:()=>G.Dvoe_w(),vidkryty,prystrii,vyity,Ochi,get dr(){return dr},get S(){return S},get o(){return o},get on(){return on},SRV,_:{podia,kadr,pochaty,Pal,set dr(v){dr=v},hak,dzvin,zmina}};
+G.Dvoe={start:()=>G.Dvoe_w(),vidkryty,prystrii,vh,vyity,Ochi,get dr(){return dr},get S(){return S},get o(){return o},get on(){return on},SRV,_:{podia,kadr,pochaty,Pal,set dr(v){dr=v},hak,dzvin,zmina}};
 })(typeof globalThis!=='undefined'?globalThis:window);
