@@ -198,7 +198,7 @@ function men(B,dt,t){const c=V.c,H=B.H,tu=B.mis==='tuman',FI=B.inp[0],LD=V.land;
   if(b.flip!==undefined&&!b.hm){if(b.sx===undefined)zhurba(b);tx+=(b.sx-tx)*b.sk;ty+=(b.sy-ty)*b.sk}else if(b.sx!==undefined)delete b.sx;
   if(b.rx===undefined){b.rx=tx;b.ry=ty}const q=1-Math.exp(-dt*(b.sx!==undefined?7:b.run?20:13)),ux=(tx-b.rx)*q,uy=(ty-b.ry)*q;b.rx+=ux;b.ry+=uy;b.mv=(b.mv||0)*.85+.15*hyp(ux,uy)/(dt||1);
   if(b.flip!==undefined&&!(b.wait>0)){b.pop=1;delete b.flip;V.onflip&&V.onflip(b);hat(b.rx,b.ry,1-s)}if(b.pop)b.pop=Math.max(0,b.pop-dt*2.2);if(b.nw){b.pop=.8;b.nw=0;if(b.kd&&b.from){puff(b.px,b.py,s,5,1);if(b.from.k0!==undefined&&!(b.from.k0>.5))b.from.k0=.8}}
-  if(b.wait>0&&b.flip===undefined&&!b.hm)continue;if(b.run&&!B.over&&mur(B,b.rx,b.ry))continue;if(tu&&s===1&&!(b.pr>0)&&!b.hm&&b.flip===undefined&&!B.over&&!(FI.p>.3&&hyp(FI.x-b.rx,FI.y-b.ry)<9))continue;const s1=b.flip!==undefined?1-s:s,m=cl(b.mv/9,0,1);
+  if(b.wait>0&&b.flip===undefined&&!b.hm)continue;if(b.run&&!B.over&&mur(B,b.rx,b.ry))continue;if(tu&&s===1&&!(b.pr>0)&&!b.hm&&b.flip===undefined&&!B.over&&!(FI.p>.3&&hyp(FI.x-b.rx,FI.y-b.ry)<9))continue;let s1=b.flip!==undefined?1-s:s;if(b.vt&&B.ter&&s===1){const v=B.f[cl(b.py|0,0,H-1)*W+cl(b.px|0,0,W-1)]>0;if(v)s1=0;else if(b.vv){b.pop=1;hat(b.rx,b.ry,0)}b.vv=v}const m=cl(b.mv/9,0,1);
   if(b.nk>0&&b.kd===1&&!B.over)chval(b,ux,uy,dt,c);
   if(!still||b.mv>6){if(m>.12){fx=ux;fy=uy}else if(!still){fx=0;fy=V.land?0:1;if(V.land)fx=-1}}
   if(b.fx===undefined){b.fx=fx;b.fy=fy}else{const q=Math.min(1,dt*12);b.fx+=(fx/(hyp(fx,fy)||1)-b.fx)*q;b.fy+=(fy/(hyp(fx,fy)||1)-b.fy)*q}
@@ -268,7 +268,7 @@ function hospod(B,dt,t){const c=V.c;if(B.over||!(B.hz&&B.hz[1]>1))return;const L
 const nanovo=()=>{kk='';if(G.B&&V.w){kartky();ground();need=true}all=2};let tl=0;
 function frame(B,S,dt){const now=performance.now();if(now-tl>400)all=2;tl=now;const t=S.t,c=V.c,d=V.d;spring(B,dt);shx=shy=0;if(S.shake>0){shx=Math.sin(t*90)*S.shake*c*.5*d;shy=Math.cos(t*77)*S.shake*c*.5*d}
  const lv=Math.min(3,S.lvl|0);if(lv!==V.lvl){V.lvl=lv;kartky();need=true}const P=sample(B);S.P=P;const wv=zah0=S.wave;zn=0;if(wv)wave(S);stand(B,dt);domy(B,S,dt,t);const zst=zn;if(!wv)land(B,P);else{if(!wv.end&&dirt.length){const q=bx;bx=fin.getContext('2d',{alpha:false});for(const e of dirt)bake(B,NO,e[0],e[1],e[2],e[3]);bx=q;dirt.length=0}if(!wv.end&&wv.t*70>B.H*1.25){wv.end=1;const q=base;base=fin;fin=q;bx=base.getContext('2d',{alpha:false});all=2}}if(wv&&wv.end)land(B,NO);
- x.setTransform(1,0,0,1,0,0);sh_=cv.height/SN;sw_=cv.width/SC;const full=all>0||shx||shy||wv&&!wv.end||S.vid>0;if(shx||shy)all=2;else if(all>0)all--;
+ x.setTransform(1,0,0,1,0,0);sh_=cv.height/SN;sw_=cv.width/SC;const full=all>0||shx||shy||wv&&!wv.end||S.vid>0;if(shx||shy||S.vid>0)all=2;else if(all>0)all--;
  if(full){x.drawImage(base,0,0);if(shx||shy){x.setTransform(1,0,0,1,shx,shy);x.drawImage(base,0,0)}}else restore();
  wipe();x.setTransform(d,0,0,d,shx,shy);
  // остання хвиля: увесь край переходить переможцеві
