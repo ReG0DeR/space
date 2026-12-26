@@ -25,11 +25,10 @@ function down(e){e.preventDefault&&e.preventDefault();call('wake');if(P.S)P.S.d.
  const i=S.ic;if(i&&hyp(e.clientX-i[0],e.clientY-i[1])<i[2]){D.snd=S.snd=D.snd?0:1;if(P.S)P.S.d.set.snd=P.S.d.set.mus=D.snd;save();return}
  if(B.over){if(S.btn&&S.btn.k>.5){S.btn.dn=1;call('btn')}return}if(pid!==null)return;pid=e.pointerId;
  if(S.demo>=0){S.demo=-1;S.hand=null;B.inp[0].on=false;B.live=true;S.bt=0}
- S.dot=0;const I=B.inp[0],q=at(e);I.on=true;I.nw=1;I.x=q[0];I.y=q[1];S.tap=1}
+ const I=B.inp[0],q=at(e);I.on=true;I.nw=1;I.x=q[0];I.y=q[1];S.tap=1}
 function move(e){if(e.pointerId!==pid||B.over)return;const q=at(e);B.inp[0].x=q[0];B.inp[0].y=q[1]}
 function up(e){if(S.btn&&S.btn.dn){start();pid=null;return}if(e.pointerId!==pid)return;pid=null;
- // швидкий помах через шийку: рука вже пішла, а люди ще дотискають
- const n=B.neck[1],F=B.foc[0];if(n&&F&&!B.over&&n.d<9&&Math.min(hyp(F.x-n.ax,F.y-n.ay),hyp(F.x-n.bx,F.y-n.by))<4.5&&F.d>1.2){S.dot=1.3;S.k0=D.k}else B.inp[0].on=false}
+ B.inp[0].on=false}
 
 // показ перед першим боєм: рука тисне, лінія повзе, відпустила, лінія вертається
 function demo(dt){S.demo+=dt;const T=3.6,u=S.demo%T,I=B.inp[0],y0=B.mid,x0=W/2+Math.sin(Math.floor(S.demo/T)*2.1)*7;const h=S.hand=S.hand||{};h.al=cl(Math.min(u/.3,(T-u-.7)/.3),0,1);h.dn=u>.5&&u<2.3;const k=cl((u-.6)/1.3,0,1);h.x=x0;h.y=y0+1.5-k*k*(3-2*k)*13;if(u<=.5)h.y+=(.5-u)*5;
@@ -54,7 +53,6 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
  let r=1;if(S.stop>0){S.stop-=dt;r=.04}else if(S.slow>0){S.slow-=dt;r=.45}
  // перша нагода відрізати: час тягнеться, рука показує рух поперек язика
  if(S.first&&!D.k&&B.live){const n=B.neck[1];if(S.teach===undefined&&n&&n.n>=9&&n.d<8.5&&n.area>70)S.teach=7;if(S.teach>0){S.teach-=dt;if(n&&n.d<9.5){r=Math.min(r,B.inp[0].on?.6:.22);if(!B.inp[0].on){const u=(S.t*.75)%1,k=cl((u-.15)/.6,0,1),l=n.d||1,ux=(n.bx-n.ax)/l,uy=(n.by-n.ay)/l;S.hand={x:n.ax-ux*2+(n.bx-n.ax+ux*4)*k,y:n.ay-uy*2+(n.by-n.ay+uy*4)*k,al:cl(Math.min(u/.12,(1-u)/.12),0,1),dn:u>.1&&u<.85}}else S.hand=null}else S.hand=null}else if(S.demo<0)S.hand=null}
- if(S.dot>0){S.dot-=dt*r;if(S.dot<=0||D.k!==S.k0){S.dot=0;if(pid===null)B.inp[0].on=false}}
  if(S.demo>=0)demo(dt);
  const n=dt>.022?2:1,q=dt*r/n;for(let i=0;i<n;i++){if(B.live)U.step(q);B.step(q);S.bt+=B.live?q:0}
  S.ni=(S.ni||0)+1;if(S.ni%6===0&&B.live)B.necks();neckView('nk1',1,dt);neckView('nk0',0,dt);

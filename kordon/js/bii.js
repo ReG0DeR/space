@@ -18,7 +18,7 @@ class Bii{
   this.t=0;this.ev=[];this.over=0;this.live=false;this.cs=[];this.L=null;this.neck=[null,null];this.hard=o.hard||0;this.easy=!!o.easy;
   // замки: мій унизу (сторона 0), його вгорі (сторона 1)
   this.z=[{x:W/2,y:this.H-T.castle,hp:1},{x:W/2,y:T.castle,hp:1}];
-  this.inp=[{on:false,x:0,y:0,p:0},{on:false,x:0,y:0,p:0}];this.foc=[null,null];
+  this.inp=[{on:false,x:0,y:0,p:0},{on:false,x:0,y:0,p:0}];this.foc=[null,null];this.rk=[null,null];
   this.has=[{zuby:0,koni:0,boloto:0},{zuby:0,koni:0,boloto:0}];this.own=[(o.own||[]).slice(),[]];
   this.m=[[],[]];this.gt=[0,0];
   this.sela=o.sela||this.place(o);this.mid=this.H/2;
@@ -65,7 +65,7 @@ class Bii{
   if(main)this.L=main;else if(!this.L)this.L=cs[0];
   const near=(b,L)=>{let q=1e9;for(let i=0;i<L.x.length;i++){const d=(L.x[i]-b.px)**2+(L.y[i]-b.py)**2;if(d<q)q=d}return q};
   for(let c=1;c<=n;c++){if(c===h[0]||c===h[1])continue;const s=mine[c]?0:1,e=1-s,to=e?-1:1,rim=cs.filter(q=>q!==main&&(lab[q.a]===c||lab[q.b]===c));
-   if(size[c]>=9&&main&&this.live){const got=[];for(const b of this.m[s]){if(b.run)continue;const dm=near(b,main);for(const q of rim)if(near(b,q)<dm){got.push(b);break}}
+   if(size[c]>=9&&main&&this.live){this.rk[e]=null;const got=[];for(const b of this.m[s]){if(b.run)continue;const dm=near(b,main);for(const q of rim)if(near(b,q)<dm){got.push(b);break}}
     // де саме перетиснуло
     let bd=1e9,cx=0,cy=0;for(const q of rim)for(let i=0;i<q.x.length;i++)for(let j=0;j<main.x.length;j+=2){const d=(q.x[i]-main.x[j])**2+(q.y[i]-main.y[j])**2;if(d<bd){bd=d;cx=(q.x[i]+main.x[j])/2;cy=(q.y[i]+main.y[j])/2}}
     this.m[s]=this.m[s].filter(b=>!got.includes(b));for(const b of got){b.c=e;b.run=1;b.wait=.18+hyp(b.x-cx,b.y-cy)*.045;b.flip=b.wait;this.m[e].push(b)}
@@ -87,6 +87,7 @@ class Bii{
     // тиснемо, лише коли між лінією й пальцем чужа земля
     let v=1;for(const e of[.9,1.8])v=Math.min(v,this.val(p.x+dx*Math.min(e,l),p.y+dy*Math.min(e,l))*k);F.go=clamp((.25-v)/.6,0,1);const a=Math.min(l,2.2);F.ax=p.x+dx*a*F.go;F.ay=p.y+dy*a*F.go}
    else if(F){if(q.p<.05)this.foc[s]=null;else{const n=this.near(L,F.x,F.y);F.u=n.u;F.go=0}}}
+  this.nakaz(dt);
   // 2. військо стоїть уздовж лінії й стікається до пальця, як намистини по нитці
   this.A.fill(0);this.B.fill(0);
   for(const s of[0,1]){const M=this.m[s],F=this.foc[s],on=[],q=this.inp[s],sp=T.run*(this.has[s].koni?2.3:1),foe=1-s;
@@ -94,12 +95,12 @@ class Bii{
     b.u=this.near(L,b.px,b.py).u;on.push(b)}
    on.sort((a,b)=>a.u-b.u);const n=on.length;if(!n)continue;
    // сходи густини: рівно вздовж лінії плюс купа біля пальця
-   const K=64,c=this.cum||(this.cum=new Float32Array(65)),sh=F?T.share*q.p:0,sg=T.sig;let S=0,Z=0;const w=this.wt||(this.wt=new Float32Array(64));
-   for(let i=0;i<K;i++){const u=(i+.5)/K*L.len;w[i]=F?Math.exp(-.5*((u-F.u)/sg)**2):0;S+=w[i]}
+   const K=64,c=this.cum||(this.cum=new Float32Array(65)),O=this.rk[s],sh=O?.72:F?T.share*q.p:0,sg=O?3.4:T.sig;let S=0,Z=0;const w=this.wt||(this.wt=new Float32Array(64));
+   for(let i=0;i<K;i++){const u=(i+.5)/K*L.len;w[i]=O?Math.exp(-.5*((u-O.a)/sg)**2)+Math.exp(-.5*((u-O.b)/sg)**2):F?Math.exp(-.5*((u-F.u)/sg)**2):0;S+=w[i]}
    c[0]=0;for(let i=0;i<K;i++){Z=(1-sh)/K+(S?sh*w[i]/S:0);c[i+1]=c[i]+Z}
    const G2=s?this.B:this.A;let j=0;const nf=1/3.2;
    for(let i=0;i<n;i++){const b=on[i],t=(i+.5)/n*c[K];while(j<K-1&&c[j+1]<t)j++;const u=(j+(t-c[j])/((c[j+1]-c[j])||1))/K*L.len;
-    let v=sp;if(this.has[foe].boloto&&this.mireAt(b.px,b.py)*(foe?-1:1)>.15)v*=.3;
+    let v=O?sp*1.5:sp;if(this.has[foe].boloto&&this.mireAt(b.px,b.py)*(foe?-1:1)>.15)v*=.3;
     const d=clamp(u-b.u,-v*dt,v*dt);b.v=dt?d/dt:0;b.u+=d;const p=this.at(L,b.u);b.px=b.x=p.x;b.py=b.y=p.y;
     // тиск намистини на клітинки довкола
     const X=p.x-.5,Y=p.y-.5,x0=Math.max(0,Math.ceil(X-3.6)),x1=Math.min(W-1,Math.floor(X+3.6)),y0=Math.max(0,Math.ceil(Y-3.6)),y1=Math.min(H-1,Math.floor(Y+3.6));
@@ -121,8 +122,17 @@ class Bii{
  }
  born(s,x,y,w){this.m[s].push({x,y,px:x,py:y,u:0,run:1,wait:w,id:this.m[s].length+(this.t*10|0),t:0,c:s,nw:1})}
  mireAt(x,y){return this.mire[clamp(y|0,0,this.H-1)*W+clamp(x|0,0,W-1)]}
+ // провів пальцем упоперек шийки, хай і одним помахом: це наказ. Люди біжать на обидва береги й доріжуть самі
+ nakaz(dt){const L=this.L;for(const s of[0,1]){const q=this.inp[s],k=this.neck[1-s];
+   if(q.on){if(!q.was){q.sx=q.x;q.sy=q.y;q.cut=0}
+     if(k&&!this.rk[s]&&!q.cut&&k.d<9.5&&k.n>2){const l=k.d||1,ux=(k.bx-k.ax)/l,uy=(k.by-k.ay)/l,al=(x,y)=>(x-k.ax)*ux+(y-k.ay)*uy,of=(x,y)=>Math.abs((y-k.ay)*ux-(x-k.ax)*uy),a=al(q.sx,q.sy),b=al(q.x,q.y);
+       if(Math.min(hyp(q.sx-k.ax,q.sy-k.ay),hyp(q.sx-k.bx,q.sy-k.by))<6&&of(q.sx,q.sy)<4.5&&of(q.x,q.y)<4.5&&Math.abs(b-a)>l*.6&&Math.max(a,b)>l*.6&&Math.min(a,b)<l*.4){q.cut=1;this.rk[s]={ax:k.ax,ay:k.ay,bx:k.bx,by:k.by,t:0,f:1.2,ea:k.ax<.1||k.ax>W-.1,eb:k.bx<.1||k.bx>W-.1}}}}
+   q.was=q.on;
+   const o=this.rk[s];if(o){o.t+=dt;const st=(x,y)=>{const n=this.near(L,x,y),p=this.at(L,n.u);return[p.x,p.y,n.u]};
+     if(!o.ea){const p=st(o.ax,o.ay);o.ax=p[0];o.ay=p[1];o.a=p[2]}if(!o.eb){const p=st(o.bx,o.by);o.bx=p[0];o.by=p[1];o.b=p[2]}if(o.ea){o.ay=o.by;o.a=o.b}if(o.eb){o.by=o.ay;o.b=o.a}
+     const d=hyp(o.ax-o.bx,o.ay-o.by);o.f=1.2+clamp((4.4-d)/1.8,0,1)*1.4;if(o.t>2.6||d>12)this.rk[s]=null}}}
  flow(dt){const f=this.f,g=this.g,H=this.H,N=this.N,A=this.A,B=this.B,q0=this.foc[0],q1=this.foc[1],p0=this.inp[0].p,p1=this.inp[1].p,z=this.z,mi=this.mire,b0=this.has[0].boloto,b1=this.has[1].boloto,z0=this.has[0].zuby?1.55:1,z1=this.has[1].zuby?1.55:1;
-  const gz=T.gar*clamp(1-(this.t-70)/80,.3,1),rr=2*4.6*4.6,gr=2*T.garR*T.garR;
+  const gz=T.gar*clamp(1-(this.t-70)/80,.3,1),c0=this.rk[0],c1=this.rk[1],bank=(k,X,Y)=>Math.max(Math.exp(-((X-k.ax)**2+(Y-k.ay)**2)/16),Math.exp(-((X-k.bx)**2+(Y-k.by)**2)/16))*k.f,rr=2*4.6*4.6,gr=2*T.garR*T.garR;
   for(let y=0;y<H;y++){const u=y?-W:0,d=y<H-1?W:0;for(let x=0,i=y*W;x<W;x++,i++){const c=f[i],l=f[x?i-1:i],r=f[x<W-1?i+1:i],a=f[i+u],b=f[i+d];
     if(c>.995&&l>.995&&r>.995&&a>.995&&b>.995){g[i]=1;continue}if(c<-.995&&l<-.995&&r<-.995&&a<-.995&&b<-.995){g[i]=-1;continue}
     const lap=l+r+a+b-4*c,gx=(r-l)*.5,gy=(b-a)*.5,g2=gx*gx+gy*gy;let v=T.D*lap+T.r*c*(1-c*c);
@@ -130,6 +140,7 @@ class Bii{
      const lu=f[i+u-(x?1:0)],ru=f[i+u+(x<W-1?1:0)],ld=f[i+d-(x?1:0)],rd=f[i+d+(x<W-1?1:0)],xy=(rd-ld-ru+lu)*.25,k=((r+l-2*c)*gy*gy-2*gx*gy*xy+(a+b-2*c)*gx*gx)/(g2+.004);v-=(T.D-T.ten)*k}
     const e=1-c*c;if(e>.01){const X=x+.5,Y=y+.5;let ka=0,kb=0;
      if(q0&&p0>.02)ka=q0.go*p0*Math.exp(-((X-q0.ax)**2+(Y-q0.ay)**2)/rr);if(q1&&p1>.02)kb=q1.go*p1*Math.exp(-((X-q1.ax)**2+(Y-q1.ay)**2)/rr);
+     if(c0)ka=Math.max(ka,bank(c0,X,Y));if(c1)kb=Math.max(kb,bank(c1,X,Y));
      const ga=gz*z[0].hp*Math.exp(-((X-z[0].x)**2+(Y-z[0].y)**2)/gr),gb=gz*z[1].hp*Math.exp(-((X-z[1].x)**2+(Y-z[1].y)**2)/gr);
      let va=A[i]*(T.p0+T.p1*z0*ka)-T.h*(B[i]+gb),vb=B[i]*(T.p0+T.p1*z1*kb)-T.h*(A[i]+ga);va=va>0?va:0;vb=vb>0?vb:0;
      // трясовина: чужому в моїй землі важко (і навпаки)
