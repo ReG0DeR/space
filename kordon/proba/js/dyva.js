@@ -13,7 +13,7 @@ const ALL=[],BY={};for(const id in DV){const[k,x,y,z]=DV[id];ALL.push(BY[id]={id
 const KY={};for(const o of ALL)KY[o.k]=o;
 // перша ціль досяжна за вечір і стоїть у снігу, хоч би яка земля довкола
 {const s=D.get('2_-3');s.p=1100;s.mis='zyma';const k0=D.krai;D.krai=(x,y)=>{const d=hyp(x-s.x,(y-s.y)*1.15);return d<7&&d+(D.vn(x*.5,y*.5,95)-.5)*3.4<5.2?'zyma':k0(x,y)};
- const l0=D.load;D.load=q=>{const r=l0(q);let z=0;try{z=JSON.parse(localStorage.getItem(D.KEY)||'null').cil|0}catch(e){}D.S.cil=cl(z,0,CIL.length);if(D.S.hurt['2_-3']>s.p)delete D.S.hurt['2_-3'];return r}}
+ const l0=D.load;D.load=q=>{const r=l0(q);let z=0;try{z=JSON.parse(localStorage.getItem(D.KEY)||'null').cil|0}catch(e){}D.S.cil=cl(z,0,CIL.length);if(D.S.hurt['2_-3']>s.p)delete D.S.hurt['2_-3'];const e=D.S.pod;if(e&&e.f)e.f=Array.isArray(e.f)?e.f.filter(z=>typeof z==='string'&&/^-?\d{1,3}_-?\d{1,3}$/.test(z)&&!D.get(z).hole&&D.own(D.get(z))).slice(0,20):[];return r}}
 const goal=()=>{const c=CIL.findIndex(c=>!D.own(D.get(c[0])));return c<0?null:{n:c+1,s:D.get(CIL[c][0]),it:BY[CIL[c][0]]}};
 
 // ---- стежка: найдешевша дорога замками від моєї межі до цілі ----
@@ -26,9 +26,24 @@ function way(){if(pk===D.stamp&&pe===D.edge)return pth;pk=D.stamp;pe=D.edge;pth=
 const tot={};const total=g=>{if(tot[g.n])return tot[g.n];const seen={'0_0':0},Q=['0_0'];while(Q.length){const a=Q.shift(),s=D.get(a);if(a===g.s.id)return tot[g.n]=seen[a];for(const[u,v]of NB(s.j)){const id=s.i+u+'_'+(s.j+v);if(id in seen||D.get(id).hole)continue;seen[id]=seen[a]+1;Q.push(id)}if(seen[a]>30)break}return tot[g.n]=9};
 // на кого далі: стежкою, щойно до снаги; ні або щойно програв, то як вирішить мапа
 const n0=D.next,t0=D.toward;D.next=()=>{const a=D.S.took.length&&D.S.pislia!=='lost'&&way()[0];if(a){const s=D.get(a);if(D.force(s)<=D.me()*(s.kr?1.5:D.S.n<10?.72:.95))return a}
+ // із соняшником: туди, де посиплеться найбільше, тримаючись дороги до цілі
+ if(lv()&&D.S.pislia!=='lost'){const g=goal(),w=way()[0];let b=null,q=-1e9;for(const s of D.front()){if(D.edge.size&&!D.edge.has(s.id))continue;const f=D.force(s)/D.me();if(f>.94&&!(s.kr&&f<=1.5))continue;const v=fall(s.id).length*1.1+(s.id===w?1.6:0)+f*2-(f<.4?3:0)-(g?hyp(s.x-g.s.x,s.y-g.s.y)*.05:0)+(s.kr?99:0);if(v>q){q=v;b=s.id}}if(b)return b}
  // далі той, у кого є дивина: так і нове місце, і новий норов щоразу. З них найдужчий, що до снаги
  if(D.S.took.length&&D.S.pislia!=='lost'){let b=null,q=.36;for(const s of D.front()){const o=BY[s.id],f=D.force(s)/D.me();if(!o||o.cil||D.edge.size&&!D.edge.has(s.id))continue;if(f<=(D.S.took.length<3?.62:D.S.n<10?.72:.95)&&f>q){q=f;b=s.id}}if(b)return b}return n0()};
 D.toward=s=>{const g=goal();return g&&s.id===g.s.id&&way()[0]||t0(s)};
+
+// ---- що дає соняшник: узяв замок, і слабші довкола нього здаються самі. Кожне наступне диво пускає це на один замок далі ----
+const lv=()=>CIL.reduce((n,c)=>n+(D.own(D.get(c[0]))?1:0),0),gravci=new Set(),p0=D.put;D.put=(id,q)=>{gravci.add(id);return p0(id,q)};// живі гравці самі не здаються
+let fk='',fv=[],par={};
+function fall(id){const k=id+'_'+D.stamp;if(k===fk)return fv;fk=k;fv=[];par={};const s=D.get(id),L=lv()+(s.kr?1:0);if(!L||s.me||s.hole||D.own(s))return fv;const F=s.p*(s.kr?2:1),seen=new Set([id]),max=1+3*L;let A=[id];for(let h=0;h<=L&&fv.length<max;h++){const N=[];for(const a of A){const q=D.get(a);for(const[u,v]of NB(q.j)){const o=D.get(q.i+u+'_'+(q.j+v));if(seen.has(o.id)||o.hole||o.me||o.kr||D.own(o)||gravci.has(o.id)||D.force(o)>=F)continue;seen.add(o.id);par[o.id]=a;N.push(o)}}N.sort((a,b)=>hyp(a.x-s.x,a.y-s.y)-hyp(b.x-s.x,b.y-s.y));A=[];for(const o of N)if(fv.length<max){fv.push(o.id);A.push(o.id)}}return fv}
+// ті, що здались, приводять чверть того, що дав би бій; споруд і корон не дають
+const dar=id=>fall(id).reduce((n,o)=>n+Math.round(D.gain(D.get(o))*.25),0),zysk=id=>D.gain(D.get(id))+dar(id);
+const tk=D.take;D.take=(id,quiet,pl)=>{const f=fall(id).slice(),ex=dar(id),e=tk(id,true,pl);if(!e)return e;const S=D.S;if(f.length){const p=S.p,n=S.n,own=Object.assign({},S.own),pod=S.pod;for(const o of f)tk(o,true);S.p=p+ex;S.n=n;S.own=own;S.pod=pod;pod.f=f;pod.g+=ex}if(!quiet)D.save();return S.pod};
+const skilky=n=>n===1?'Ще 1 здасться сам':'Ще '+n+' здадуться самі';
+// показ: поки хвиля не дійшла, замок ще чужий
+let hd=new Map(),up=[];
+const start=(e,P)=>{hd=new Map();up=[];let m=0;for(const id of e.f||[]){const s=D.get(id),l=hyp(s.x-P[0],s.y-P[1]);hd.set(id,l);m=Math.max(m,l)}return Math.max(11.5,m?m+4.5:0)},hid=id=>hd.has(id),stop=()=>{hd.clear()},
+ hits2=(rr,f)=>{for(const[id,l]of hd)if(rr>l-.6){hd.delete(id);up.push({id,t:0});f(D.get(id),up.length)}};
 
 // ---- картинки ----
 let E=null,img=null;const gh=new Map(),at=k=>k[0]==='d'&&k[1]==='_'&&img&&(G.DATLAS||{})[k.slice(2)]||null;
@@ -74,6 +89,10 @@ function sprites(Z,dt,nxt,sc){if(!img)return;const{X,Y,cam,W,H}=E.v(),x=E.x(),c=
  if(g&&!lost0(wk,g.it)){const p=wait(g.it,[]);if(p)put(g.it,p,p[2],ghost(g.it.k,'#ffffff'),.5);if(np&&!sc){const q=wait(np,p?[p[3]]:[]);if(q)put(np,q,q[2],ghost(np.k,'#ffffff'),.55)}}}
 const lost0=(wk,o)=>!!(wk&&wk.new.includes(o.k));
 
+// кого зачепить: дуги від вибраного замку й соняшник над кожним, хто здасться
+function padut(Z,sel,sc,dt){const{X,Y,cam}=E.v(),x=E.x(),c=cam.c,t=E.t();for(let i=up.length-1;i>=0;i--){const u=up[i];u.t+=dt;if(u.t>1.3){up.splice(i,1);continue}const s=D.get(u.id),k=Math.min(1,u.t/.18);Z.push({b:1e7+1,f(){x.globalAlpha=cl((1.3-u.t)/.4,0,1);icon(x,'d_w1',X(s.x),Y(s.y)-c*(2.3+u.t*.7),c*1.7*k);x.globalAlpha=1}})}
+ if(sc||!sel)return;const f=fall(sel);if(!f.length||!D.near(D.get(sel)))return;f.forEach((id,i)=>{const s=D.get(id),a=D.get(par[id]||sel),dx=s.x-a.x,dy=s.y-a.y,l=hyp(dx,dy)||1,A=[a.x+dx/l*2,a.y+dy/l*1.6],B=[s.x-dx/l*2,s.y-dy/l*1.7],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2-l*.13;Z.push({b:1e6-2,f(){x.save();x.beginPath();x.moveTo(X(A[0]),Y(A[1]));x.quadraticCurveTo(X(mx),Y(my),X(B[0]),Y(B[1]));x.lineCap='round';x.lineWidth=c*.27;x.strokeStyle='rgba(51,35,63,.6)';x.stroke();x.lineWidth=c*.14;x.strokeStyle='#fff3c4';x.stroke();x.restore()}});Z.push({b:1e7,f(){icon(x,'d_w1',X(s.x),Y(s.y)-c*(2.5+(E.calm()?0:Math.abs(Math.sin(t*2.6+i))*.14)),c*1.7)}})})}
+
 // стежка пунктиром, від межі до цілі; штрихи тихо повзуть туди, куди йти
 function trail(sc,sel,t,calm){if(sc&&sc.k!=='tur')return;const w=way();if(!w.length||sel&&sel!==w[0]&&sel!==w[w.length-1])return;const e=D.edge.get(w[0]);if(!e)return;const{X,Y,cam}=E.v(),x=E.x(),c=cam.c,P=[[e.x,e.y]];for(const id of w){const s=D.get(id);P.push([s.x-.2,s.y+(s.kr?2.6:1.95)])}
  {const a=P[1],b=P[0],l=hyp(a[0]-b[0],a[1]-b[1])||1;b[0]+=(a[0]-b[0])/l*.5;b[1]+=(a[1]-b[1])/l*.5}
@@ -99,18 +118,18 @@ function badge(K,u,land,nxt,f){const g=goal();if(!g||!img){bp=null;return}const{
 
 // раз на ціль: політ до неї й назад
 const want=()=>{const g=goal();return g&&img&&D.S.took.length&&(D.S.cil|0)<g.n?g:null};
-function tur(sc,dt){const g=D.get(sc.s.id),o=BY[g.id],{cam,cN,land}=E.v(),calm=E.calm(),T=calm?.5:1.35,Q=T+1.7;if(!sc.on){sc.on=1;D.S.cil=o.cil;D.save();E.fly((away(o)[0]+g.x)/2,g.y-.6,cN*.92,T)}
+function tur(sc,dt){const g=D.get(sc.s.id),o=BY[g.id],{cam,cN,land}=E.v(),calm=E.calm(),T=calm?.4:1,Q=T+1.1;if(!sc.on){sc.on=1;D.S.cil=o.cil;D.save();E.fly((away(o)[0]+g.x)/2,g.y-.6,cN*.92,T)}
  if(!sc.a&&sc.t>T){sc.a=1;hop.set(o.k,{t:0});[74,79,83,86].forEach((n,i)=>E.snd('lu',n,.3,i*.1))}
  if(!sc.b&&(sc.t>Q||sc.fast)){sc.b=sc.t;const z=D.next(),s=z&&D.get(z);E.fly(s?s.x*.5:0,s?s.y*.5+.6:.8,cN,sc.fast?.6:T);sc.d=sc.fast?.6:T}
  return!!sc.b&&!cam.to}
 // торкнув дивину: своя підстрибне, чужа покаже господаря
 function tap(a,b,pick){if(!img)return false;const{X,Y,cam}=E.v();let t=null,q=1;for(const o of ALL){const m=at(o.k),mine=has(o),p=mine?place(o):away(o),e=o.z*cam.c/m[6],w=Math.max(20,m[9]*e/2),h=Math.max(20,m[10]*e/2),cx=X(p[0])+(m[7]+m[9]/2-m[4])*e,cy=Y(p[1])+(m[8]+m[10]/2-m[5])*e,z=Math.max(Math.abs(a-cx)/w,Math.abs(b-cy)/h);if(z<q){q=z;t=o}}
- if(!t)return false;if(!has(t)){pick(t.id);return true}hop.set(t.k,{t:0});const n=ALL.indexOf(t);[0,1,2].forEach(i=>E.snd('lu',[62,65,67,69,72,74,77][(n+i*2)%7]+(n%2?12:0),.28,i*.08));return true}
+ if(!t)return false;if(!has(t)){pick(t.id);return true}hop.set(t.k,{t:0});if(t.cil&&E.say)E.say(t.cil===1?'Слабші здаються самі':'І здаються дедалі далі');const n=ALL.indexOf(t);[0,1,2].forEach(i=>E.snd('lu',[62,65,67,69,72,74,77][(n+i*2)%7]+(n%2?12:0),.28,i*.08));return true}
 
-G.Dyva={ALL,BY,CIL,goal,way,want,tur,trail,sprites,badge,tap,vilno,place,away,has,at,viz,icon,total,busy:()=>hop.size>0||!!bgo,
+G.Dyva={fall,zysk,skilky,lv,start,hid,stop,hits2,padut,ALL,BY,CIL,goal,way,want,tur,trail,sprites,badge,tap,vilno,place,away,has,at,viz,icon,total,busy:()=>hop.size>0||!!bgo||up.length>0,
  of:id=>BY[id]||null,z:k=>KY[k]?KY[k].z:.6,stand(x,k,a,b,e){const m=at(k);if(!m)return false;stand(x,m,img,a,b,e);return true},
  // '' значить: скаже сама мапа (добий, майже рівний, найслабший)
- sub(id){const g=goal(),w=way(),o=BY[id];if(D.S.hurt[id])return'';if(g&&w[0]===id)return w.length===1?CIL[g.n-1][6]+' тут':'Дорогою до '+CIL[g.n-1][5];return o&&!o.cil&&D.force(D.get(id))<=D.me()*.72?'Там '+IM[o.k.slice(2)]:''},
+ sub(id){const g=goal(),w=way(),o=BY[id],n=fall(id).length;if(D.S.hurt[id])return'';if(n&&!(g&&w[0]===id&&w.length===1))return skilky(n);if(g&&w[0]===id)return w.length===1?CIL[g.n-1][6]+' тут':'Дорогою до '+CIL[g.n-1][5];return o&&!o.cil&&D.force(D.get(id))<=D.me()*.72?'Там '+IM[o.k.slice(2)]:''},
  // мій замок: усе зібране, а чого ще нема, темніє силуетом
  row(x,l,y,w,u){const n=ALL.length,k=8,q=w/k;ALL.forEach((o,i)=>{const a=l+q*(i%k+.5),b=y+(i/k|0)*46*u;icon(x,o.k,a,b,Math.min(40*u,q-5*u),has(o)?0:'#dccfb4')})},
  env(e){E=e},set(i){img=i;gh.clear();sm.clear()},load(v,f){if(img||!G.Image)return;const q=new Image();q.onload=()=>{img=q;gh.clear();sm.clear();f()};q.src='img/dyva.webp?v='+v}};
