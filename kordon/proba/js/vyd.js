@@ -293,9 +293,9 @@ function zariad(B,v,s,a,y,dt,t){const c=V.c,P=pw.find(q=>q.v===v),h=v.hot===unde
  else if(v.k==='hata'){const f=v.fir>0?v.fir-=dt:0;const i=n0,k=i<3?pop(cl(h*3-i,0,1)):0;if(k>0)zp_('luk'+o,a+(-.53+(i-1)*1.35)*c,y+c*.06,c*3.55,1/Math.max(.6,k),k)}
  else if(v.k==='zuby'){// ствол дивиться за пальцем, поки готовий; поки холоне, звісив носа й куриться
   const I=s>=0?B.inp[s]:null,z=B.z[s===0?1:0],T_=P&&P.T?[P.a,P.b]:I&&I.on&&(ok||P)&&I.x+I.y>=0?[I.x,I.y]:s<0?null:[z.x,z.y],g=T_?Math.atan2(vx(T_[0]-v.x,T_[1]-v.y),vy(T_[0]-v.x,T_[1]-v.y)):0;let e=g-(!(v.ga<9)?(v.ga=g):v.ga);while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;v.ga+=cl(e,-dt*(P?14:5),dt*(P?14:5));const d=side(Math.sin(v.ga),Math.cos(v.ga)),m=d>4;v.rc=Math.max(0,(v.rc||0)-dt*3.2);const R=v.rc*v.rc;
-  if(h<.999&&!P){zp_('gad',a,y+c*.05,0,1,1);if(Math.random()<dt*4*(1-h))DYM(a,y-c*2.7)}else{const n=zp_('gar'+(m?8-d:d),a-Math.sin(v.ga)*R*c*1.1,y+c*.05-Math.cos(v.ga)*R*c*.7,ok?Math.max(0,Math.sin(t*5))*c*.12:0,(m?-1:1)*(1+R*.16),1-R*.18);v.mx=n}
+  if(h<.999&&!P){v.gr=0;const hk=v.hk=Math.max(h,(v.hk||0)-dt*3.4);if(hk>.04){zp_('gar4',a,y-c*.05,-c*3*(1-hk),1,1);if(!n0)v._s.fo=1}if(Math.random()<dt*4*(1-h))DYM(a,y-c*2.7)}else{v.hk=1;const gz=1+.34*pop(v.gr=Math.min(1,(v.gr||0)+dt*2.6));const n=zp_('gar'+(m?8-d:d),a-Math.sin(v.ga)*R*c*1.1,y+c*.05-Math.cos(v.ga)*R*c*.7,ok?Math.max(0,Math.sin(t*5))*c*.12:0,(m?-1:1)*(1+R*.16)*gz,(1-R*.18)*gz);n.h-=(gz-1)*c*2.9;v.mx=n}
   {const i=n0,k=i<3?pop(cl(h*3-i,0,1)):0;if(k>0)zp_('iad',a+(i-1)*c*1.55,y+c*(1.75-Math.abs(i-1)*.25),c*(.55+Math.abs(Math.sin(k*Math.PI))*1.4),k,k)}
-  if(ok||P&&!P.T)ISK.push(a-Math.sin(v.ga)*c*1.9,y-c*4.75-Math.cos(v.ga)*c*1.25)}}
+  if(ok||P&&!P.T)ISK.push(a-Math.sin(v.ga)*c*2.3,y-c*5.1-Math.cos(v.ga)*c*1.5)}}
 const RD_=[],ISK=[],DYM=(a,y)=>{if(sl)return;const q=back(a,y);puf.push({a:q[0],b:q[1],u:V.land?-2.4*0:0,v:0,t:0,l:.9,r:.34,s:1,c:'#b9b4c2'})};
 // клин: дев'ятеро, списи вперед. Кожен іде за своїм місцем, тому клин живий
 const KL=[[0,0],[2.1,-1.6],[2.1,1.6],[4.2,-3.2],[4.2,3.2],[4.6,0],[6.3,-4.8],[6.3,4.8],[6.6,1.6],[6.6,-1.6]];
@@ -344,7 +344,7 @@ function domy(B,S,dt,t){const c=V.c;for(const v of B.sela){if(!v._s||!ST.include
   for(const s of[0,1]){const z=B.z[s];if(!z._s||!ST.includes(z._s)){z._s=thing();z._o={}}z.sc=(z.sc||0)*.9;if(z.sc<.02)z.sc=0;const f=S.fall&&S.fall.s===s?Math.min(1,S.fall.t/.7):0,a=X(z.x,z.y),y=Y(z.x,z.y)+c*2.5;
    // узятий замок не зникає: присідає й устає вже під новою погодою
    let n=s?'zv':'z'+Math.min(3,S.lvl|0),k=1+z.sc*.05,ky=k;if(f>0){ky=f<.5?1-f*1.5:1-.75*Math.pow(1-(f-.5)*2,2);k=1+.16*Math.sin(f*Math.PI);if(f>=.5)n=(s?'zl':n+'s')}const sg=z.sg&&!B.over;sync(z._s,D[n]?n:s?'zv':'z0',a+(sg?Math.sin(t*50)*c*.1:0),y,z.sc>0||sg||f>0&&f<1,k,ky);
-   (s?B.own[1]:S.own||[]).forEach((n,i)=>{const f=!s&&S.neww===n?S.newt:1,e=cl(f/.45,0,1);if(e<=0)return;const o=z._o[n]||(z._o[n]=thing()),p=(s&&B.op2?B.op2:B.op)[i],da=V.land?-p[1]:p[0],db=V.land?p[0]:p[1],q=f>.45&&f<.9?1+.22*Math.sin((f-.45)/.45*Math.PI):1;sync(o,n+(s&&!S.won||S.lost&&S.fall.t>.35?'b':'a'),X(z.x,z.y)+da*c*1.08,Y(z.x,z.y)+db*c+c*1.9,f<.9,q,2-q,0,(1-e)*(1-e)*c*16)})}}
+   (S.neww&&!s?S.own:NO).forEach((n,i)=>{if(n!==S.neww)return;const f=!s&&S.neww===n?S.newt:1,e=cl(f/.45,0,1);if(e<=0)return;const o=z._o[n]||(z._o[n]=thing()),p=(s&&B.op2?B.op2:B.op)[i],da=V.land?-p[1]:p[0],db=V.land?p[0]:p[1],q=f>.45&&f<.9?1+.22*Math.sin((f-.45)/.45*Math.PI):1;sync(o,n+(s&&!S.won||S.lost&&S.fall.t>.35?'b':'a'),X(z.x,z.y)+da*c*1.08,Y(z.x,z.y)+db*c+c*1.9,f<.9,q,2-q,0,(1-e)*(1-e)*c*16)})}}
 // ватажок зі своєю вдачею: хода, стоїть, жест (B.gen.zn, поки B.gen.zh>0)
 function vatah(B,g,q,f,a,b,hop,dt,t){const c=V.c,z=g.zh>0?g.zn:'',e=g.zt=z?(g.zt||0)+dt:0;let n='w'+q+'s',kx=1,ky=1,r=0,h=hop,x0=0;if(z){const bt=z==='bum'?5:z==='rev'?6:z==='moie'?5:3.4,i=Math.floor(e*bt),u=e*bt-i,nw=g.zi!==i;g.zi=i;n='w'+q+(i%2?'j':'g');
   if(z==='rev'){ky=1+.10*Math.sin(u*Math.PI);kx=1.12;h=0;for(const s of[-1,1])if(Math.random()<dt*22){const p=back(a+s*c*1.0,b-c*3.4),w=(3+Math.random()*4)*s;puf.push({a:p[0],b:p[1],u:V.land?-2:w,v:V.land?-w:-3,t:0,l:.5,r:.32,s:1,c:'#c3cde0'})}if(nw)puff(g.rx+(i%2?.7:-.7),g.ry+.6,1,2,.8)}

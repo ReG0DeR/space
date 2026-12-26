@@ -94,7 +94,7 @@ function step(dt){S.t+=dt;if(S.chek&&!B.over)return;// гру згортали: 
   if(S.end>(S.gift?2.1:1.5)){S.btn=S.btn||{k:0,s:S.won?'Далі':S.pid?'Ще раз, +'+S.pid:'Ще раз'};S.btn.k=Math.min(1,S.btn.k+dt*2.6)}return}
  let r=1;if(S.stop>0){S.stop-=dt;r=.04}else if(S.slow>0){S.slow-=dt;r=.45}
  // навчання: рука показує рух у ту мить, коли він потрібен
- if(B.live&&S.ur){S.ur.step(dt,B,S,B.inp[0].on);r=Math.min(r,S.ur.povil);if(S.demo<0)S.hand=S.ur.hand}if(G.Pokaz&&B.live)r=Math.min(r,G.Pokaz.povil(B,dt));
+ if(B.live&&S.ur){S.ur.step(dt,B,S,B.inp[0].on);r=Math.min(r,S.ur.povil);if(S.demo<0)S.hand=S.ur.hand}if(G.Pokaz&&B.live)r=Math.min(r,G.Pokaz.povil(B,dt,S));
  if(B.ter&&B.live)nudno(dt)
  if(S.demo>=0)demo(dt);
  // правила йдуть рівним кроком 1/60, хоч скільки кадрів тягне телефон: однаковий палець, однаковий бій
