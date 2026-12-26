@@ -12,7 +12,7 @@ const Z={cut(){noi(.09,{type:'highpass',f:2600,v:.5});ins('bu',46,.7);ins('kl',7
  selo(m){(m?[69,74,77]:[72,69,62]).forEach((n,i)=>ins('lu',n,.4,i*.09,.5));if(m)ins('cy',81,.2,.2)},grow(){ins('kl',60,.25);ins('kl',64,.2,.1)}};
 V.V.onflip=()=>{const n=S.t;if(n-flT>.05){flT=n;Z.flip()}};
 
-function start(){const w=innerWidth,h=innerHeight,H=V.lenFor(w,h),first=!D.n;const lv=first?-1:Math.max(-.5,Math.min(6,D.w*.55)-(D.ls>0?1:0));
+function start(){const w=innerWidth,h=innerHeight,H=V.lenFor(w,h),first=!D.n;const lv=first?-1:Math.max(-.6,Math.min(6,(D.w-1.5)*.5)-Math.min(3,D.ls)*.5);
  const l3=Math.min(3,D.w),dx=6.9+l3*1.15;B=G.B=new G.Bii({H,op:w>h?[[-7.2-l3*.35,0],[8.6+l3*.2,0],[-6.6-l3*.3,-8]]:[[-dx,-.6],[dx,-.6],[-dx,5]],easy:first,own:D.own,hard:Math.max(0,Math.round(lv)),seed:G.SEED||0});U=new G.Susid(B,1,lv);V.clear();V.plan(B);
  S={t:0,bt:0,rate:1,snd:D.snd,lvl:Math.min(3,D.w),own:D.own.slice(),nozh:D.k<3,first,rv:0,hand:null,nk0:null,nk1:null,word:null,shake:0,vid:first?0:.6,stop:0,sr:sa('r'),st:sa('t')};
  fit();B.live=!first;S.demo=first?0:-1;P.P={L:{u:[]},id:1001+5*(D.n%5),st:{}};P.Scr={at:'play'}}
