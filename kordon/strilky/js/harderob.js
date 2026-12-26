@@ -4,7 +4,7 @@
 (function(G){
 'use strict';
 const K=G.Kolir,KEY='kordon-strilky-harderob';
-// za: '' одразу, 'kup' платне, решта за ачівку (див. UMOVY)
+// za: '' одразу, 'kup' платне, решта за досягнення (див. UMOVY)
 // ---- земля. mis: яку місцевість гри бере (земля, дороги, вода, хатні дерева), sh: свій аркуш дерев img/zm_<id>; g плитка; tr дерева для меню й мапи, «@» зі свого аркуша
 const ZEM=[
  {id:'lito',nm:'Літо',za:'',mis:'',g:'g_lito',tr:['jas','jbs','dvs','dus','jas','kus','jbs','kas']},
@@ -12,7 +12,7 @@ const ZEM=[
  {id:'zyma',nm:'Зима',za:'kup',mis:'zyma',g:'g_zyma',tr:['jaw','jbw','jaw','dvw','jbw','kuw','duw','kaw']},
  {id:'osin',nm:'Осінь',za:'kup',mis:'osin',g:'g_osin',ton:'rgba(238,186,38,.36)',mapa:{ton:'rgba(238,186,38,.36)',b:'#cfa24a'},tr:['do','dp','dq','jas','dq','do','kas','dp']},
  {id:'speka',nm:'Пустеля',za:'kup',mis:'speka',g:'g_speka',tr:['pa','kt','pa','kas','pa','kt','kas','pa']},
- {id:'novyi',nm:'Новий рік',za:'kup',mis:'zyma',g:'g_zyma',sh:1,tr:['@ny1','@ny2','jaw','@ny1','@dar','jbw','@ny2','@ny1'],mapa:{tr:['@ny1','jaw','@ny2','@ny1'],ku:'@dar',odd:['sn','@ny1']}}];
+ {id:'novyi',nm:'Новий рік',kl:['@ny1','@dar','@ny2'],za:'kup',mis:'zyma',g:'g_zyma',sh:1,tr:['@ny1','@ny2','jaw','@ny1','@dar','jbw','@ny2','@ny1'],mapa:{tr:['@ny1','jaw','@ny2','@ny1'],ku:'@dar',odd:['sn','@ny1']}}];
 // ---- замок разом із людьми. Полиця показує лише ті, для яких уже є картинки
 const ZAM=[
  {id:'zvych',nm:'Замок',za:''},
@@ -22,7 +22,6 @@ const ZAM=[
  {id:'prianyk',nm:'Пряниковий',za:'kup'}].filter(o=>o.id==='zvych'||G.ZAMATL&&G.ZAMATL[o.id]);
 // ---- набори в один тон: дешевше разом
 const NAB=[
- {id:'zyma',nm:'Зима',kolir:'biriuza',zemlia:'zyma'},
  {id:'novyi',nm:'Новий рік',kolir:'malva',zemlia:'novyi',zamok:'prianyk'},
  {id:'kozaky',nm:'Козаки',kolir:'prapor',zemlia:'speka',zamok:'sich'},
  {id:'koty',nm:'Котяча осінь',kolir:'sazha',zemlia:'osin',zamok:'koty'},
@@ -30,8 +29,8 @@ const NAB=[
 const L={kolir:K.PAL,zemlia:ZEM,zamok:ZAM},BY={};for(const k in L){BY[k]={};for(const o of L[k])BY[k][o.id]=o}
 // ---- за що дарують
 const sproba=(f,n)=>{try{return f()}catch(e){return n}};
-const UMOVY={dyva:{nm:'Чотири дива',yak:'Збери чотири дива на мапі',v:()=>[sproba(()=>G.Dyva.lv(),0),4]},
- kolek:{nm:'Колекція',yak:'Збери всі дивовижі на мапі',v:()=>{const A=sproba(()=>G.Dyva.ALL.filter(o=>!o.cil),[]);return[A.filter(o=>G.Dyva.has(o)).length,A.length||12]}}};
+const UMOVY={dyva:{nm:'Чотири дива',yak:'Нагорода за 4 дива',sh:'4 дива',dl:o=>!!o.cil,v:()=>[sproba(()=>G.Dyva.lv(),0),4]},
+ kolek:{nm:'Колекція',yak:'Нагорода за 12 дивовиж',sh:'12 дивовиж',dl:o=>!o.cil,v:()=>{const A=sproba(()=>G.Dyva.ALL.filter(o=>!o.cil),[]);return[A.filter(o=>G.Dyva.has(o)).length,A.length||12]}}};
 // ---- пам'ять. «Стерти все» куплене лишає
 const TYP={kolir:'zhovt',zemlia:'lito',zamok:'zvych'};let st={...TYP,kup:[],ach:[],nove:''};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,...st}))}catch(e){}};
 try{const q=JSON.parse(localStorage.getItem(KEY)||'null'),ryad=a=>Array.isArray(a)?a.filter((s,i,b)=>typeof s==='string'&&/^[a-z]+:[a-z]+$/.test(s)&&b.indexOf(s)===i).slice(0,200):[];if(q&&typeof q==='object'){st.kup=ryad(q.kup);st.ach=ryad(q.ach);for(const k in TYP)if(BY[k][q[k]])st[k]=q[k];if(typeof q.nove==='string'&&q.nove.length<40)st.nove=q.nove}}catch(e){}
