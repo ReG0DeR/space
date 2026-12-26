@@ -24,6 +24,8 @@ const spr=(q,n,a,b,e)=>{if(n[1]==='_'&&G.Dyva){G.Dyva.stand(q,n,a,b,e);return}co
 // ---- камера ----
 const cam={x:0,y:0,c:26,vx:0,vy:0,to:null};const X=a=>(a-cam.x)*cam.c+W/2,Y=b=>(b-cam.y)*cam.c+H/2,bx=p=>(p-W/2)/cam.c+cam.x,by=q=>(q-H/2)/cam.c+cam.y;
 const cN=()=>land?cl(H/24,26,44):cl(W/15,22,36),cF=()=>cN()*.46,cMin=()=>cN()*.4,cMax=()=>cN()*1.9;
+// середина між домом і ціллю, але не далі, ніж треба, щоб ціль стояла на екрані з запасом
+const vydno=z=>{const c=cN(),w=Math.max(3,W/2/c-4.2),t=Math.max(3,H/2/c-5),b=Math.max(3,H/2/c-(land?5:8)),x=cl(z.x*.5,z.x-w,z.x+w),y=cl(z.y*.5+.6,z.y-b,z.y+t);return G.Mini?G.Mini.nudge(x,y,c):[x,y]};
 const fly=(a,b,c,t=.6)=>{cam.to={x0:cam.x,y0:cam.y,c0:cam.c,x:a,y:b,c:cl(c||cam.c,cMin(),cMax()),t:0,T:t};cam.vx=cam.vy=0};
 
 // ---- земля числом: сітка довкола мого ----
@@ -185,8 +187,8 @@ function scene(dt){if(!sc)return;const w=sc.fast?dt*3.5:dt,o=sc.t;sc.t+=w;const 
    if(k>=1&&t>.3+sc.D+(sc.e.f&&sc.e.f.length?.35:0)){mv.wave=null;for(const c of ch.values())c.m=null;mv.hot=null;const n=8;sc.t1=t;for(let i=0;i<n;i++)M.walk.L.push({d:i*.06,x:(i%3-1)*.5,k:''});s.own.forEach((k,i)=>M.walk.L.push({d:.1+i*.18,x:0,k}));/**/{const v=G.Dyva&&G.Dyva.of(s.id);if(v)M.walk.L.push({d:.15+s.own.length*.18,x:0,k:v.k,to:G.Dyva.place(v),z:v.z,big:!!v.cil})}const f=hyp(s.x,s.y);fly(0,.8,cl(cN(),cMin(),cMax()),Math.min(1.2,.7+f*.015))}}
   else if(sc.t1){const T=1.05,q=t-sc.t1;let all=true;for(const m of M.walk.L){const k=(q-m.d)/T;if(k<1)all=false;else if(!m.end){m.end=1;if(m.k){M.walk.new=M.walk.new.filter(z=>z!==m.k);pop(m.k);snd('bu',48,.6);puff(m.to?m.to[0]:0,m.to?m.to[1]:1,m.big?40:m.to?16:10,C.mel,m.big?2.2:1.2);if(m.big)call('win');else if(m.to)[76,79,84].forEach((n,i)=>snd('lu',n,.26,i*.07))}else{shown.p=Math.min(D.S.p,shown.p+Math.ceil(sc.e.g/8));snd('lu',SC[Math.min(11,2+(sc.i=(sc.i||0)+1))],.16);pop('0_0',.35)}}}
    if(all&&!sc.t2){sc.t2=t;const a=stage(sc.e.p0),b=stage(D.S.p);shown.p=D.S.p;pop('0_0',b>a?1.6:.8);if(b>a){puff(0,.4,26,C.mel,1.7);call('win')}fl.push({x:0,y:-2.2,s:'+'+sc.e.g,t:0})}
-   if(sc.t2&&sc.e.pl&&!sc.t3&&t>sc.t2+.75){sc.t3=t;fl.push({x:0,y:-2.2,s:'+'+sc.e.pl+' полонених',t:0,z:.62});snd('lu',SC[9],.2);snd('lu',SC[11],.2,.09);pop('0_0',.6)}
-   if(sc.t2&&t>sc.t2+(sc.e.pl?1.7:.45)){const n=D.next();endPod();const z=n&&D.get(n);if(z){const q=G.Mini?G.Mini.nudge(z.x*.5,z.y*.5+.6,cN()):[z.x*.5,z.y*.5+.6];fly(q[0],q[1],cN(),.7)}}}}
+   if(sc.t2&&sc.e.pl&&!sc.t3&&t>sc.t2+.75){sc.t3=t;for(const p of fl)p.t=Math.max(p.t,1.3);fl.push({x:0,y:-2.2,s:'+'+sc.e.pl+' полонених',t:0,z:.62});snd('lu',SC[9],.2);snd('lu',SC[11],.2,.09);pop('0_0',.6)}
+   if(sc.t2&&t>sc.t2+(sc.e.pl?1.7:.45)){const n=D.next();endPod();const z=n&&D.get(n);if(z){const q=vydno(z);fly(q[0],q[1],cN(),.7)}}}}
  else{const k=cl((t-.3)/.4,0,1);mv.bite.set(s.id,k*(1+.25*Math.sin(k*Math.PI)));dirty=true;if(o<.3&&t>=.3){snd('bu',44,.6);snd('lu',57,.4,.05)}const q=cl((t-.7)/.6,0,1);M.cnt.v=lerp(sc.e.a,sc.e.b,ez(q));if(q>0&&q<1&&(t*9|0)!==(o*9|0)){pop(s.id,.3);snd('kl',60-q*8,.2)}if(t>1.5){const id=s.id;endPod();if(D.near(s))pick(id)}}}
 function walkers(Z){if(!M.walk||!sc||!sc.t1)return;const s=sc.s,q=sc.t-sc.t1;for(const o of M.walk.L){const k=(q-o.d)/1.05;if(k<0||k>=1)continue;const e=ez(k),l=hyp(s.x,s.y)||1,a=X(lerp(s.x,o.to?o.to[0]:0,e)-s.y/l*o.x),b=Y(lerp(s.y+.8,o.to?o.to[1]:1,e)+s.x/l*o.x),t=M.t*15+o.d*40,c=cam.c;if(o.k){const h=Math.abs(Math.sin(t*.7))*c*.35;Z.push({b:b+c,f(){x.strokeStyle='#5a3a2c';x.lineWidth=c*.13;x.lineCap='round';for(const z of[-1,1]){const L=Math.max(0,Math.sin(t*.7*2+z*1.57))*c*.22;x.beginPath();x.moveTo(a+z*c*.35,b-c*.5-h);x.lineTo(a+z*c*.38,b-L);x.stroke()}x.save();x.translate(a,b-c*.42-h);x.rotate(Math.sin(t*.7)*.07);spr(x,o.k,0,0,c*(o.z||CU*1.02));x.restore()}})}
    else{const h=Math.abs(Math.sin(t))*c*.2,F=face(0,Math.sin(t)>0?'r':'s',turn(-s.x,-s.y)),w=F[0].width/d,H2=F[0].height/d;Z.push({b,i:F[0],a:a-w*F[1],y:b-H2*F[2]-h,w,h:H2})}}}
@@ -195,7 +197,7 @@ function walkers(Z){if(!M.walk||!sc||!sc.t1)return;const s=sc.s,q=sc.t-sc.t1;for
 const KN={zuby:['Гармати','влучають туди, куди тиснеш','вежу з гарматами','гармати частіше','ще одну вежу'],koni:['Казарма','списи пробивають лінію','казарму','списи частіше','ще одну казарму'],hata:['Лучники','засипають стрілами','вежу лучників','стріли частіше','ще лучників']};
 let sheet=0,cardY=1e9;
 // норов і місце: словом, по чому впізнати, без повчань
-const NV={hariachyj:['Гарячий','лізе далеко й не вертає'],hospodar:['Господар','іде по хатки'],hytrun:['Хитрун','тикає тут, б\'є там'],rybalka:['Рибалка','відступає й заманює'],lavyna:['Лавина','тисне по всій лінії'],mur:['Мур','стоїть посередині й переманює']},
+const NV={hariachyj:['Гарячий','лізе далеко й не вертає'],hospodar:['Господар','іде по хатки'],hytrun:['Хитрун','тикає тут, б\'є там'],rybalka:['Рибалка','відступає й заманює'],lavyna:['Лавина','тисне по всій лінії'],mur:['Мур','чекає й ріже довгі язики']},
  MS={lid:['На льоду','лінія летить удвічі швидше'],osin:['Через річку','перейти можна лише бродами'],speka:['У пісках','там лінія в\'язне'],tuman:['У тумані','його людей видно лише біля пальця']};
 const cardH=s=>(s.me?G.Dyva?246:150:D.own(s)?96:(D.near(s)?236:230)+(MS[s.mis]?24:0))*u;
 function card(dt){const id=M.sel;sheet+=((id?1:0)-sheet)*Math.min(1,dt*(calm()?60:13));if(id)M.last=id;if(sheet<.01){cardY=1e9;return}const s=D.get(M.last),{box,text,btn,hit}=K,w=Math.min(W-16,land?400*u:430*u),h=cardH(s),bot=H-(land?16:10)-(K.sa.b||0),cx=land?(livo(s)?w/2+18+(K.sa.l||0):W-w/2-18-(K.sa.r||0)):W/2,y=bot-h+(1-sheet)*(h+40),l=cx-w/2,p=16*u;cardY=y;box('rgba(30,24,48,.28)',l,y+5,w,h,22*u);box('#fffaf0',l,y,w,h,22*u);hit('pan',l,y,w,h,null,{exact:1,quiet:1});
@@ -214,7 +216,7 @@ function card(dt){const id=M.sel;sheet+=((id?1:0)-sheet)*Math.min(1,dt*(calm()?6
 const coord=(s,a,b)=>K.text('('+Math.round(s.x)+' | '+Math.round(-s.y)+')',a,b,13.5,{c:'#9a8fa8',al:'right'});
 // мій замок праворуч від сусіда: картка йде ліворуч
 const livo=s=>!s.me&&s.x<-1&&s.x>-15&&Math.abs(s.y)<12;
-function pick(id){const s=D.get(id);M.sel=id;mv.sel=D.edge.has(id)&&!D.own(s)?id:null;mv.k=0;mv.kv=0;pop(id,.7);snd('lu',D.own(s)?69:62,.3);snd('lu',D.own(s)?74:65,.22,.06);const e=mv.sel&&D.edge.get(id),h=cardH(s)+20,fy=land?H/2:(H-h)*.52+20,fx=land?(W-420*u)/2+(livo(s)?420*u:0):W/2,c=G.Dyva&&D.near(s)&&G.Dyva.fall(id).length?cl(cN()*(land?.9:.8),cMin(),cMax()):Math.max(cam.c,cN()*.9);let tx=e?lerp(e.x,s.x,.6):s.x,ty=e?lerp(e.y,s.y,.6):s.y;{const aw=(land?W-460*u:W)/c-3.4,ah=(land?H:H-h-60)/c-4.6;if(!s.me&&Math.abs(s.x)<aw&&Math.abs(s.y)<ah){tx=s.x/2;ty=s.y/2+.5}}fly(tx-(fx-W/2)/c,ty-(fy-H/2)/c,c,.45)}
+function pick(id){const s=D.get(id);M.sel=id;if(!s.me&&!D.own(s)&&G.Vyd&&G.Vyd.grij)G.Vyd.grij(s.mis);mv.sel=D.edge.has(id)&&!D.own(s)?id:null;mv.k=0;mv.kv=0;pop(id,.7);snd('lu',D.own(s)?69:62,.3);snd('lu',D.own(s)?74:65,.22,.06);const e=mv.sel&&D.edge.get(id),h=cardH(s)+20,fy=land?H/2:(H-h)*.52+20,fx=land?(W-420*u)/2+(livo(s)?420*u:0):W/2,c=G.Dyva&&D.near(s)&&G.Dyva.fall(id).length?cl(cN()*(land?.9:.8),cMin(),cMax()):Math.max(cam.c,cN()*.9);let tx=e?lerp(e.x,s.x,.6):s.x,ty=e?lerp(e.y,s.y,.6):s.y;{const aw=(land?W-460*u:W)/c-3.4,ah=(land?H:H-h-60)/c-4.6;if(!s.me&&Math.abs(s.x)<aw&&Math.abs(s.y)<ah){tx=s.x/2;ty=s.y/2+.5}}fly(tx-(fx-W/2)/c,ty-(fy-H/2)/c,c,.45)}
 const drop=()=>{M.sel=null;mv.sel=null;mv.out=1};
 
 // ---- палець: тягнути, щипати, торкнути ----
@@ -256,11 +258,13 @@ function fight(id){D.cur=id;const b=D.bii(id),h=G.Hra,first=!h.D.n;M.rec=null;M.
 // бій скінчився: записуємо одразу, не чекаючи кнопки, щоб перезавантаження нічого не з'їло
 function note(){const b=G.Hra.B,s=G.Hra.S;if(!D.cur||!b||!b.over||M.rec===b)return;M.rec=b;const id=D.cur;const won=b.over>0;if(won)D.take(id,false,s.pol);else{D.lose(id,b.z[1].n/(M.dim||130));if(G.Viz)G.Viz.porazka()}M.again=won?null:id}
 const free=()=>{ch.clear();M.persh=1;Fn=null;g&&(dirty=true)};// поки бій, пам'ять мапи вільна
-const M=G.Mapa={t:0,persh:1,sel:null,nxt:null,pislia:null,at:()=>G.Meniu&&G.Meniu.at,down:e=>M_down(e),move:e=>M_move(e),up:e=>M_up(e),wheel,tick,skip,wake,note,fight,kolir(){men.r=0;men.f&&men.f.clear();if(M.zv!==G.Zemlia.v){M.zv=G.Zemlia.v;ch.clear();M.persh=1}dirty=true;M.wake()},say(s){fl.push({x:0,y:-2.6,s,t:0,z:.62});M.wake()},
+const hyne=()=>{const b=G.Hra.B,s=G.Hra.S;return D.cur&&b&&b.live&&!b.over&&!(G.Dvoe&&G.Dvoe.on)&&s.bt>15&&b.z[0].n<b.z[0].n0*.34&&b.z[1].n/b.z[1].n0>2*b.z[0].n/b.z[0].n0?cl(b.z[1].n/(M.dim||130),0,1):0};
+if(G.document&&G.document.addEventListener)G.document.addEventListener('visibilitychange',()=>{const l=G.document.hidden&&M.at()==='play'?hyne():0;D.vtik(l?D.cur:null,l)});
+const M=G.Mapa={t:0,pokynuv(){const l=hyne();if(l){M.rec=G.Hra.B;D.lose(D.cur,l)}},persh:1,sel:null,nxt:null,pislia:null,at:()=>G.Meniu&&G.Meniu.at,down:e=>M_down(e),move:e=>M_move(e),up:e=>M_up(e),wheel,tick,skip,wake,note,fight,kolir(){men.r=0;men.f&&men.f.clear();if(M.zv!==G.Zemlia.v){M.zv=G.Zemlia.v;ch.clear();M.persh=1}dirty=true;M.wake()},say(s){fl.push({x:0,y:-2.6,s,t:0,z:.62});M.wake()},
  // «Грати»: перший бій одразу, далі через мапу
  ready(){if(!M.rd){M.rd=1;D.load(G.Hra&&G.Hra.D)}},
  play(){M.ready();const h=G.Hra;if(!h.D.n&&!D.S.took.length){fight(D.next());return'play'}M.open();return'map'},
- open(){M.ready();M.tyho=0;P.clear();pin=null;M.sel=null;mv.sel=null;mv.k=0;sc=null;mv.wave=null;gst=-1;puf.length=fl.length=0;cam.to=null;cam.vx=cam.vy=0;if(W){const z=G.Mini?G.Mini.nudge(0,.8,cN()):[0,.8];cam.x=z[0];cam.y=z[1];cam.c=cN()}if(G.Mini)G.Mini.open();M.new=M.t},
+ open(){M.ready();M.tyho=0;P.clear();pin=null;M.sel=null;mv.sel=null;mv.k=0;sc=null;mv.wave=null;gst=-1;puf.length=fl.length=0;cam.to=null;cam.vx=cam.vy=0;if(W){const n=D.S.pod?null:D.next(),z=n?vydno(D.get(n)):G.Mini?G.Mini.nudge(0,.8,cN()):[0,.8];cam.x=z[0];cam.y=z[1];cam.c=cN()}if(G.Mini)G.Mini.open();M.new=M.t},
  back(){if(G.Mini&&G.Mini.vidkr){G.Mini.zakryty();return true}if(sc){stop();return true}if(M.sel){drop();return true}return false},
  key(k){if(k==='Enter'||k===' '){stop();if(M.sel&&!D.own(D.get(M.sel))){D.near(D.get(M.sel))?attack(M.sel):pick(D.toward(D.get(M.sel)))}else if(M.nxt)pick(M.nxt)}},
  // по програшу поруч із «Ще раз» є й дорога на мапу
