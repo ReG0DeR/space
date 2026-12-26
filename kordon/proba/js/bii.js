@@ -208,9 +208,12 @@ class Bii{
    else if(c.t>=c.T){c.end=1;this.vyrv(s,c.a,c.b,c.r);let n=0;for(const m of this.m[e].slice())if(!m.run){const X=m.px-c.a,Y=m.py-c.b,d=hyp(X,Y)||1;if(d<c.r+1){n++;if(n<=T.harV){this.vpav(e,m);continue}const u=c.r+1.5+this.R()*4;this.kyd(m,c.a+X/d*u,c.b+Y/d*u,.75+this.R()*.35)}}this.ev.push({k:'vybuh',s,x:c.a,y:c.b,a:c.a,b:c.b,r:c.r,n})}}
   this.pryk=this.pryk.filter(c=>!c.end)}
  born(s,x,y,w,kd=0,v=null){this.m[s].push({from:v,kd,x,y,px:x,py:y,u:0,run:1,wait:w,id:this.m[s].length+(this.t*10|0),t:0,c:s,nw:1})}
+ tasama(k){if(!k)return null;const L=this.L,a=this.near(L,k.ax,k.ay),b=this.near(L,k.bx,k.by),p=this.at(L,a.u),q=this.at(L,b.u),d=hyp(p.x-q.x,p.y-q.y);if(a.d>3||b.d>3||d>10||Math.abs(a.u-b.u)<d*1.5)return null;return{...k,ax:p.x,ay:p.y,bx:q.x,by:q.y,d:Math.min(d,9.4),u0:Math.min(a.u,b.u),u1:Math.max(a.u,b.u)}}
  // провів пальцем упоперек шийки, хай і одним помахом: це наказ. Люди біжать на обидва береги й доріжуть самі
- nakaz(dt){const L=this.L;for(const s of[0,1]){const q=this.inp[s],k=this.neck[1-s];
-   if(q.on){if(!q.was){q.sx=q.x;q.sy=q.y;q.cut=0}
+ nakaz(dt){const L=this.L;for(const s of[0,1]){const q=this.inp[s];
+   if(q.on){if(!q.was){const n=this.neck[1-s];q.sx=q.x;q.sy=q.y;q.cut=0;q.k0=n?{...n}:null;q.kt=0}q.kt+=dt;
+     // ріжеш ту шийку, яку бачив, коли торкнувся: поки ведеш, поруч могла знайтись інша, вужча
+     for(const k of[this.neck[1-s],q.kt<.7?this.tasama(q.k0):null])
      if(k&&!this.rk[s]&&!q.cut&&k.d<9.5&&k.n>2){const l=k.d||1,ux=(k.bx-k.ax)/l,uy=(k.by-k.ay)/l,al=(x,y)=>(x-k.ax)*ux+(y-k.ay)*uy,of=(x,y)=>Math.abs((y-k.ay)*ux-(x-k.ax)*uy),a=al(q.sx,q.sy),b=al(q.x,q.y);
        if(Math.min(hyp(q.sx-k.ax,q.sy-k.ay),hyp(q.sx-k.bx,q.sy-k.by))<6&&of(q.sx,q.sy)<4.5&&of(q.x,q.y)<4.5&&Math.abs(b-a)>l*.6&&Math.max(a,b)>l*.6&&Math.min(a,b)<l*.4){q.cut=1;this.rk[s]={ax:k.ax,ay:k.ay,bx:k.bx,by:k.by,t:0,f:T.ord,ea:k.ax<.1||k.ax>W-.1,eb:k.bx<.1||k.bx>W-.1};const o=this.rk[s];if(o.ea||o.eb)o.kr=k.u0<.1?-1:1;
          // хто був у язику, коли ти різонув, той там і лишається: скільки обіцяло число, стільки й відріжеш, якщо шийку не врятують

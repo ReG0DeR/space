@@ -8,14 +8,14 @@ const FONT='KorInter,Inter,system-ui,sans-serif';
 // Місцевості. Мій бік завжди літо, його бік своя погода. lip: бік і верх ковдри, sh: тінь, road/mud/pole/vo: [моє, його], kv: що росте чи лежить дрібне на його землі
 const LITO={tr:'#8fb447',road:['#b98f5c','#d9b584'],mud:'#b08a58',vo:['#4f9dbd','#8fd0e0','#d9c08c','#38809f'],pole:[['#e8c04a','#c99a2c'],['#b98556','#96673f'],['#7fa83c','#5f8a2f']],kv:['#ffffff','#ffd64f','#ef5a45','#ff9fb6'],sv:['rgba(255,226,130,.26)','rgba(24,70,70,.22)']};
 const LOC={
- zyma:{tr:'#f4f6fb',lip:'#a6bbe2',lip2:'#7f98cb',hi:'#ffffff',sh:'rgba(40,52,92,.30)',road:['#b9c8e6','#dde6f5'],mud:'#c3cfe8',pole:['#e3eaf7','#c4d1ea'],vo:['#a9cbe6','#e6f2fb','#cfdcf0','#8fb2d8'],kv:0,sv:['rgba(255,214,170,.30)','rgba(70,92,170,.22)']},
+ zyma:{tr:'#f4f6fb',lip:'#a6bbe2',lip2:'#7f98cb',hi:'#ffffff',sh:'rgba(40,52,92,.30)',road:['#b9c8e6','#dde6f5'],mud:'#c3cfe8',pole:['#e3eaf7','#c4d1ea'],vo:['#a9cbe6','#e6f2fb','#cfdcf0','#8fb2d8'],ri:['#437fb4','#a9cfec','#a3b8dc','#285a8e'],kv:0,sv:['rgba(255,214,170,.30)','rgba(70,92,170,.22)']},
  osin:{tr:'#b17957',lip:'#8a4f38',lip2:'#5f3529',hi:'#d8c4ac',sh:'rgba(48,36,40,.34)',road:['#7c5340','#d6b186'],mud:'#855a43',pole:['#a9772f','#8a5d24'],vo:['#5b8a9c','#a9c6c4','#a87c58','#456f82'],kv:['#d9512b','#e98a2f','#f0c04a','#b93a26'],sv:['rgba(255,214,160,.16)','rgba(92,48,44,.18)']},
  speka:{tr:'#efd292',lip:'#c08a45',lip2:'#96642f',hi:'#fbe7b4',sh:'rgba(74,48,34,.30)',road:['#c79a5a','#f2dcaa'],mud:'#c39550',pole:['#cda25a','#b0854a'],vo:['#4fa3ab','#9bd6d2','#c99a52','#3a858f'],kv:['#a78a4a','#c9a35f','#8f7a42','#f6e3b0'],sv:['rgba(255,236,170,.30)','rgba(150,70,40,.20)']},
  tuman:{tr:'#83a592',lip:'#4c7465',lip2:'#365a50',hi:'#b9d6c6',sh:'rgba(24,42,46,.34)',road:['#6f7f70','#93a290'],mud:'#5f7766',pole:['#668b74','#527561'],vo:['#4d7580','#8fb3b2','#5d7a66','#3d6069'],kv:['#d6e8dc','#a9c9b8','#c9d8a2','#e6f0e4'],sv:['rgba(220,240,235,.20)','rgba(30,50,80,.28)']}};LOC.lid=LOC.zyma;
 // моя земля в іншому стилі: барви доріг, води й квітів; малюнки в img/d_z_<стиль>.webp
 const ZEM={lito:LITO,
- novyi:{tr:'#eef3fc',road:['#c08a86','#f3dcd2'],mud:'#cdd8ee',vo:['#a9cbe6','#e6f2fb','#cfdcf0','#8fb2d8'],kv:['#ff6a5a','#ffd23e','#5ec8ff','#7be36a'],sv:LOC.zyma.sv,ice:1,py:'#ffffff'},
- zyma:{tr:'#e6eefb',road:['#a9bfe6','#d3e0f6'],mud:'#b9cbe8',vo:['#9fd0ef','#eaf7ff','#c9d9f1','#7fb0dc'],kv:['#ffffff','#bcd3f4','#e8f2ff','#9fc0ee'],sv:LOC.zyma.sv,ice:1,py:'#ffffff'},
+ novyi:{tr:'#eef3fc',road:['#c08a86','#f3dcd2'],mud:'#cdd8ee',vo:['#a9cbe6','#e6f2fb','#cfdcf0','#8fb2d8'],kv:['#ff6a5a','#ffd23e','#5ec8ff','#7be36a'],sv:LOC.zyma.sv,ri:['#4a93cc','#c4e6fa','#b4c8e8','#2c659f'],ice:1,py:'#ffffff'},
+ zyma:{tr:'#e6eefb',road:['#a9bfe6','#d3e0f6'],mud:'#b9cbe8',vo:['#9fd0ef','#eaf7ff','#c9d9f1','#7fb0dc'],kv:['#ffffff','#bcd3f4','#e8f2ff','#9fc0ee'],sv:LOC.zyma.sv,ri:['#4a93cc','#c4e6fa','#b4c8e8','#2c659f'],ice:1,py:'#ffffff'},
  vesna:{tr:'#8fcc4c',road:['#c08a5c','#e6bd8c'],mud:'#b58a5c',vo:['#4fb0d6','#9fe0f0','#e2c890','#3790b8'],kv:['#ffffff','#ff9fc8','#ffd84a','#c58cf5'],sv:LITO.sv,py:'#f3e2b4'},
  osin:{tr:'#cfa24a',road:['#8f6038','#dcb27c'],mud:'#9a6c3a',vo:['#4f8fa8','#9fccd0','#a8804c','#3a7088'],kv:['#e8412f','#ff9a2e','#ffd23e','#b93a26'],sv:LOC.osin.sv,py:'#e8c088'},
  speka:{tr:'#f0cc80',road:['#c08a4c','#f8e2b0'],mud:'#c89a54',vo:['#38b0b8','#8fe6de','#d6a860','#2a8c98'],kv:['#ff8fb0','#e8b85a','#fff0c4','#c98a3c'],sv:LOC.speka.sv,py:'#f3dfae'}},zstyl=()=>{const z=G.Zemlia&&G.Zemlia.m&&G.Zemlia.m.id;return ZEM[z]?z:'lito'};
@@ -122,7 +122,7 @@ function ground(){if(!V.w||!G.B||!plan0)return;const d=V.d,c=V.c;
 
 // риса місцевості: річка з мостами, сипучі піски, крига. Має бути видно здалеку, до того як вона подіє
 function rysa(q,s,L){const g=G.B.geo||{},c=V.c;
- if(g.brid){const P=[];for(let a=-2;a<=W+2;a++)P.push([a,g.y+G.HVYL(a)]);const w=g.w*2,C=L.vo;for(const[k,o,col]of[[w+1.5,.1,C[2]],[w+.5,.25,C[3]],[w,.55,C[0]]]){q.save();q.translate(0,o*c);line(q,P);q.lineWidth=k*c;q.strokeStyle=col;q.stroke();q.restore()}
+ if(g.brid){const P=[];for(let a=-2;a<=W+2;a++)P.push([a,g.y+G.HVYL(a)]);const w=g.w*2,C=L.ri||L.vo;for(const[k,o,col]of[[w+1.5,.1,C[2]],[w+.5,.25,C[3]],[w,.55,C[0]]]){q.save();q.translate(0,o*c);line(q,P);q.lineWidth=k*c;q.strokeStyle=col;q.stroke();q.restore()}
   // брижі й листя за течією
   q.lineWidth=c*.17;q.strokeStyle=C[1];for(let i=0;i<22;i++){const a=rnd()*W,e=(rnd()-.5)*w*.66,l=1+rnd()*1.6;if(g.brid.some(b=>Math.abs(b.x-a)<b.w+1))continue;q.beginPath();for(let j=0;j<=3;j++){const u=a+l*j/3,v=g.y+G.HVYL(u)+e+.45;j?q.lineTo(X(u,v),Y(u,v)):q.moveTo(X(u,v),Y(u,v))}q.stroke()}
   if(s)for(let i=0;i<16;i++){const a=rnd()*W,v=g.y+G.HVYL(a)+(rnd()-.5)*w*.7;q.fillStyle=L.kv?L.kv[i%4]:'#fff';blob(q,X(a,v),Y(a,v),c*.24,c*.15);q.fill()}
@@ -159,7 +159,7 @@ const M=6;function foe(q,P,op,B){edge(q,P);if(!op){q.closePath();if(!inside(P,B.
   const out=(u,v)=>{const A=u<=0?-M*4:u>=W?W+M*4:u,C=v<=0?-M*4:v>=H?H+M*4:v;q.lineTo(X(A,C),Y(A,C))};const e=P[P.length-1],s=P[0];out(e.x,e.y);const L=[];for(let k=-1;k<=1;k++)for(const c of cor){const t=c[0]+k*T;if(t<a&&t>b)L.push([t,c])}L.sort((p,r)=>r[0]-p[0]);for(const[,c]of L)out(c[1],c[2]);out(s.x,s.y);q.closePath()}
 const wid=a=>.5+.62*Math.pow(cl(a,0,6),.62);
 // протоптане: що більше люду, то ширше
-function trod(q,P,s){const k=s?-1:1,n=P.length;q.beginPath();q.moveTo(P[0].X,P[0].Y);for(let i=1;i<n;i++)q.lineTo(P[i].X,P[i].Y);for(let i=n-1;i>=0;i--){const p=P[i],w=wid(s?p.b:p.a)+.16*Math.sin(i*1.9);q.lineTo(X(p.x+p.nx*k*w,p.y+p.ny*k*w),Y(p.x+p.nx*k*w,p.y+p.ny*k*w))}q.closePath();q.fill()}
+function trod(q,P,s){const k=s?-1:1,n=P.length;q.beginPath();q.moveTo(P[0].X,P[0].Y);for(let i=1;i<n;i++)q.lineTo(P[i].X,P[i].Y);let pu=0,pv=0;for(let i=n-1;i>=0;i--){const p=P[i],w=(wid(s?P[Math.max(0,i-1)].b:P[Math.max(0,i-1)].a)+wid(s?p.b:p.a)*2+wid(s?P[Math.min(n-1,i+1)].b:P[Math.min(n-1,i+1)].a))/4+.10*Math.sin(i*.55),u=p.x+p.nx*k*w,v=p.y+p.ny*k*w;if(i<n-1){const a=X((u+pu)/2,(v+pv)/2),b=Y((u+pu)/2,(v+pv)/2);i===n-2?q.lineTo(a,b):q.quadraticCurveTo(X(pu,pv),Y(pu,pv),a,b)}pu=u;pv=v}q.closePath();q.fill()}
 const cop=(q,g,a,b,w,h)=>{a=cl(Math.floor(a),0,cv.width);b=cl(Math.floor(b),0,cv.height);w=Math.min(Math.ceil(w),cv.width-a);h=Math.min(Math.ceil(h),cv.height-b);if(w>0&&h>0)q.drawImage(g,a,b,w,h,a,b,w,h)};
 // де лінія була минулого разу: лише там і підмальовуємо
 let was=null;const box=(P,m)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of P){if(p.X<a)a=p.X;if(p.X>c)c=p.X;if(p.Y<b)b=p.Y;if(p.Y>d)d=p.Y}return[a-m,b-m,c+m,d+m]};
@@ -184,7 +184,7 @@ const BLYZ={zyma:'zyma lid',novyi:'zyma lid',osin:'osin speka',speka:'speka osin
  if(P.length){q.setTransform(d,0,0,d,0,0);q.fillStyle=ZEM[V.zem].mud;q.globalAlpha=.62;trod(q,P,0);q.globalAlpha=1;const bl=(BLYZ[V.zem]||'').includes(V.mis);if(bl){q.beginPath();edge(q,P,B.L&&B.L.op);q.lineJoin='round';q.lineWidth=c*6;q.strokeStyle=COL[0].c;q.globalAlpha=.42;q.stroke();q.globalAlpha=1}
  const op=B.L&&B.L.op;// тінь від ковдри, її бік, тоді сама ковдра
  q.save();q.translate(c*.5,c*1.35);q.beginPath();foe(q,P,op,B);q.fillStyle=L.sh;q.fill('evenodd');q.translate(-c*.5,-c*.61);q.beginPath();foe(q,P,op,B);q.fillStyle=L.lip2;q.fill('evenodd');q.translate(0,-c*.3);q.beginPath();foe(q,P,op,B);q.fillStyle=L.lip;q.fill('evenodd');q.restore();
- q.save();q.beginPath();foe(q,P,op,B);q.clip('evenodd');q.setTransform(1,0,0,1,0,0);cop(q,gr[1],a,b,w,h);q.setTransform(d,0,0,d,0,0);if(bl){q.beginPath();edge(q,P,op);q.lineWidth=c*6;q.strokeStyle=COL[1].c;q.globalAlpha=.26;q.stroke()}q.fillStyle=L.mud;q.globalAlpha=bl?.35:.7;trod(q,P,1);q.restore();
+ q.save();q.beginPath();foe(q,P,op,B);q.clip('evenodd');q.setTransform(1,0,0,1,0,0);cop(q,gr[1],a,b,w,h);q.setTransform(d,0,0,d,0,0);if(bl){q.beginPath();edge(q,P,op);q.lineWidth=c*6;q.strokeStyle=COL[1].c;q.globalAlpha=.26;q.stroke()}q.fillStyle=L.mud;q.globalAlpha=bl?.35:L.kv?.7:.5;trod(q,P,1);q.restore();
  // сам кордон: смугаста мотузка
  q.lineCap='butt';q.lineJoin='round';q.beginPath();if(op)zakr(q,P[0],B,1);edge(q,P,op);if(op)zakr(q,P[P.length-1],B);q.lineWidth=c*.78;q.strokeStyle=INK;q.stroke();q.lineWidth=c*.5;q.strokeStyle=COL[0].n;q.stroke();q.setLineDash([c*.9,c*.9]);q.strokeStyle=COL[1].n;q.stroke();q.setLineDash([]);q.setTransform(1,0,0,1,0,0)}
  for(const o of ST){if(o.dyn||!o.n)continue;const m=D[o.n];if(!m)continue;const u=o.a*d-m[4],v=o.y*d-m[5];if(u<a+w&&u+m[2]>a&&v<b+h&&v+m[3]>b)put(q,o.n,o.a,o.y)}
@@ -250,7 +250,7 @@ const TN=[];const tin=(a,b,r)=>TN.push(a,b,r);
 function zhurba(b){let p=null,q=1e9;for(const o of pock){const d=hyp(o.cx-b.px,o.cy-b.py);if(d<q){q=d;p=o}}b.sk=0;b.sx=b.px;b.sy=b.py;if(!p||q>14){if(b.rx!==undefined){b.sx=b.rx;b.sy=b.ry;b.sk=1}return}const k=.25+.75*((b.id*.618034)%1);b.sx=p.cx+(b.px-p.cx)*k*.8+((b.id*37%11)/11-.5)*1.6;b.sy=p.cy+(b.py-p.cy)*k*.8+((b.id*53%13)/13-.5)*1.4;b.sk=1}
 const NM=[0,1].map(s=>[0,1,2,3].map(k=>['p','r','s','l','c'].map(p=>[0,1,2,3,4,5,6,7].map(d=>k===3?'m'+s+'3p'+d:'m'+s+'0'+p+(p==='l'||p==='c'?0:d)))));
 function hat(a,b,s){if(hats.length>40)hats.shift();const q=Math.random()*TAU;hats.push({a,b,u:Math.cos(q)*3.4,v:Math.sin(q)*2.2,h:1.6,w:9+Math.random()*4,t:0,r:0,o:(Math.random()-.5)*14,s})}
-let tk=0;const TRE=/^(pin|oak)/,LYS=['#6fae3a','#e9f1fb'];
+let tk=0;const TRE=/^(pin|oak)/,LK={lito:'#6fae3a',vesna:'#ffb3d1',osin:'#e8892e',speka:'#86a24a',tuman:'#6f9a80'},LYS={get 0(){return LK[V.zem]||'#e9f1fb'},get 1(){return V.mis==='lito'?LK.lito:LK[V.mis]||'#e9f1fb'}};
 function rubai(B,P,dt){if(!plan0||land.wave||!P.length)return;const T=plan0.tr,n=T.length;tk=(tk+1)%4;for(let i=0;i<n;i++){const o=T[i];if(o.zr||!TRE.test(o.t)||o.ne!==undefined&&i%4!==tk)continue;let m=9,q=null;for(const p of P){const a=p.x-o.a0,b=p.y-o.q;if(a<3&&a>-3&&b<3&&b>-3){const e=a*a+b*b;if(e<m){m=e;q=p}}}if(m<4.4||m<9&&o.ne===undefined){o.zr=1;o.pd=o.ne===undefined?0:1;o.kd=q&&vx(o.a0-q.x,o.q-q.y)<0?-1:1;if(o.pd&&!B.over)for(let j=0;j<4;j++)puf.push({a:o.a0+(Math.random()-.5)*2,b:o.q-1.5+(Math.random()-.5)*2,u:(Math.random()-.5)*5,v:(Math.random()-.5)*4,t:0,l:.5,r:.3,s:o.o,c:o.o===1&&V.mis!=='zyma'&&V.mis!=='lid'?'#c9a05a':LYS[o.o===1?1:0]})}o.ne=1}}
 function stand(B,dt){for(const o of plan0?plan0.tr:[]){if(o.pd>0){o.pd=Math.max(0,o.pd-dt*2.1);const e=1-o.pd;sync(o.st,o.t+Math.max(0,o.o),X(o.a0,o.q),Y(o.a0,o.q),true,1,1,o.kd*1.5*e*e,0,cl(o.pd*4,0,1));continue}
  if(o.zr){const s=land.wave?o.o:B.val(cl(o.a0,.5,W-.5),cl(o.q,.5,B.H-.5))>0?0:1;o.o=s;sync(o.st,'pen'+Math.max(0,s),X(o.a0,o.q),Y(o.a0,o.q),false);continue}
