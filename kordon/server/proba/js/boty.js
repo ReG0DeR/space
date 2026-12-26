@@ -49,8 +49,8 @@ class Bot{
   if(this.R()>g.oko*(this.ne>1.5?g.stoj||1:1)){this.sl=this.b.t+1.1;return false}const l=k.d||1,f=this.R()<.5,A=f?[k.ax,k.ay]:[k.bx,k.by],B=f?[k.bx,k.by]:[k.ax,k.ay],x=(B[0]-A[0])/l,y=(B[1]-A[1])/l;this.do('riz',[[A[0]-x*1.5,A[1]-y*1.5],[B[0]+x*2,B[1]+y*2]],.15+.3*this.R());return true}
  save(v){const k=v.mine,h=v.hf;if(!k||!h)return false;const a=H2(h.x-k.ax,h.y-k.ay)<H2(h.x-k.bx,h.y-k.by),p=a?[k.ax,k.ay]:[k.bx,k.by],q=a?[k.bx,k.by]:[k.ax,k.ay],l=k.d||1;if(H2(h.x-p[0],h.y-p[1])>5)return false;this.do('riat',[p,[p[0]+(p[0]-q[0])/l*4,p[1]+(p[1]-q[1])/l*4]],.6);return true}
  pick(v){const P=this.P,R=this.R,g=this.g;
-  // Мур сам не лізе: ріже, рятує, б'є у відповідь, поки ти тиснеш, і ще трохи, та добиває, коли в тебе вже нікого
-  if(v.hf&&v.hf.go||v.his&&v.his.n>3)this.zl=this.b.t;if(P.mur&&!this.nx&&!(this.b.t-this.zl<P.mur)&&v.hz.n>=P.dob){if(!this.cut(v))this.w=.25;return}
+  // Мур сам не лізе: ріже, рятує, б'є у відповідь, поки ти тиснеш, і ще трохи, та йде сам, коли він значно дужчий або коли півхвилини й ще трохи ніхто нічого не робить
+  if(v.hf&&v.hf.go||v.his&&v.his.n>3)this.zl=this.b.t;if(P.mur&&!this.nx&&!(this.b.t-this.zl<P.mur)&&v.hz.n>=P.dob&&!(v.hz.n<60&&v.mz.n>v.hz.n*2.2)&&this.b.t-(this.zl||0)<50){if(!this.cut(v))this.w=.25;return}
   if(this.nx){const n=this.nx;this.nx=null;const p=this.np(v,n[0],v.H/2);return this.do('lize',[[p.x,p.y],[n[0],p.y-P.dal]],P.tryv)}
   if(this.cut(v))return;
   if(v.mine&&v.hf&&R()<P.riat*g.duma&&this.save(v))return;
