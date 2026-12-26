@@ -91,7 +91,7 @@ class Bii{
     // тиснемо, лише коли між лінією й пальцем чужа земля
     let v=1;for(const e of[.9,1.8])v=Math.min(v,this.val(p.x+dx*Math.min(e,l),p.y+dy*Math.min(e,l))*k);F.go=clamp((.25-v)/.6,0,1);const a=Math.min(l,2.2);F.ax=p.x+dx*a*F.go;F.ay=p.y+dy*a*F.go;
     // потягнув палець до себе: лінія йде за ним, сусідові відкривається вм'ятина
-    const inn=this.val(q.x,q.y)*k>.6&&F.go<.05&&F.by;F.df=this.val(q.x,q.y)*k>-.2?.75*(1-F.pull)*(F.go<.3?1:0):0;// палець на своїй землі: тут стоїмо насмерть
+    const inn=this.val(q.x,q.y)*k>.6&&F.go<.05&&F.by;F.hd=F.d<5&&F.go<.3&&this.val(q.x,q.y)*k>-.2?(F.hd||0)+dt:Math.max(0,(F.hd||0)-dt);F.df=F.hd>0&&F.go<.3?.8*clamp(2.2-F.hd,0,1)*(1-F.pull):0;// палець на своїй землі: тут стоїмо насмерть
     F.pull+=((inn?clamp((l-3)/2,0,1):0)-F.pull)*Math.min(1,dt*8)}
    else if(F){if(q.p<.05)this.foc[s]=null;else{const n=this.near(L,F.x,F.y);F.u=n.u;F.go=0;F.df=0;F.pull=0}}}
   this.nakaz(dt);

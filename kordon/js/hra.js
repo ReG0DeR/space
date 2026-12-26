@@ -58,7 +58,7 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
   if(S.end>(S.gift?2.1:1.5)){S.btn=S.btn||{k:0,s:S.won?'Далі':'Ще раз'};S.btn.k=Math.min(1,S.btn.k+dt*2.6)}return}
  let r=1;if(S.stop>0){S.stop-=dt;r=.04}else if(S.slow>0){S.slow-=dt;r=.45}
  // перша нагода відрізати: час тягнеться, рука показує рух поперек язика
- if(S.first&&!D.k&&B.live){const n=B.neck[1];if(S.teach===undefined&&n&&n.n>=9&&n.d<8.5&&n.area>70)S.teach=7;if(S.teach>0){S.teach-=dt;if(n&&n.d<9.5){r=Math.min(r,B.inp[0].on?.6:.22);if(!B.inp[0].on){const u=(S.t*.75)%1,k=cl((u-.15)/.6,0,1),l=n.d||1,ux=(n.bx-n.ax)/l,uy=(n.by-n.ay)/l;S.hand={x:n.ax-ux*2+(n.bx-n.ax+ux*4)*k,y:n.ay-uy*2+(n.by-n.ay+uy*4)*k,al:cl(Math.min(u/.12,(1-u)/.12),0,1),dn:u>.1&&u<.85}}else S.hand=null}else S.hand=null}else if(S.demo<0)S.hand=null}
+ if(S.first&&!D.k&&B.live){const n=B.neck[1];if(S.teach===undefined&&n&&n.n>=9&&n.d<8.5&&n.area>70)S.teach=7;if(B.rk[0]&&S.teach>0){S.teach=0;S.hand=null}if(S.teach>0){S.teach-=dt;if(n&&n.d<9.5){r=Math.min(r,B.inp[0].on?.6:.22);if(!B.inp[0].on){const u=(S.t*.75)%1,k=cl((u-.15)/.6,0,1),l=n.d||1,ux=(n.bx-n.ax)/l,uy=(n.by-n.ay)/l;S.hand={x:n.ax-ux*2+(n.bx-n.ax+ux*4)*k,y:n.ay-uy*2+(n.by-n.ay+uy*4)*k,al:cl(Math.min(u/.12,(1-u)/.12),0,1),dn:u>.1&&u<.85}}else S.hand=null}else S.hand=null}else if(S.demo<0)S.hand=null}
  if(S.demo>=0)demo(dt);
  // правила йдуть рівним кроком 1/60, хоч скільки кадрів тягне телефон: однаковий палець, однаковий бій
  const q=1/60;S.ak=Math.min(.06,(S.ak||0)+(Math.abs(dt-q)<.003?q:dt)*r);while(S.ak>=q-1e-6){S.ak-=q;if(B.live){U.step(q);S.bt+=q}B.step(q);S.ni=(S.ni||0)+1;if(S.ni%6===0&&B.live)B.necks()}neckView('nk1',1,dt);neckView('nk0',0,dt);
