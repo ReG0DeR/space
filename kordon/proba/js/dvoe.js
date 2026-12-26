@@ -393,7 +393,7 @@ class Ochi{
   for(const s of[0,1]){const q=sd?1-s:s,z=b.z[s],u=c.z[q];z.x=X(u.x);z.y=Y(u.y);for(const k of['n','hp','zl','sg','q','c'])z[k]=u[k];b.m[s]=c.m[q].map(p=>this.one(p));
    const k=c.neck[q];b.neck[s]=k?{...k,s,ax:X(k.ax),ay:Y(k.ay),bx:X(k.bx),by:Y(k.by),um:sd?1-(k.u0+k.u1)/2/c.L.len:(k.u0+k.u1)/2/c.L.len}:null}
   b.dom=c.dom&&c.dom.length?c.dom.map(p=>this.one(p,1)):null;b.shots=c.shots.map(s=>({s:this.os(s.s),b:this.map.get(s.b.uid),x:X(s.x),y:Y(s.y),t:s.t+(al-1)*K.DT})).filter(s=>s.b);
-  c.sela.forEach((v,i)=>{b.sela[i].o=this.os(v.o)});const F=c.foc[sd];b.foc[0]=F?{...F,x:X(F.x),y:Y(F.y),ax:X(F.ax),ay:Y(F.ay)}:null;b.inp[0].p=c.inp[sd].p;b.t=c.t;
+  c.sela.forEach((v,i)=>{b.sela[i].o=this.os(v.o)});const F=c.foc[sd];b.foc[0]=F?{...F,x:X(F.x),y:Y(F.y),ax:X(F.ax),ay:Y(F.ay)}:null;b.inp[0].p=c.inp[sd].p;b.inp[0].tv=c.inp[sd].tv||0;b.t=c.t;
   if(this.gen%30===0)for(const[k,v]of this.map)if(v.g<this.gen-60)this.map.delete(k)}
  pod(e){const X=this.X,Y=this.Y,o={...e};if('s'in e)o.s=this.os(e.s);if('x'in e){o.x=X(e.x);o.y=Y(e.y)}if(e.rim)o.rim=e.rim.map(r=>({x:r.x.map(X),y:r.y.map(Y),op:r.op}));if(e.v)o.i=this.boi.P.b.sela.findIndex(v=>v.x===e.v.x&&v.y===e.v.y);return o}}
 
@@ -404,8 +404,8 @@ let hv0=null;function scena(){const v=V(),m=Math.max(innerWidth,innerHeight)>120
 function pochaty(){o=new Ochi(dr.boi,dr.you);S={t:0,bt:0,snd:1,lvl:1,own:[],nozh:true,first:false,hand:null,nk0:null,nk1:null,word:null,shake:0,vid:.6,stop:0,sr:0,st:0,dvoe:1};on=true;pid=null;wrd='';creak=drum=0;scena();if(P().Scr)P().Scr.at='play'}
 // назад у меню: повертаємо полю його бій
 function dodomu(){if(!on)return;on=false;const h=G.Hra,v=V();o=S=null;if(hv0)G.HVYL=hv0;if(h&&h.B){G.B=h.B;v.clear();v.plan(h.B);v.size(innerWidth,innerHeight,v.V.d,h.B.H)}if(P().Scr&&G.Meniu)P().Scr.at=G.Meniu.at||'menu'}
-function neckView(k,s,dt){const b=o.b,n=b.neck[s],w=S[k];let ok=n&&(s?n.n>=4&&n.d<9.5&&n.area>32:n.n>=7&&n.d<8&&n.area>60)&&!b.over&&dr.ph==='bii';if(ok){const m=b.at(b.L,cl(n.um,0,1)*b.L.len),X=n.ax+n.bx,Y=n.ay+n.by,tx=m.x*.55+X*.225,ty=m.y*.55+Y*.225;
-  if(!w||w.al<.05)S[k]={...n,tx,ty,al:0};else if(hyp(w.ax+w.bx-X,w.ay+w.by-Y)>11)ok=false;else{const q=1-Math.exp(-dt*9);for(const j of['ax','ay','bx','by'])w[j]+=(n[j]-w[j])*q;w.tx+=(tx-w.tx)*q*.6;w.ty+=(ty-w.ty)*q*.6;if(n.n>w.n)w.up=1;w.n=n.n;w.d=n.d}}const p=S[k];if(p)p.al=cl(p.al+(ok?dt*5:-dt*6),0,s?1:.85)}
+function neckView(k,s,dt){const b=o.b,n=b.neck[s],w=S[k];const n0=S.nk0,zh=!b.over&&dr.ph==='bii';let ok=n&&(s?n.n>=4&&n.d<9.5&&n.area>32:n.n>=7&&(n.d<8||w&&w.al>.3&&n.d<9.5)&&(n.area>60||n.n>=12&&n.d<7.5||w&&w.al>.3))&&zh;if(w){if(ok)w.hl=.4;else if((w.hl=(w.hl||0)-dt)>0&&zh&&n&&hyp(w.ax+w.bx-n.ax-n.bx,w.ay+w.by-n.ay-n.by)<9)ok=true}/* ножиці не блимають */if(ok){const m=b.at(b.L,cl(n.um,0,1)*b.L.len),X=n.ax+n.bx,Y=n.ay+n.by,tx=m.x*.55+X*.225,ty=m.y*.55+Y*.225;
+  if(!w||w.al<.05)S[k]={...n,tx,ty,al:0};else if(hyp(w.ax+w.bx-X,w.ay+w.by-Y)>11)ok=false;else{const q=1-Math.exp(-dt*9);for(const j of['ax','ay','bx','by'])w[j]+=(n[j]-w[j])*q;w.tx+=(tx-w.tx)*q*.6;w.ty+=(ty-w.ty)*q*.6;if(n.n>w.n)w.up=1;w.n=n.n;w.d=n.d}}const p=S[k];if(p)p.al=cl(p.al+(ok&&!(s&&n0&&n0.al>.4&&n0.n>n.n+4)?dt*5:-dt*6),0,s?1:.85)}
 function podia(e0){if(!o||!S||S.kin)return;const e=o.pod(e0),v=V(),b=o.b;
  if(e.k==='kotel'){v.pocket(e);v.ripple(e.x,e.y,Math.min(1.5,.5+e.n*.035));if(e.n>=3){S.shake=Math.min(1,.35+e.n*.03);noi(.09,{type:'highpass',f:2600,v:.5});ins('bu',46,.7);ins('kl',72,.4,.02);if(e.s===1)S.kot=(S.kot||0)+1;try{if(nal('vib')&&navigator.vibrate)navigator.vibrate(e.s===1?[18,40,30]:60)}catch(q){}}}
  else if(e.k==='selo'){const w=b.sela[e.i];if(w){w.k0=1;v.puff(w.x,w.y,e.s,12,1.3);(e.s===0?[69,74,77]:[72,69,62]).forEach((n,i)=>ins('lu',n,.4,i*.09,.5))}}
@@ -419,7 +419,7 @@ function kadr(dt){const al=dr.tick(),b=o.b,v=V();S.t+=dt;S.shake=Math.max(0,S.sh
  if(G.B!==b||v.V.H!==H||v.V.w!==innerWidth||v.V.h!==innerHeight)scena();
  if(dr.kin&&!S.kin&&dr.ph==='kin')kinets();
  if(S.kin){S.end+=dt;if(S.wave){S.wave.t+=dt;S.fall.t+=dt;for(const s of[0,1])for(const p of b.m[s])if(p.wait>0)p.wait-=dt;for(const h of b.sela){const n=S.won?0:1;if(h.o!==n&&hyp(h.x-S.wave.x,h.y-S.wave.y)<S.wave.t*70){h.o=n;h.k0=1}}}S.word.t+=dt}
- else{o.sync(al,dt);if(dr.ph==='bii')S.bt+=dt;neckView('nk1',1,dt);neckView('nk0',0,dt);
+ else{o.sync(al,dt);if(dr.ph==='bii')S.bt+=dt;neckView('nk1',1,dt);neckView('nk0',0,dt);{const a=S.nk1,q=S.nk0;if(a&&q&&a.al>.05&&q.al>.05&&hyp(a.tx-q.tx,a.ty-q.ty)<9){const m=a.n>=q.n*1.3?q:a;m.al=Math.max(0,m.al-dt*9)}}
   if(dr.ph==='vidlik'&&dr.vid){const n=Math.ceil((dr.vid-dr.now())/1000),s=String(n);if(n>0&&s!==wrd){wrd=s;S.word={s,c:'#fff',t:0};ins('lu',n===1?74:69,.45)}}else if(dr.ph==='bii'&&wrd){if(wrd!=='go'){wrd='go';S.word={s:'Тисни!',c:'#ffd23e',t:0};ins('lu',81,.5)}else if(S.word&&S.word.t>.7){S.word=null;wrd=''}}else if(dr.ph==='pauza'){S.word=null;wrd=''}if(S.word)S.word.t+=dt;
   const F=b.foc[0];if(F&&F.go>.3&&pid!==null&&S.t>creak){creak=S.t+.17;noi(.2,{type:'bandpass',f:260+Math.random()*160,to:420,q:3,v:.07,atk:.06})}if((b.z[0].sg||b.z[1].sg)&&S.t>drum){drum=S.t+.42;ins('bu',b.z[1].sg?50:44,.55);S.shake=Math.max(S.shake,nal('calm')?0:.12)}}
  v.frame(b,S,dt);hud()}

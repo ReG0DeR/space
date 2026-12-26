@@ -10,9 +10,9 @@ const C={INK:'#33233f',me:'#f7c52d',mel:'#fff0ae',he:'#d8402c',shs:'rgba(46,60,5
 const LITO={g:'g_lito',b:'#97b950',wat:['#5fb3d9','#8fd0ea','#d9c08e'],dirt:'217,185,138',tr:['jas','dus','dvs','jbs'],ku:'kus',ka:'kas',h:'horas',odd:['op','hay'],z:'s'};
 // край: земля, вода, дерева, колір ребра, де він торкається мого літа
 const KR={zyma:{g:'g_zyma',b:'#e6ecf7',wat:['#b4d3ec','#dcebf8','#c3d0e8'],dirt:'196,205,226',tr:['jaw','duw','dvw','jbw'],ku:'kuw',ka:'kaw',h:'horaw',odd:['sn','jaw'],z:'w',e:['#ffffff','#a9bce0','#8197c9']},
- osin:{g:'g_osin',b:'#a68b71',wat:['#5a9fbd','#86c1d2','#7d6550'],dirt:'128,104,84',tr:['jas','do','dp','dq'],ku:'kas',ka:'kas',h:'horas',odd:['hay','hay'],z:'n',e:['#e3cdb0','#855d45','#5e4132']},
- speka:{g:'g_speka',b:'#e2bd78',wat:['#4fb5bd','#8adad3','#f1d9a4'],dirt:'184,132,78',tr:['kt','kt','kas','kt'],ku:'kas',ka:'kas',h:'horao',odd:['kt','kas'],z:'n',e:['#fbe7b8','#c98f54','#9a6638']},
- tuman:{g:'g_tuman',b:'#738d72',wat:['#4f7f86','#7ba9a6','#566b50'],dirt:'92,96,74',tr:['jbs','vb','vb','jas'],ku:'oc',ka:'kas',h:'horas',odd:['oc','oc'],z:'n',e:['#b9cfae','#55705c','#3c5347']}};
+ osin:{g:'g_osin',b:'#ab7352',wat:['#5a9fbd','#86c1d2','#8a5f45'],dirt:'150,100,70',tr:['jas','do','dp','dq'],ku:'kas',ka:'kas',h:'horas',odd:['hay','hay'],z:'n',e:['#e8c39a','#8a4f38','#5f3529']},
+ speka:{g:'g_speka',b:'#e2bd78',wat:['#4fb5bd','#8adad3','#f1d9a4'],dirt:'184,132,78',tr:['kt','pa','kas','pa'],ku:'kas',ka:'kas',h:'horao',odd:['kt','kas'],z:'n',e:['#fbe7b8','#c98f54','#9a6638']},
+ tuman:{g:'g_tuman',b:'#738d72',wat:['#4f7f86','#7ba9a6','#566b50'],dirt:'92,96,74',tr:['jt','vb','vb','jt'],ku:'oc',ka:'kas',h:'horas',odd:['oc','oc'],z:'n',e:['#b9cfae','#55705c','#3c5347']}};
 KR.lid=KR.zyma;// замерзле озеро посеред зими
 const CU=.60;// клітинок в одиниці малюнка
 const ART={me:i=>'m'+i,foe:s=>'v'+(s.kr?4:s.v)+(KR[s.mis]||KR.zyma).z,took:s=>'v'+(s.kr?4:s.v)+'s'};
