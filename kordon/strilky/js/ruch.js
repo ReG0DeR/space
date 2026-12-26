@@ -35,8 +35,8 @@ G.Ruch={
   return''},
  // каже, що вийшло: strilka, nazad, tovshche, udar, riz, ''
  up(e,B){const w=k,dt=zar()-t0,tap=mx<10&&dt<420;k='';if(B.over){zirv(B);return''}
-  if(w==='riz')return'';if(w==='rano'){v.k0=1;return'dosyt'}
-  if(w==='dim'){const h=v;if(tap||!cel){const F=B.zhyvi(0).filter(a=>!a.nz).sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0];let t=F?[F.x+F.dx*3,F.y+F.dy*3]:null;if(!t){const n=B.near(B.L,h.x,h.y),q=B.at(B.L,n.u),g=B.grad(q.x,q.y);t=[q.x-g[0]*3,q.y-g[1]*3]}return B.bij(0,h,t[0],t[1])?'udar':''}
+  if(w==='riz')return'';if(w==='rano'){v.k0=1;v.rano=1.1;return'dosyt'}
+  if(w==='dim'){const h=v;if(tap||!cel){const F=B.zhyvi(0).filter(a=>!a.nz).sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0];let t=F?[F.x+F.dx*3,F.y+F.dy*3]:null;if(!t){const n=B.near(B.L,h.x,h.y),q=B.at(B.L,n.u),g=B.grad(q.x,q.y);t=[q.x-g[0]*3,q.y-g[1]*3]}return B.bij(0,h,t[0],t[1])?'udart':''}
    if(hyp(cel[0]-h.x,cel[1]-h.y)<3.5)return'';return B.bij(0,h,cel[0],cel[1])?'udar':''}
   if(tap){let m=24,q=null;for(const b of B.zhyvi(0)){if(b.nz)continue;const d=dist(B,b,fx,fy);if(d<m){m=d;q=b}}if(q)return B.tovshche(0,q)?'tovshche':'dosyt';
    // торкнувся чужої землі: стрілка туди від найближчого місця лінії

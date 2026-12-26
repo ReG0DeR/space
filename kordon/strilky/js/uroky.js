@@ -17,7 +17,7 @@ const U={
  zar:(B,S)=>{if(B.ar&&B.ar[0]){if(B.neck[1]&&B.neck[1].n>10||B.neck[0]&&B.neck[0].n>10||B.pryk.some(c=>c.s===0))return null;let v=null,q=null,m=3;for(const h of B.sela)if(h.o===0&&h.hot>=1)for(const p of B.m[1]){if(p.run||H2(p.px-h.x,p.py-h.y)>20||H2(p.px-h.x,p.py-h.y)<6)continue;let n=0;for(const o of B.m[1])if(!o.run&&H2(o.px-p.px,o.py-p.py)<5)n++;if(n>m){m=n;q=p;v=h}}return v?[[v.x,v.y-1.5],[q.px,q.py]]:null}if(B.neck[1]&&B.neck[1].n>10||B.neck[0]&&B.neck[0].n>10||B.pryk.some(c=>c.s===0))return null;let v=null,h0=null,q=22;for(const h of B.sela)if(h.o===0&&h.hot>=1){const c=B.near(B.L,h.x,h.y);if(c.d<q){q=c.d;v=c;h0=h}}if(!v)return null;const p=B.at(B.L,v.u),z=B.z[1],l=H2(z.x-p.x,z.y-p.y)||1;return[[p.x,p.y+1],[p.x+(z.x-p.x)/l*8,p.y+(z.y-p.y)/l*8],h0]},
  vym:(B,S)=>{if(S.bt<9||B.neck[1]||B.neck[0]||B.gen.st!=='zhde')return null;const p=B.at(B.L,B.L.len*(.3+.4*((B.seed%7)/7)));if(p.y>B.H*.62)return null;return[[p.x,p.y+.6],[p.x,p.y+11]]}};
 // у якому бою що показуємо: по одному новому на бій
-const RIVEN=n=>n<1?['riz','zar','str']:n<2?['riz','zar','tovst','hatka','riat','str']:n<3?['riz','riat','zar','hatka','strily']:['riat','zar','strily','vym'];
+const RIVEN=n=>n<1?['riz','riat','zar','str']:n<2?['riz','zar','tovst','hatka','riat','str']:n<3?['riz','riat','zar','hatka','strily']:['riat','zar','strily','vym'];
 class Uroky{constructor(l,n,save){this.l=l;this.n=n;this.save=save;this.k=null;this.t=0;this.cd=0;this.idle=0;this.raz={};this.povil=1;this.hand=null}
  znaje(k){return!!(this.l&BIT[k])}
  vyvchyv(k){if(this.znaje(k)||k==='hatka'&&!this.n)return;this.l|=BIT[k];if(this.k===k){this.k=null;this.hand=null;this.povil=1;this.cd=2.5}this.save(this.l)}

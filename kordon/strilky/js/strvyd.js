@@ -45,7 +45,10 @@ function mal(x,g,B,S,dt,t){if(B0!==B){B0=B;Q=new Map}for(const o of Q.values())o
  const U=G.Hra&&G.Hra.U,p=U&&U.pl;if(p&&B.ar[1]&&B.live&&!B.over&&p.a&&p.a[1]&&p.a[1].length>1){const k=cl(1-p.t/p.m,0,1),P=p.a[1].map(q=>[q[0],B.H-q[1]]),A=[],e=k*k*(3-2*k);if(!p._a){p._a=B.shliah(1,{},P)}const a=p._a,k0=a.k,L=k0+(a.len-k0)*(.18+.5*e);for(let i=0;i<=8;i++){const q=B.mitka(a,k0+(L-k0)*i/8);A.push([g.X(q[0],q[1]),g.Y(q[0],q[1])])}met(g,A,g.c*3);x.save();VY[G.STR_VYD||5](x,g,A,1,{id:3,al:.62*cl(k*4,0,1),sh:.62,go:0},t);x.restore()}
  x.globalAlpha=1}
 // поверх людей: куди цілить споруда
-function zverhu(x,g,B,S,dt,t){const R=G.Ruch,v=R&&R.k==='dim'?R.v:null,e=v&&R.cel;if(!e||B.over)return;const c=g.c,C=g.col[0],T=G.BT,a=g.X(v.x,v.y),b=g.Y(v.x,v.y)-c*3.4,u=g.X(e[0],e[1]),w=g.Y(e[0],e[1]),l=hyp(u-a,w-b);if(l<c*3)return;const r=(v.k==='hata'?T.strR:v.k==='zuby'?T.harR:T.klR)*c;
+function zverhu(x,g,B,S,dt,t){
+ // торкнувся споруди зарано: кільце довкола неї показує, скільки вже набралось
+ for(const v of B.sela)if(v.rano>0){v.rano-=dt;const c=g.c,a=g.X(v.x,v.y),b=g.Y(v.x,v.y)-c*1.6,r=c*3.9,al=cl(v.rano*4,0,1),h=v.o===0?v.hot||0:0;g.mk4(a-r-c,b-r-c,r*2+c*2,r*2+c*2);x.save();x.globalAlpha=al;x.lineCap='round';x.beginPath();x.arc(a,b,r,0,TAU);x.lineWidth=c*1.05;x.strokeStyle='rgba(255,250,240,.92)';x.stroke();x.beginPath();x.arc(a,b,r,-Math.PI/2,-Math.PI/2+TAU*Math.max(.03,h));x.lineWidth=c*.66;x.strokeStyle=g.col[0].d;x.stroke();x.restore()}
+const R=G.Ruch,v=R&&R.k==='dim'?R.v:null,e=v&&R.cel;if(!e||B.over)return;const c=g.c,C=g.col[0],T=G.BT,a=g.X(v.x,v.y),b=g.Y(v.x,v.y)-c*3.4,u=g.X(e[0],e[1]),w=g.Y(e[0],e[1]),l=hyp(u-a,w-b);if(l<c*3)return;const r=(v.k==='hata'?T.strR:v.k==='zuby'?T.harR:T.klR)*c;
  g.mk4(Math.min(a,u-r)-c*2,Math.min(b,w-r)-c*9,Math.abs(u-a)+r*2+c*4,Math.abs(w-b)+r*2+c*12);x.save();x.lineCap='round';
  if(v.k==='koni'){// клин біжить уздовж: широка смуга від споруди крізь точку
   const dx=(u-a)/l,dy=(w-b)/l;x.globalAlpha=.24;x.fillStyle=C.c;x.beginPath();x.moveTo(a-dy*r*.35,b+dx*r*.35);x.lineTo(u-dy*r,w+dx*r);x.lineTo(u+dx*r*.9,w+dy*r*.9);x.lineTo(u+dy*r,w-dx*r);x.lineTo(a+dy*r*.35,b-dx*r*.35);x.closePath();x.fill();x.globalAlpha=.95;x.setLineDash([c*1.1,c*.8]);x.lineDashOffset=-t*c*9;x.beginPath();x.moveTo(u-dy*r,w+dx*r);x.lineTo(u+dx*r*.9,w+dy*r*.9);x.lineTo(u+dy*r,w-dx*r)}

@@ -8,7 +8,7 @@ let L=[],B0=null,vd=null;
 const novyi=B=>{if(B0!==B){B0=B;L=[];vd=null}};
 // S, D: бій і збереження з hra.js. Каже true, коли збереження змінилось
 function podiia(e,B,S,D){novyi(B);
- if(e.k==='pryk'){const c=B.pryk.find(c=>c.v===e.v&&c.s===e.s&&c.t<.1);if(!c)return;const b=BIT[e.kd]<<(e.s?3:0),pe=!(D.pz&b)&&B.live&&!L.some(o=>o.pe&&!o.hit);L.push({c,v:e.v,s:e.s,k:e.kd,t:0,pe,x:0,y:0,hit:null});if(L.length>8)L.shift();if(pe){D.pz=(D.pz|0)|b;return true}return}
+ if(e.k==='pryk'){if(e.s===0&&B.ar&&B.ar[0])return;const c=B.pryk.find(c=>c.v===e.v&&c.s===e.s&&c.t<.1);if(!c)return;const b=BIT[e.kd]<<(e.s?3:0),pe=!(D.pz&b)&&B.live&&!L.some(o=>o.pe&&!o.hit);L.push({c,v:e.v,s:e.s,k:e.kd,t:0,pe,x:0,y:0,hit:null});if(L.length>8)L.shift();if(pe){D.pz=(D.pz|0)|b;return true}return}
  if(e.k==='strily'||e.k==='vybuh'||e.k==='buc'){const k=e.k==='strily'?'hata':e.k==='buc'?'koni':'zuby';if(!(e.n>0)&&k!=='koni')return;for(let i=L.length-1;i>=0;i--){const o=L[i];if(o.s===e.s&&o.k===k){if(!o.hit)o.hit={x:e.x,y:e.y,t:0};break}}return}
  if(e.k==='zhest'&&B.vd)vd={t:0,T:Math.max(1.3,e.t+.4)}}
 // перший удар: час тече повільніше, але недовго; палець увесь час слухається
