@@ -5,7 +5,7 @@
 const W=40,clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot;
 const T={D:2.4,r:3.2,ten:.42,shR:10.5,shT:.6,shG:7,shtR:9,sht:.3,
  dim:130,bik:.4,vat:6,tiah:5.5,vtr:6,           // в'язкість тіста й натяг
- htr:2.6,ht0:.35,vt:55,vk:7,df:.9,ord:1.2,osh:.72,osp:1.5,zt:.15,zo:.03,zm:4,vtoma:0,dod:0,vol:.7, // як швидко набирає силу удар; втома далеко від дому; полонені вертаються
+ htr:2.6,ht0:.35,vt:55,vk:7,df:.9,ord:1.2,osh:.72,osp:1.5,zt:.3,zo:.03,zm:4,vtoma:0,dod:0,vol:.7, // як швидко набирає силу удар; втома далеко від дому; полонені вертаються
  p0:.28,p1:1.05,h:.62,k:1.7,vm:6,       // тиск спокою, тиск удару, стійкість, хід лінії
  share:.62,sig:4.4,run:18,              // яка частка війська стікається, як купчиться, як швидко біжить
  n0:27,cap:64,gain:4,fast:.16,every:2.7,spear:1.6,horse:2.4, // військо: старт, межа, хто вибігає з узятої хатки, як часто людина виходить із замку й хатки
@@ -152,7 +152,7 @@ class Bii{
    this.bl[s]+=dt*T.zt*Math.max(0,d[0]-T.zm);this.bl[1-s]+=dt*T.zo*Math.max(0,a[0]-T.zm)*(d[0]>T.zm?1:0);for(const[e,k]of[[s,a[1]],[1-s,d[1]]])if(this.bl[e]>=1){this.bl[e]--;if(k)this.vpav(e,k)}}
   // затягнулось: люди перебігають туди, де землі більше. Відтиснутого це добиває, рівним каже: тисни
   if(live&&T.vt){this.lt=(this.lt||0)-dt;if(this.lt<=0){this.lt=.5;let l=0;for(let i=0;i<N;i+=3)if(f[i]>0)l+=3;this.zem=l/N}
-   if(this.t>T.vt){const l=this.zem-.5,s=l>0?1:0,z=this.z[s];this.vb=(this.vb||0)+dt*Math.max(0,Math.abs(l)-.02)*T.vk*(1+(this.t-T.vt)/20);if(this.vb>=1){this.vb--;if(z.n>0){z.n--;z.hp=Math.min(1,z.n/T.dim);(this.dom||(this.dom=[])).push({x:z.x+(this.R()-.5)*3,y:z.y,px:z.x,py:z.y,run:1,wait:0,c:1-s,kd:0,vt:1,id:this.t*10|0,t:0,u:0,nw:1});this.ev.push({k:'vtik',s})}}}}
+   if(this.t>T.vt){const l=this.zem-.5,s=l>0?1:0,z=this.z[s];this.vb=(this.vb||0)+dt*Math.max(0,Math.abs(l)-.02)*T.vk*(1+(this.t-T.vt)/20);if(this.vb>=1){this.vb--;if(z.n>0){z.n=Math.max(0,z.n-1);z.hp=Math.min(1,z.n/T.dim);(this.dom||(this.dom=[])).push({x:z.x+(this.R()-.5)*3,y:z.y,px:z.x,py:z.y,run:1,wait:0,c:1-s,kd:0,vt:1,id:this.t*10|0,t:0,u:0,nw:1});this.ev.push({k:'vtik',s})}}}}
   if(dt)this.trace();
   if(!this.over&&this.live)for(const s of[0,1])if(this.z[s].n<=0&&!this.over){this.over=s?1:-1;this.ev.push({k:s?'win':'lose'})}
  }

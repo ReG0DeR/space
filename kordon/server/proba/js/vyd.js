@@ -112,7 +112,7 @@ function frame(B,S,dt){const t=S.t,c=V.c,d=V.d;spring(B,dt);let shx=0,shy=0;if(S
  if(!B.over)rings(B,P,t);
  // села й замки
  const H=[];for(const v of B.sela)H.push({b:v.y+1.6,a:v.x,v});for(const s of[0,1])H.push({b:B.z[s].y+2,a:B.z[s].x,z:s});H.sort((a,b)=>Y(a.a,a.b)-Y(b.a,b.b));
- for(const o of H){if(o.v){const v=o.v,a=X(v.x,v.y),b=Y(v.x,v.y),u=v.up,e=u<1?1-Math.pow(1-u,3)*Math.cos(u*9):1,C=COL[v.o<0?1:v.o];v.k0=v.k0===undefined?0:Math.max(0,v.k0-dt*2.2);
+ for(const o of H){if(o.v){const v=o.v,a=X(v.x,v.y),b=Y(v.x,v.y),u=v.up,e=u<1?1-Math.pow(1-u,3)*Math.cos(u*9):1,C=v.o<0?{c:'#d9d2e2'}:COL[v.o];v.k0=v.k0===undefined?0:Math.max(0,v.k0-dt*2.2);
     x.fillStyle=C.c;x.strokeStyle=INK;x.lineWidth=c*.24;x.globalAlpha=1;x.beginPath();x.ellipse(a,b+c*.7,c*3.5*e,c*1.65*e,0,0,TAU);x.stroke();x.globalAlpha=.92;x.fill();x.globalAlpha=1;x.save();x.translate(a,b+c*1.25);const j=1+.25*Math.sin(v.k0*9)*v.k0;x.scale(1/j,j*e);spr(x,v.k,0,0,c*(v.k==='hata'?3.1:2.5));x.restore()}
   else{const s=o.z,z=B.z[s];if(B.over&&S.fall&&S.fall.s===s&&S.fall.t>.7)continue;const a=X(z.x,z.y),b=Y(z.x,z.y),sh=z.sg?Math.sin(t*50)*c*.12:0;z.sc=(z.sc||0)*.9;let k=c*(s?3.3:[2.9,3.05,3.2,3.35][S.lvl|0]);if(S.fall&&S.fall.s===s){const f=Math.min(1,S.fall.t/.7);k*=1-f*f*.9;x.globalAlpha=1-f}x.save();x.translate(a+sh,b);x.scale(1+z.sc*.07,1+z.sc*.07);spr(x,s?'zv':'z'+Math.min(3,S.lvl|0),0,0,k);x.restore();x.globalAlpha=1;
     // що замок уже забрав собі

@@ -1,5 +1,5 @@
 // ЗРОБЛЕНО zibraty-pravyla.mjs із js/bii.js. Руками не правити: сервер і сторінка мусять мати той самий файл.
-(function(G){'use strict';const R=G.KP={ver:'a8d06fda'};
+(function(G){'use strict';const R=G.KP={ver:'faf62590'};
 // математика, однакова до останнього знака в Chrome, Safari й на сервері
 const sq=x=>x*x,ET=new Float64Array(2050);{let s=1;for(let n=14;n>0;n--)s=1-s/(64*n);ET[0]=1;for(let i=1;i<2050;i++)ET[i]=ET[i-1]*s}
 const dexp=x=>{if(x>0)return 1/dexp(-x);x*=-64;if(x>=2048)return 0;const i=x|0;return ET[i]+(ET[i+1]-ET[i])*(x-i)},dtanh=x=>{const e=dexp(-2*Math.abs(x)),r=(1-e)/(1+e);return x<0?-r:r};
@@ -12,7 +12,7 @@ R.dsin=dsin;
 const W=40,clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=(x,y)=>Math.sqrt(x*x+y*y);
 const T={D:2.4,r:3.2,ten:.42,shR:10.5,shT:.6,shG:7,shtR:9,sht:.3,
  dim:130,bik:.4,vat:6,tiah:5.5,vtr:6,           // в'язкість тіста й натяг
- htr:2.6,ht0:.35,vt:55,vk:7,df:.9,ord:1.2,osh:.72,osp:1.5,zt:.15,zo:.03,zm:4,vtoma:0,dod:0,vol:.7, // як швидко набирає силу удар; втома далеко від дому; полонені вертаються
+ htr:2.6,ht0:.35,vt:55,vk:7,df:.9,ord:1.2,osh:.72,osp:1.5,zt:.3,zo:.03,zm:4,vtoma:0,dod:0,vol:.7, // як швидко набирає силу удар; втома далеко від дому; полонені вертаються
  p0:.28,p1:1.05,h:.62,k:1.7,vm:6,       // тиск спокою, тиск удару, стійкість, хід лінії
  share:.62,sig:4.4,run:18,              // яка частка війська стікається, як купчиться, як швидко біжить
  n0:27,cap:64,gain:4,fast:.16,every:2.7,spear:1.6,horse:2.4, // військо: старт, межа, хто вибігає з узятої хатки, як часто людина виходить із замку й хатки
@@ -22,7 +22,7 @@ const CR=['zuby','koni','hata'],KD={zuby:2,koni:1,hata:0}; // хто виход�
 
 // риса місцевості: зима рівна; озеро взимку (лід) розганяє лінію; осінь: річка, перейти лише бродами; спека: піски, лінія в'язне; туман: не видно, де в нього густо
 // вигин річки: хвиля з парабол, без синуса, щоб усюди рахувалась однаково
-const hvyl=x=>{let u=x*.0557;u-=Math.floor(u);return .9*(u<.5?16*u*(.5-u):-16*(u-.5)*(1-u))};
+const hvyl=x=>{let u=(x-20)*.0557;u-=Math.floor(u);return .9*(u<.5?16*u*(.5-u):-16*(u-.5)*(1-u))};
 const MIS={zyma:'Зима',lid:'Лід',osin:'Осінь',speka:'Спека',tuman:'Туман'};
 class Bii{
  constructor(o={}){this.H=o.H||70;const N=this.N=W*this.H;this.sid=this.seed=o.seed||1+(Math.random()*2e9|0);this.bl=[0,0];this.bk=[T.bik,T.bik];// скільки людей лишається на боках язика
@@ -159,7 +159,7 @@ class Bii{
    this.bl[s]+=dt*T.zt*Math.max(0,d[0]-T.zm);this.bl[1-s]+=dt*T.zo*Math.max(0,a[0]-T.zm)*(d[0]>T.zm?1:0);for(const[e,k]of[[s,a[1]],[1-s,d[1]]])if(this.bl[e]>=1){this.bl[e]--;if(k)this.vpav(e,k)}}
   // затягнулось: люди перебігають туди, де землі більше. Відтиснутого це добиває, рівним каже: тисни
   if(live&&T.vt){this.lt=(this.lt||0)-dt;if(this.lt<=0){this.lt=.5;let l=0;for(let i=0;i<N;i+=3)if(f[i]>0)l+=3;this.zem=l/N}
-   if(this.t>T.vt){const l=this.zem-.5,s=l>0?1:0,z=this.z[s];this.vb=(this.vb||0)+dt*Math.max(0,Math.abs(l)-.02)*T.vk*(1+(this.t-T.vt)/20);if(this.vb>=1){this.vb--;if(z.n>0){z.n--;z.hp=Math.min(1,z.n/T.dim);(this.dom||(this.dom=[])).push({x:z.x+(this.R()-.5)*3,y:z.y,px:z.x,py:z.y,run:1,wait:0,c:1-s,kd:0,vt:1,id:this.t*10|0,t:0,u:0,nw:1});this.ev.push({k:'vtik',s})}}}}
+   if(this.t>T.vt){const l=this.zem-.5,s=l>0?1:0,z=this.z[s];this.vb=(this.vb||0)+dt*Math.max(0,Math.abs(l)-.02)*T.vk*(1+(this.t-T.vt)/20);if(this.vb>=1){this.vb--;if(z.n>0){z.n=Math.max(0,z.n-1);z.hp=Math.min(1,z.n/T.dim);(this.dom||(this.dom=[])).push({x:z.x+(this.R()-.5)*3,y:z.y,px:z.x,py:z.y,run:1,wait:0,c:1-s,kd:0,vt:1,id:this.t*10|0,t:0,u:0,nw:1});this.ev.push({k:'vtik',s})}}}}
   if(dt)this.trace();
   if(!this.over&&this.live)for(const s of[0,1])if(this.z[s].n<=0&&!this.over){this.over=s?1:-1;this.ev.push({k:s?'win':'lose'})}
  }
@@ -218,7 +218,7 @@ G.MIS=MIS;G.HVYL=hvyl;G.Bii=Bii;G.BT=T;G.BW=W;G.CR=CR})(R);
 })(typeof globalThis!=='undefined'?globalThis:window);
 // Спільне для сервера й сторінки: бій на двох сталим кроком, знімок бою, черга пальця. Без мережі й без малювання.
 (function(G){'use strict';const K=G.KP,W=K.BW;
-const TPS=30,DT=1/TPS,H=76,MEZHA=180*TPS,LIUDY=130;
+const TPS=30,DT=1/TPS,H=76,MEZHA=180*TPS,LIUDY=130,MISTSIA=['zyma','osin','lid','speka'];
 // --- палець: одне число. 0 відпущений, інакше 1 + x·50 + y·50·2048
 const pal=(on,x,y)=>on?1+Math.max(0,Math.min(2000,Math.round(x*50)))+2048*Math.max(0,Math.min(H*50,Math.round(y*50))):0;
 const okPal=v=>Number.isInteger(v)&&v>=0&&v<=1+2000+2048*H*50&&(v===0||(v-1)%2048<=2000);
@@ -242,17 +242,20 @@ function hash(b){let h=2166136261;const u=new Uint32Array(b.f.buffer,b.f.byteOff
 
 class Duel{
  constructor(seed){this.seed=seed;this.k=0;let r=(Math.imul(seed^0x5bd1e995,48271)>>>0)%2147483646+1;const R=()=>(r=r*16807%2147483647,(r-1)/2147483646);for(let i=0;i<4;i++)R();
-  // три хатки: дві дзеркальні й однакові, третя нічия посередині
-  const kd=K.CR.slice();for(let i=2;i>0;i--){const j=R()*(i+1)|0;[kd[i],kd[j]]=[kd[j],kd[i]]}const x=7.5+R()*3.5,d=H*(.13+R()*.035),q=R()<.5?1:-1,mk=(x,y,k)=>({x,y,k,o:-1,up:0,g:0});
-  const X=q>0?x:W-x,b=this.b=new K.Bii({H,seed:r%1000003+1,n:[LIUDY,LIUDY],own:[],own2:[],sela:[mk(X,H/2+d,kd[0]),mk(W/2,H/2,kd[1]),mk(W-X,H/2-d,kd[0])]});
+  // місцевість каже сам номер бою; хатки дзеркальні, середня нічия
+  const mis=this.mis=MISTSIA[seed%MISTSIA.length],kd=K.CR.slice();for(let i=2;i>0;i--){const j=R()*(i+1)|0;[kd[i],kd[j]]=[kd[j],kd[i]]}const x=7.5+R()*3.5,d=H*(.13+R()*.035),q=R()<.5?1:-1,mk=(x,y,k)=>({x,y,k,o:-1,up:0,g:0}),X=q>0?x:W-x;
+  const b=this.b=new K.Bii({H,seed:r%1000003+1,mis,n:[LIUDY,LIUDY],own:[],own2:[],sela:[mk(X,H/2+d,kd[0]),mk(W-X,H/2-d,kd[0])]}),g=b.geo||{},S=b.sela;
+  if(g.hai){const a=g.hai[0].y>g.hai[1].y?0:1;S.forEach((v,i)=>{const h=g.hai[i?1-a:a];v.x=h.x;v.y=h.y})}
+  // на річці нічиї хатки стоять при обох бродах, деінде одна посередині
+  for(const x of g.brid?g.brid.map(p=>p.x):[W/2])S.push({...S[0],x,y:H/2,k:kd[1],o:-1});
   // замки посередині клітинки, щоб мури лежали дзеркально
   Object.assign(b.z[0],{x:W/2+.5,y:H-7.5});Object.assign(b.z[1],{x:W/2-.5,y:7.5});
-  b.gen.cap=1e9;b.sela[1].o=-1;b.sela[0].g=b.sela[2].g=K.BT.every*.6;b.live=true;b.ev.length=0}
+  b.gen.cap=1e9;S.forEach((v,i)=>{v.o=i<2?i:-1;v.g=K.BT.every*.6});b.live=true;b.ev.length=0}
  // один крок: два пальці
  step(a,c){const b=this.b;for(const s of[0,1]){const v=s?c:a,q=b.inp[s];if(v){if(!q.on)q.nw=1;q.on=true;q.x=px(v);q.y=py(v)}else q.on=false}
   b.step(DT);this.k++;if(!b.over&&this.k%3===0)b.necks();
   if(!b.over&&this.k>=MEZHA){let l=0;for(let i=0;i<b.f.length;i++)l+=b.f[i];const n=Math.ceil(b.z[0].n)-Math.ceil(b.z[1].n);b.over=(n||l)>=0?1:-1;b.ev.push({k:b.over>0?'win':'lose',chas:1})}
-  const e=b.ev;b.ev=[];return e}
+  if(b.dom)for(const p of b.dom)if(p.uid===undefined)p.uid=b.uid=(b.uid|0)+1;const e=b.ev;b.ev=[];return e}
  get over(){return this.b.over}
  copy(o){copy(this.b,o.b);this.k=o.k;return this}
  clone(){return new Duel(this.seed).copy(this)}
@@ -265,7 +268,7 @@ class Cherha{constructor(){this.a=[];this.v=0;this.n=-1;this.top=-1}
  push(n,v){if(n<=this.top)return false;this.top=n;this.a.push([n,v]);return true}
  take(T){const a=this.a;if(!a.length||a[0][0]>T)return this.v;let skip=0;while(skip<2&&a.length>1&&a[1][0]<=T&&!a[0][1]===!this.v&&!a[0][1]===!a[1][1]){a.shift();skip++}const s=a.shift();this.n=s[0];return this.v=s[1]}
  clone(){const c=new Cherha;c.a=this.a.slice();c.v=this.v;c.n=this.n;c.top=this.top;return c}}
-Object.assign(K,{TPS,DT,H,MEZHA,LIUDY,pal,okPal,px,py,daleko,Duel,Cherha,hash,PROT:1});
+Object.assign(K,{TPS,DT,H,MEZHA,LIUDY,MISTSIA,pal,okPal,px,py,daleko,Duel,Cherha,hash,PROT:1});
 })(typeof globalThis!=='undefined'?globalThis:window);
 // Бій на телефоні. C: певний бій, рахується лише з того, що сказав сервер. P: бій «зараз», мій палець у ньому діє одразу.
 // Прийшло не те, що вгадали: P перераховується від C. Без DOM і без сокета: send(об'єкт) і now() дають ззовні.
@@ -319,11 +322,12 @@ class Zviazok{
  constructor(o){Object.assign(this,o);this.WS=o.WS||G.WebSocket;this.ended=false;this.tries=0;this.bulo=false;this.rtts=[];this.boi=false;this.go();this.tm=setInterval(()=>this.tick(),500)}
  go(){if(this.ended)return;this.ok=false;this.t0=Date.now();this.heard=Date.now();let w;try{w=this.ws=new this.WS(this.url)}catch(e){return this.vpav()}
   w.onopen=()=>{if(this.ws!==w)return;this.heard=Date.now();this.send(this.hi())};
-  w.onmessage=e=>{if(this.ws!==w||this.ended)return;this.heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(q){return}if(m.t==='pong'){if(m.at){this.rtts.push(this.now()-m.at);if(this.rtts.length>8)this.rtts.shift()}return}if(!this.ok&&m.t==='kim'){this.ok=this.bulo=true;this.tries=0;for(let i=0;i<3;i++)setTimeout(()=>this.ping(),i*150)}if(m.t==='ni'||m.t==='stara'){this.end()}this.on(m)};
+  w.onmessage=e=>{if(this.ws!==w||this.ended)return;this.heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(q){return}if(m.t==='pong'){if(this.pn){this.rtts.push(this.now()-this.pn);this.pn=0;if(this.rtts.length>8)this.rtts.shift()}return}if(!this.ok&&m.t==='kim'){this.ok=this.bulo=true;this.tries=0;for(let i=0;i<3;i++)setTimeout(()=>this.ping(),i*150)}if(m.t==='ni'||m.t==='stara'){this.end()}this.on(m)};
   w.onclose=w.onerror=()=>{if(this.ws===w)this.vpav()}}
  vpav(){const w=this.ws;this.ws=null;if(w)try{w.close()}catch(e){}if(this.ended)return;const b=this.ok;this.ok=false;if(b)this.on({t:'obryv'});this.tries++;if(!this.bulo&&this.tries>=2){this.end();this.on({t:'mertvyi'});return}clearTimeout(this.rt);this.rt=setTimeout(()=>this.go(),Math.min(3000,300*this.tries*this.tries))}
  tick(){const t=Date.now();if(this.ended||!this.ws)return;const q=t-this.heard;if(!this.ok){if(t-this.t0>5000)this.vpav();return}if(q>(this.boi?3000:7000))return this.vpav();if(t-(this.pt||0)>(this.boi?1000:2500))this.ping()}
- ping(){this.pt=Date.now();if(this.budyt)this.send({t:'ping',at:this.now()||1});else if(this.ws&&this.ws.readyState===1)this.ws.send('{"t":"ping"}')}
+ // на цей рядок відповідає сам Cloudflare, кімнату він не будить і нічого не коштує
+ ping(){this.pt=Date.now();if(this.ws&&this.ws.readyState===1){this.pn=this.now();this.ws.send('{"t":"ping"}')}}
  rtt(){return this.rtts.length?Math.min(...this.rtts):90}
  send(o){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(o))}
  // телефон прокинувся: не чекаємо, поки сокет сам зрозуміє, що помер
@@ -337,7 +341,7 @@ class Druh{
  get vin(){return this.kim&&this.kim.p[1-this.you]}
  set(ph){if(ph==='bii'||ph==='vidlik'||ph==='pauza')this.z.boi=true;else this.z.boi=false;const was=this.ph;this.ph=ph;this.zm(ph,was)}
  on(m){const b=this.boi;switch(m.t){
-  case'kim':this.net=true;this.kim=m;this.z.budyt=!!(m.p[0]&&m.p[1]);if(m.ph==='lobby'){if(this.ph==='kin'){this.zm('kin','kin');break}if(this.ph==='bii'||this.ph==='pauza')this.boi=null;this.set('lobi')}break;
+  case'kim':this.net=true;this.kim=m;if(m.ph==='lobby'){if(this.ph==='kin'){this.zm('kin','kin');break}if(this.ph==='bii'||this.ph==='pauza')this.boi=null;this.set('lobi')}break;
   case'go':this.kin=null;this.boi=new Boi({s:this.you,seed:m.seed,e:m.e,now:this.now,send:o=>this.z.send(o),onev:(e,s)=>this.o.podia&&this.o.podia(e,s)});if(m.re){this.vid=0;this.set('pauza')}else{this.boi.start(0,m.e,m.in,this.z.rtt());this.vid=this.now()+m.in;this.set('vidlik')}break;
   case'f':if(b)b.frames(m);break;
   case'full':if(b)b.full(m);break;
@@ -373,7 +377,7 @@ const tok=()=>{let t='';try{t=sessionStorage.getItem(MIS)||'';if(!t)sessionStora
 // ============ мої очі: той самий бій, та я завжди внизу і моє завжди моє ============
 class Ochi{
  constructor(boi,sd){this.boi=boi;this.sd=sd;const c=boi.C.b,X=this.X=x=>sd?W-x:x,Y=this.Y=y=>sd?H-y:y;this.os=o=>o<0?o:sd?1-o:o;
-  const b=this.b=new K.Bii({H,seed:c.seed,own:[],own2:[],sela:c.sela.map(v=>({x:X(v.x),y:Y(v.y),k:v.k,o:-1,up:1,g:0}))});b.live=false;b.dvoe=1;b.gen.cap=1e9;b.own=[[],[]];b.op=b.op2=[[0,0],[0,0],[0,0]];b.m=[[],[]];b.ev.length=0;this.map=new Map;this.gen=0;this.sync(1)}
+  const b=this.b=new K.Bii({H,seed:c.seed,mis:c.mis,own:[],own2:[],sela:c.sela.map(v=>({x:X(v.x),y:Y(v.y),k:v.k,o:-1,up:1,g:0}))});if(sd&&c.geo){const g=b.geo=JSON.parse(JSON.stringify(c.geo));for(const L of[g.brid,g.hai])if(L)for(const p of L){p.x=X(p.x);if(p.y!==undefined)p.y=Y(p.y)}}else b.geo=c.geo;b.live=false;b.dvoe=1;b.gen.cap=1e9;b.own=[[],[]];b.op=b.op2=[[0,0],[0,0],[0,0]];b.m=[[],[]];b.ev.length=0;this.map=new Map;this.gen=0;this.sync(1)}
  flip(d,s,neg){const N=s.length;if(this.sd)for(let i=0;i<N;i++)d[i]=neg?-s[N-1-i]:s[N-1-i];else d.set(s)}
  one(p,dom){let v=this.map.get(p.uid);if(!v){v={uid:p.uid,id:p.id,kd:p.kd|0,nw:p.run&&!dom?1:0};this.map.set(p.uid,v)}v.g=this.gen;v.px=v.x=this.X(p.px);v.py=v.y=this.Y(p.py);v.run=p.run;v.wait=p.wait;v.c=this.os(p.c);if(dom&&p.flip!==undefined&&!v.fl){v.fl=1;v.flip=1}return v}
  // al: частка між попереднім кроком і останнім; dt: згладити поправку після перерахунку
@@ -391,10 +395,10 @@ class Ochi{
 // ============ бій на екрані ============
 const V=()=>G.Vyd;let dr=null,o=null,S=null,on=false,pid=null,kod='',kinT=0;
 const SC=[62,65,67,69,72,74,77,79,81,84,86,89];let creak=0,drum=0,di=0,d0=0,d1=0,wrd='';
-function scena(){const v=V(),m=Math.max(innerWidth,innerHeight)>1200?1.5:2,d=v.V.d||Math.min(m,G.devicePixelRatio||1);G.B=o.b;v.clear();v.plan(o.b);v.size(innerWidth,innerHeight,d,H)}
+let hv0=null;function scena(){const v=V(),m=Math.max(innerWidth,innerHeight)>1200?1.5:2,d=v.V.d||Math.min(m,G.devicePixelRatio||1);G.B=o.b;if(!hv0)hv0=G.HVYL;G.HVYL=K.HVYL;v.clear();v.plan(o.b);v.size(innerWidth,innerHeight,d,H)}
 function pochaty(){o=new Ochi(dr.boi,dr.you);S={t:0,bt:0,snd:1,lvl:1,own:[],nozh:true,first:false,hand:null,nk0:null,nk1:null,word:null,shake:0,vid:.6,stop:0,sr:0,st:0,dvoe:1};on=true;pid=null;wrd='';creak=drum=0;scena();if(P().Scr)P().Scr.at='play'}
 // назад у меню: повертаємо полю його бій
-function dodomu(){if(!on)return;on=false;const h=G.Hra,v=V();o=S=null;if(h&&h.B){G.B=h.B;v.clear();v.plan(h.B);v.size(innerWidth,innerHeight,v.V.d,h.B.H)}if(P().Scr&&G.Meniu)P().Scr.at=G.Meniu.at||'menu'}
+function dodomu(){if(!on)return;on=false;const h=G.Hra,v=V();o=S=null;if(hv0)G.HVYL=hv0;if(h&&h.B){G.B=h.B;v.clear();v.plan(h.B);v.size(innerWidth,innerHeight,v.V.d,h.B.H)}if(P().Scr&&G.Meniu)P().Scr.at=G.Meniu.at||'menu'}
 function neckView(k,s,dt){const b=o.b,n=b.neck[s],w=S[k];let ok=n&&(s?n.n>=4&&n.d<9.5&&n.area>32:n.n>=7&&n.d<8&&n.area>60)&&!b.over&&dr.ph==='bii';if(ok){const m=b.at(b.L,cl(n.um,0,1)*b.L.len),X=n.ax+n.bx,Y=n.ay+n.by,tx=m.x*.55+X*.225,ty=m.y*.55+Y*.225;
   if(!w||w.al<.05)S[k]={...n,tx,ty,al:0};else if(hyp(w.ax+w.bx-X,w.ay+w.by-Y)>11)ok=false;else{const q=1-Math.exp(-dt*9);for(const j of['ax','ay','bx','by'])w[j]+=(n[j]-w[j])*q;w.tx+=(tx-w.tx)*q*.6;w.ty+=(ty-w.ty)*q*.6;if(n.n>w.n)w.up=1;w.n=n.n;w.d=n.d}}const p=S[k];if(p)p.al=cl(p.al+(ok?dt*5:-dt*6),0,s?1:.85)}
 function podia(e0){if(!o||!S||S.kin)return;const e=o.pod(e0),v=V(),b=o.b;
@@ -433,15 +437,17 @@ const CSS=`.kd{--ink:#170d2b;--pan:#2a1d47;--rim:#4b3a7a;--row:#3a2c68;--gold:#f
 .kd button{font:inherit;color:#fff;border:0;background:#46367a;border-radius:16px;min-height:48px;padding:10px 16px;box-shadow:0 0 0 2.5px var(--ink),0 4px 0 2.5px var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.kd button:active{transform:translateY(3px);box-shadow:0 0 0 2.5px var(--ink),0 1px 0 2.5px var(--ink)}.kd button:focus-visible,.kd input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .kd button.g{background:var(--gold);color:#2b1d3a;font-weight:900;font-size:19px;min-height:56px}.kd button.t{background:none;box-shadow:none;color:var(--dim);min-height:44px;padding:6px}.kd button:disabled{background:#3a2c68;color:var(--dim);cursor:default;transform:none}
 .kd .two{display:flex;gap:10px}.kd .two>*{flex:1;min-width:0}
-.kd .hr{display:flex;align-items:center;gap:10px;background:var(--row);border-radius:16px;padding:8px 12px;min-height:56px;border-left:7px solid var(--c,#6a5a96)}.kd .hr b{font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.kd .hr i{font-style:normal;color:var(--dim);font-size:14px;white-space:nowrap}.kd .hr i.ok{color:var(--gold)}
+.kd .hr{display:flex;align-items:center;gap:10px;background:var(--row);border-radius:16px;padding:8px 12px;min-height:56px}.kd .hr svg{flex:none}.kd .hr b{font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.kd .hr i{font-style:normal;color:var(--dim);font-size:14px;white-space:nowrap}.kd .hr i.ok{color:var(--gold)}
 .kd input{font:900 17px KorInter,Inter,system-ui,sans-serif;color:#fff;background:var(--ink);border:2px solid var(--rim);border-radius:12px;height:44px;padding:0 12px;width:100%;min-width:0;-webkit-user-select:text;user-select:text}.kd input::placeholder{color:#8d80b8}.kd input.k{text-align:center;letter-spacing:.22em;text-transform:uppercase}
 .kd .kod{font-weight:900;font-size:34px;letter-spacing:.16em;text-align:center;color:var(--gold);-webkit-user-select:text;user-select:text;padding-left:.16em}.kd .rah{font-weight:900;font-size:30px;text-align:center}
 .kd .hud{position:absolute;left:calc(env(safe-area-inset-left) + 9px);top:calc(env(safe-area-inset-top) + 9px);display:flex;gap:8px;align-items:center;max-width:62vw}.kd .hud button{pointer-events:auto;min-height:44px;width:44px;height:44px;padding:0;border-radius:50%;background:#33265a;box-shadow:0 0 0 2.5px var(--ink);display:grid;place-items:center;flex:none}
 .kd .chip{background:var(--ink);border-radius:14px;padding:6px 11px;font-size:14px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.92}.kd .chip:empty{display:none}.kd .chip.v{color:#ffb199}
 .kd .chas{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);font-size:20px}`;
-function dim(){if(root)return;const s=el('style');s.textContent=CSS;D.head.appendChild(s);root=el('div','kd');root.hidden=true;hu=el('div','');hu.hidden=true;const h=el('div','hud'),b=el('button');b.setAttribute('aria-label','Вийти з бою');b.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg>';b.onclick=()=>{call('btn');pytai()};hu.n=el('span','chip v');h.append(b,hu.n);hu.c=el('span','chip chas');hu.append(h,hu.c);root.append(hu);D.body.append(root)}
+function dim(){if(root)return;const s=el('style');s.textContent=CSS;D.head.appendChild(s);root=el('div','kd');root.hidden=true;hu=el('div','');hu.hidden=true;const h=el('div','hud'),b=el('button');b.setAttribute('aria-label','Вийти з бою');b.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg>';b.onclick=()=>{call('btn');pytai()};hu.n=el('span','chip v');h.append(b,hu.n);hu.c=el('span','chip chas');hu.append(h,hu.c);root.append(hu);D.body.append(root);root.addEventListener('pointerdown',()=>{tys=1},true);for(const k of['pointerup','pointercancel'])G.addEventListener(k,vidp,true)}
 const btn=(s,f,c)=>{const b=el('button',c||'',s);b.type='button';b.onclick=()=>{call('wake');call('btn');f(b)};return b};
-function ark(k,title,L,leh){dim();root.hidden=false;const same=vyd===k&&card;vyd=k;const v=el('div','veil'+(leh?' lehko':'')),c=el('div','card');c.setAttribute('role','dialog');c.setAttribute('aria-label',title||'Гра з другом');if(title)c.append(el('h2','',title));for(const e of L)if(e)c.append(e);if(same)c.style.animation='none';v.append(c);if(card)card.replaceWith(v);else root.append(v);card=v}
+// поки палець на кнопці, аркуш не перемальовуємо, інакше дотик пропаде
+let tys=0,chek=null;const vidp=()=>{if(!tys)return;setTimeout(()=>{tys=0;const c=chek;chek=null;if(c)c()},30)};
+function ark(k,title,L,leh){dim();if(tys&&vyd===k&&card){chek=()=>vyd===k&&ark(k,title,L,leh);return}chek=null;root.hidden=false;const same=vyd===k&&card;vyd=k;const v=el('div','veil'+(leh?' lehko':'')),c=el('div','card');c.setAttribute('role','dialog');c.setAttribute('aria-label',title||'Гра з другом');if(title)c.append(el('h2','',title));for(const e of L)if(e)c.append(e);if(same)c.style.animation='none';v.append(c);if(card)card.replaceWith(v);else root.append(v);card=v}
 const skhov=()=>{vyd='';if(card){card.remove();card=null}if(root)root.hidden=!on};
 const para=s=>el('p','',s);
 let hs='';function hud(){if(!hu)return;const b=dr.ph==='bii'||dr.ph==='vidlik'||dr.ph==='pauza';hu.hidden=!b;if(!b)return;const k=dr.boi.P.k,l=K.MEZHA-k,c=l<31*K.TPS&&l>0?'0:'+String(Math.floor(l/K.TPS)).padStart(2,'0'):'',n=dr.vin?dr.vin.n:'';if(c+n!==hs){hs=c+n;hu.c.textContent=c;hu.n.textContent=n}if(dr.ph==='pauza')pauza()}
@@ -459,7 +465,7 @@ function zmina(ph,was){if(!this&&0)return;if(ph==='vidlik'||ph==='bii'||ph==='pa
   if(ph==='mertvyi')ark('ne','З другом',[para(navigator.onLine===false?'Нема інтернету.':'Гра з другом зараз не відповідає.'),para('Сам на сам із сусідом грати можна.'),btn('Ще раз',()=>dzvin(kod||rnd(4),1),'g'),btn('Назад',vyity,'t')]);
   else if(ph==='stara'){let r=0;try{r=+sessionStorage.getItem('kordon-onov')||0;sessionStorage.setItem('kordon-onov',Date.now())}catch(e){r=Date.now()}if(Date.now()-r>60000){const u=new URL(location.href);u.searchParams.set('room',kod);u.searchParams.set('o',Date.now()%1e6);location.replace(u);return}ark('ne','Вийшла нова версія',[para('Закрий гру й відкрий посилання ще раз.'),btn('Назад',vyity,'t')])}
   else{const t={nema:['Кімната вже порожня','Попроси в друга нове посилання або поклич його до себе.'],povna:['Тут уже двоє','У цій кімнаті є пара.'],bii:['Там уже бʼються','У цій кімнаті йде бій на двох.'],dubl:['Гра відкрита деінде','Ти зайшов у цю кімнату з іншої вкладки.']}[dr.why]||['Не вийшло','Спробуй ще раз.'];ark('ne',t[0],[para(t[1]),dr.why==='dubl'?null:nove(),btn('Назад',vyity,'t')])}}}
-const riad=(n,s,c,ok)=>{const r=el('div','hr');r.style.setProperty('--c',c);r.append(n,el('i',ok?'ok':'',s));return r};
+const riad=(n,s,c,ok)=>{const r=el('div','hr');r.innerHTML='<svg width="30" height="32" viewBox="-10 -11 20 21" aria-hidden="true"><ellipse cy="6" rx="7" ry="4" fill="'+c+'" stroke="#170d2b" stroke-width="2"/><circle r="7" fill="#ffe0c2" stroke="#170d2b" stroke-width="2"/><path d="M-7.6-1.4a7.6 7.6 0 0 1 15.2 0z" fill="'+c+'" stroke="#170d2b" stroke-width="2" stroke-linejoin="round"/><circle cx="-2.4" cy="1.4" r="1.1" fill="#170d2b"/><circle cx="2.4" cy="1.4" r="1.1" fill="#170d2b"/></svg>';r.append(n,el('i',ok?'ok':'',s));return r};
 async function klych(b){const u=link(),t='Ходи битися в «Кордон»';const touch=G.matchMedia&&matchMedia('(pointer:coarse)').matches;if(touch&&navigator.share)try{await navigator.share({title:'Кордон',text:t,url:u});return}catch(e){if(e&&e.name==='AbortError')return}
  let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){const i=el('input');i.value=u;D.body.append(i);i.select();try{ok=D.execCommand('copy')}catch(q){}i.remove()}if(ok){b.textContent='Скопійовано, кидай другу';setTimeout(()=>{b.textContent='Кинути посилання'},2600)}else ark('lobi','Посилання',[Object.assign(el('input'),{value:u,readOnly:true,onclick(){this.select()}}),btn('Готово',lobi,'g')])}
 function lobi(){const d=dr;if(!d||!d.kim)return;const me=d.ya,he=d.vin,ae=D.activeElement,edit=ae&&ae.dataset&&ae.dataset.n;

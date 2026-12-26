@@ -43,7 +43,7 @@ class Kimnata{
  // пішов сам
  pishov(s){const q=this.m[s],c=q.conn;if(this.ph==='play')this.kinets(this.m[1-s]?1-s:-1,1);this.stopCount();this.m[s]=null;this.rah=[0,0];if(c)try{c.close()}catch(e){}const o=this.m[1-s];if(o)o.got=false;this.lobby()}
  // --- бій. ph: lobby, count (відлік), play. У play ще бувають pz (хтось випав, стоїмо) і cd (відлік після паузи)
- mozhe(){if(this.ph!=='lobby'||!this.m.every(q=>q&&q.conn&&q.got))return;this.ph='count';this.seed=this.rand()%2000000000+1;this.d=new K.Duel(this.seed);this.pz=null;this.reset();this.all({t:'go',seed:this.seed,e:this.ep,k:0,in:VIDLIK});
+ mozhe(){if(this.ph!=='lobby'||!this.m.every(q=>q&&q.conn&&q.got))return;this.ph='count';const M=K.MISTSIA.length;this.seed=(this.rand()%400000000+1)*M+(this.kolo=(this.kolo===undefined?0:this.kolo+1))%M;this.d=new K.Duel(this.seed);this.pz=null;this.reset();this.all({t:'go',seed:this.seed,e:this.ep,k:0,in:VIDLIK});
   this.stop=this.after(()=>{this.ph='play';this.run();this.stop=this.every(()=>this.tick(),1000/K.TPS)},VIDLIK)}
  stopCount(){if(this.ph!=='count')return;this.stop&&this.stop();this.stop=null;this.d=null;this.ph='lobby';this.ep++;for(const q of this.m)if(q)q.got=false}
  // нова доба: рухи з попередньої більше не рахуються

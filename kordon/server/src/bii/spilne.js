@@ -1,6 +1,6 @@
 // Спільне для сервера й сторінки: бій на двох сталим кроком, знімок бою, черга пальця. Без мережі й без малювання.
 (function(G){'use strict';const K=G.KP,W=K.BW;
-const TPS=30,DT=1/TPS,H=76,MEZHA=180*TPS,LIUDY=130;
+const TPS=30,DT=1/TPS,H=76,MEZHA=180*TPS,LIUDY=130,MISTSIA=['zyma','osin','lid','speka'];
 // --- палець: одне число. 0 відпущений, інакше 1 + x·50 + y·50·2048
 const pal=(on,x,y)=>on?1+Math.max(0,Math.min(2000,Math.round(x*50)))+2048*Math.max(0,Math.min(H*50,Math.round(y*50))):0;
 const okPal=v=>Number.isInteger(v)&&v>=0&&v<=1+2000+2048*H*50&&(v===0||(v-1)%2048<=2000);
@@ -24,17 +24,20 @@ function hash(b){let h=2166136261;const u=new Uint32Array(b.f.buffer,b.f.byteOff
 
 class Duel{
  constructor(seed){this.seed=seed;this.k=0;let r=(Math.imul(seed^0x5bd1e995,48271)>>>0)%2147483646+1;const R=()=>(r=r*16807%2147483647,(r-1)/2147483646);for(let i=0;i<4;i++)R();
-  // три хатки: дві дзеркальні й однакові, третя нічия посередині
-  const kd=K.CR.slice();for(let i=2;i>0;i--){const j=R()*(i+1)|0;[kd[i],kd[j]]=[kd[j],kd[i]]}const x=7.5+R()*3.5,d=H*(.13+R()*.035),q=R()<.5?1:-1,mk=(x,y,k)=>({x,y,k,o:-1,up:0,g:0});
-  const X=q>0?x:W-x,b=this.b=new K.Bii({H,seed:r%1000003+1,n:[LIUDY,LIUDY],own:[],own2:[],sela:[mk(X,H/2+d,kd[0]),mk(W/2,H/2,kd[1]),mk(W-X,H/2-d,kd[0])]});
+  // місцевість каже сам номер бою; хатки дзеркальні, середня нічия
+  const mis=this.mis=MISTSIA[seed%MISTSIA.length],kd=K.CR.slice();for(let i=2;i>0;i--){const j=R()*(i+1)|0;[kd[i],kd[j]]=[kd[j],kd[i]]}const x=7.5+R()*3.5,d=H*(.13+R()*.035),q=R()<.5?1:-1,mk=(x,y,k)=>({x,y,k,o:-1,up:0,g:0}),X=q>0?x:W-x;
+  const b=this.b=new K.Bii({H,seed:r%1000003+1,mis,n:[LIUDY,LIUDY],own:[],own2:[],sela:[mk(X,H/2+d,kd[0]),mk(W-X,H/2-d,kd[0])]}),g=b.geo||{},S=b.sela;
+  if(g.hai){const a=g.hai[0].y>g.hai[1].y?0:1;S.forEach((v,i)=>{const h=g.hai[i?1-a:a];v.x=h.x;v.y=h.y})}
+  // на річці нічиї хатки стоять при обох бродах, деінде одна посередині
+  for(const x of g.brid?g.brid.map(p=>p.x):[W/2])S.push({...S[0],x,y:H/2,k:kd[1],o:-1});
   // замки посередині клітинки, щоб мури лежали дзеркально
   Object.assign(b.z[0],{x:W/2+.5,y:H-7.5});Object.assign(b.z[1],{x:W/2-.5,y:7.5});
-  b.gen.cap=1e9;b.sela[1].o=-1;b.sela[0].g=b.sela[2].g=K.BT.every*.6;b.live=true;b.ev.length=0}
+  b.gen.cap=1e9;S.forEach((v,i)=>{v.o=i<2?i:-1;v.g=K.BT.every*.6});b.live=true;b.ev.length=0}
  // один крок: два пальці
  step(a,c){const b=this.b;for(const s of[0,1]){const v=s?c:a,q=b.inp[s];if(v){if(!q.on)q.nw=1;q.on=true;q.x=px(v);q.y=py(v)}else q.on=false}
   b.step(DT);this.k++;if(!b.over&&this.k%3===0)b.necks();
   if(!b.over&&this.k>=MEZHA){let l=0;for(let i=0;i<b.f.length;i++)l+=b.f[i];const n=Math.ceil(b.z[0].n)-Math.ceil(b.z[1].n);b.over=(n||l)>=0?1:-1;b.ev.push({k:b.over>0?'win':'lose',chas:1})}
-  const e=b.ev;b.ev=[];return e}
+  if(b.dom)for(const p of b.dom)if(p.uid===undefined)p.uid=b.uid=(b.uid|0)+1;const e=b.ev;b.ev=[];return e}
  get over(){return this.b.over}
  copy(o){copy(this.b,o.b);this.k=o.k;return this}
  clone(){return new Duel(this.seed).copy(this)}
@@ -47,5 +50,5 @@ class Cherha{constructor(){this.a=[];this.v=0;this.n=-1;this.top=-1}
  push(n,v){if(n<=this.top)return false;this.top=n;this.a.push([n,v]);return true}
  take(T){const a=this.a;if(!a.length||a[0][0]>T)return this.v;let skip=0;while(skip<2&&a.length>1&&a[1][0]<=T&&!a[0][1]===!this.v&&!a[0][1]===!a[1][1]){a.shift();skip++}const s=a.shift();this.n=s[0];return this.v=s[1]}
  clone(){const c=new Cherha;c.a=this.a.slice();c.v=this.v;c.n=this.n;c.top=this.top;return c}}
-Object.assign(K,{TPS,DT,H,MEZHA,LIUDY,pal,okPal,px,py,daleko,Duel,Cherha,hash,PROT:1});
+Object.assign(K,{TPS,DT,H,MEZHA,LIUDY,MISTSIA,pal,okPal,px,py,daleko,Duel,Cherha,hash,PROT:1});
 })(typeof globalThis!=='undefined'?globalThis:window);
