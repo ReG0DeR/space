@@ -229,7 +229,7 @@ const nikHtml=(rezh,o={})=>{const c=KS.NIK,pole='<div class="r"><input autocompl
  return'<h1>'+(rezh==='persh'?'Перемога! Як тебе звати?':'Як тебе звати?')+'</h1><p>Так підпишуть твоє місто на мапі</p>'+pole+'<div class="e t" role="status">Змінити потім: '+c+' соняхів</div><nav><button type="submit">Готово</button></nav>'};
 function nik(f,persh){const D0=G.document;if(!D0||!D0.body||!D0.head)return f&&f();if(nikE)return;if(!nik.css){nik.css=1;const c=D0.createElement('style');c.textContent=NKCSS;D0.head.appendChild(c)}
  const o=D0.createElement('div'),N=G.Nik,t0=Date.now();let rezh=persh?'persh':!N.svij?'vilno':N.chekaty?'rano':'zmina',v='';o.className='nk';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');nikE=o;
- const geth=()=>{o.remove();nikE=null;if(persh)N.prystav();brudno()},q=s=>o.querySelector(s);
+ const geth=()=>{o.remove();nikE=null;if(persh)N.prystav();brudno();if(G.Mapa&&G.Mapa.wake)G.Mapa.wake()},q=s=>o.querySelector(s);
  const kazhe=(s,ok)=>{const e=q('.e');e.className=ok?'e t':'e';e.textContent=s};
  const dali=()=>{call('wake');if(rezh==='pyt'){if(N.zle(v)||KS.n<KS.NIK)return geth();if(KS.spys('nik')){N.zmina(v);nikW='';geth();call('win')}return}
   const i=q('input');v=N.chyst(i.value).replace(/’|ʼ/g,"'");if(rezh==='zmina'&&v===N.v)return geth();if(v!==N.v||rezh==='zmina'){const z=N.zle(i.value.trim().length>N.MAX?i.value:v);if(z){kazhe(NKZ[z]);call('btn');return}}
