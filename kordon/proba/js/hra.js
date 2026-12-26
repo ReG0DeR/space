@@ -19,7 +19,7 @@ function start(o){if(o!==undefined)J=o;const w=innerWidth,h=innerHeight,H=V.lenF
  S={t:0,bt:0,rate:1,snd:D.snd,lvl:l3,own:own.slice(),nozh:D.k<3,first,rv:0,hand:null,nk0:null,nk1:null,word:null,shake:0,vid:first?0:.6,stop:0,sr:sa('r'),st:sa('t')};
  S.ur=G.Uroky&&!(J&&J.bezUrokiv)?new G.Uroky(D.l|(D.k>=4?1:0),D.n,l=>{D.l=l;save()}):null;fit();B.live=!first;S.demo=first?0:-1;P.P={L:{u:[]},id:1001+5*(D.n%5),st:{}};P.Scr={at:'play'}}
 const sa=k=>{try{return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'+k))||0}catch(e){return 0}};
-let dq=0;function fit(){const w=innerWidth,h=innerHeight,m=Math.max(w,h)>1200?1.5:2;if(!dq)dq=Math.min(m,devicePixelRatio||1);V.size(w,h,dq,B.H)}
+let dq=0;function fit(){const w=innerWidth,h=innerHeight,m=Math.max(w,h)>1200?1.25:2;if(!dq)dq=Math.min(m,devicePixelRatio||1);V.size(w,h,dq,B.H)}
 
 // --- палець ---
 let pid=null;const at=e=>{const[x,y]=V.back(e.clientX,e.clientY);return[cl(x,0,W),cl(y,0,B.H)]};
@@ -70,7 +70,7 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
 
 let last=0,sl=0,fr=0,busy=0;function loop(t){requestAnimationFrame(loop);if(G.PAUZA){last=t;return}if(!V.due(t))return;const n=(t-last)/1000||.016;last=t;const a=performance.now();{const q=cl(n,.001,.045),run=k=>{if(k)step(k);V.frame(B,S,k)};G.Meniu?G.Meniu.tick(q,run):run(q)}call('tick');
  // ?m показує, скільки мілісекунд їсть кадр; ?x=6 удає вшестеро слабший процесор
- let ms=performance.now()-a;if(G.SLOW>1){const e=a+ms*G.SLOW;while(performance.now()<e);}busy=busy*.95+ms*.05;if(G.MET){const x=cv.getContext('2d');x.setTransform(V.V.d,0,0,V.V.d,0,0);x.fillStyle='#000';x.fillRect(4,4,150,20);x.fillStyle='#fff';x.font='13px monospace';x.textAlign='left';x.textBaseline='top';x.fillText(busy.toFixed(1)+'ms '+(1/(fr||.016)).toFixed(0)+'fps d'+V.V.d+' '+(G.ERR||''),8,8)}
+ let ms=performance.now()-a;if(G.SLOW>1){const e=a+ms*G.SLOW;while(performance.now()<e);}if(!G.Meniu||G.Meniu.at==="play")busy=busy*.95+ms*.05;else busy=0;if(G.MET){const x=cv.getContext('2d');x.setTransform(V.V.d,0,0,V.V.d,0,0);x.fillStyle='#000';x.fillRect(4,4,150,20);x.fillStyle='#fff';x.font='13px monospace';x.textAlign='left';x.textBaseline='top';x.fillText(busy.toFixed(1)+'ms '+(1/(fr||.016)).toFixed(0)+'fps d'+V.V.d+' '+(G.ERR||''),8,8)}
  fr=fr*.95+n*.05;if(n>(V.slow()?.045:.026)&&!(G.Meniu&&G.Meniu.at!=='play'))sl++;else sl=Math.max(0,sl-.7);if(busy>10&&!V.slow())V.slow(1);if(sl>50){sl=0;if(dq>1){dq=Math.max(1,dq-.5);V.size(innerWidth,innerHeight,dq,B.H)}else V.slow(1)}}
 G.boot=(c,img)=>{cv=c;load();V.init(c,img);start();for(const[k,f]of[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up]])c.addEventListener(k,f,{passive:false});
  addEventListener('resize',()=>{const w=innerWidth,h=innerHeight;if(B.live&&!B.over||Math.abs(V.lenFor(w,h)-B.H)<4)fit();else start()});document.addEventListener('visibilitychange',()=>{if(document.hidden){call('sleep');last=performance.now()}else call('wake',1)});document.addEventListener('contextmenu',e=>e.preventDefault());requestAnimationFrame(loop)};
