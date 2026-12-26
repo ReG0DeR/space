@@ -11,3 +11,12 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+# скринька на десять хвилин: код, яким гра переїжджає на інший пристрій
+[[durable_objects.bindings]]
+name = "SKRYNIA"
+class_name = "Skrynia"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Skrynia"]

@@ -1,0 +1,209 @@
+// Бій: поле, жива лінія, військо, котли. Жодного малювання: те саме рахує і сторінка, і перевірка в Node.
+// Поле f: +1 моя земля, -1 чужа, кордон там, де 0. Лінія рухається, бо по обидва боки стоїть військо і тисне.
+(function(G){
+'use strict';
+const W=40,clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot;
+const T={D:2.4,r:3.2,ten:.42,shR:10.5,shT:.6,shG:7,shtR:9,sht:.3,
+ dim:130,bik:.4,vat:6,tiah:5.5,vtr:6,           // в'язкість тіста й натяг
+ htr:2.6,ht0:.35,vt:55,vk:7,df:.9,ord:1.2,osh:.72,osp:1.5,zt:.15,zo:.03,zm:4,vtoma:0,dod:0,vol:.7, // як швидко набирає силу удар; втома далеко від дому; полонені вертаються
+ p0:.28,p1:1.05,h:.62,k:1.7,vm:6,       // тиск спокою, тиск удару, стійкість, хід лінії
+ share:.62,sig:4.4,run:18,              // яка частка війська стікається, як купчиться, як швидко біжить
+ n0:27,cap:64,gain:4,fast:.16,every:2.7,spear:1.6,horse:2.4, // військо: старт, межа, хто вибігає з узятої хатки, як часто людина виходить із замку й хатки
+ gar:6,garR:4.6,castle:8};
+// Сила це люди. Люди виходять із замку й хаток, які під твоїм кольором. Хатка видна тим, хто з неї виходить
+const CR=['zuby','koni','hata'],KD={zuby:2,koni:1,hata:0}; // хто виходить: списник, вершник, двоє простих
+
+// риса місцевості: зима рівна; озеро взимку (лід) розганяє лінію; осінь: річка, перейти лише бродами; спека: піски, лінія в'язне; туман: не видно, де в нього густо
+// вигин річки: хвиля з парабол, без синуса, щоб усюди рахувалась однаково
+const hvyl=x=>{let u=x*.0557;u-=Math.floor(u);return .9*(u<.5?16*u*(.5-u):-16*(u-.5)*(1-u))};
+const MIS={zyma:'Зима',lid:'Лід',osin:'Осінь',speka:'Спека',tuman:'Туман'};
+class Bii{
+ constructor(o={}){this.H=o.H||70;const N=this.N=W*this.H;let sid=this.seed=o.seed||1+(Math.random()*2e9|0);this.bl=[0,0];this.bk=[T.bik,T.bik];// скільки людей лишається на боках язика
+  this.R=()=>{sid=sid*16807%2147483647;return(sid-1)/2147483646};// випадок у кожного бою свій
+  
+  this.f=new Float32Array(N);this.g=new Float32Array(N);this.A=new Float32Array(N);this.B=new Float32Array(N);this.lab=new Int16Array(N);
+  this.t=0;this.ev=[];this.over=0;this.live=false;this.cs=[];this.L=null;this.neck=[null,null];this.hard=o.hard||0;this.easy=!!o.easy;
+  // замки: мій унизу (сторона 0), його вгорі (сторона 1)
+  this.z=[{x:W/2,y:this.H-T.castle,hp:1,n:o.n&&o.n[0]||T.dim,q:0},{x:W/2,y:T.castle,hp:1,n:o.n&&o.n[1]||T.dim,q:0}];
+  this.inp=[{on:false,x:0,y:0,p:0},{on:false,x:0,y:0,p:0}];this.foc=[null,null];
+  this.own=[(o.own||[]).slice(),(o.own2||[]).slice()];this.ot=[{},{}];this.sig=[T.sig,T.sig];this.op=o.op||[[-7,0],[7,0],[-7,5.4]];this.op2=o.op2||[[-7.4,-.4],[7.6,-.4],[-7.4,5]];this.rk=[null,null];this.shb=T.share;this.shots=[];this.guard=[0,0];this.lost=[0,0];this.lx=[-99,-99];
+  this.m=[[],[]];this.gt=[0,0];
+  // ватажок сусіда: видно, куди він їде, туди й ударить. Хто відріже його самого, лишить сусіда без голови
+  this.gen={x:W/2,y:T.castle+6,tx:W/2,ty:T.castle+6,cap:0,mad:0,go:0};
+  this.mis=MIS[o.mis]?o.mis:'zyma';this.mistse();
+  this.sela=o.sela||this.place(o);this.mid=this.H/2;
+  const a=(this.R()-.5)*3,b=this.R()*6;this.w0=x=>this.H/2+a*Math.sin(x/W*3.1+b)+.8*Math.sin(x/W*7+b*2);
+  for(let y=0;y<this.H;y++)for(let x=0;x<W;x++)this.f[y*W+x]=Math.tanh((y+.5-this.w0(x+.5))/1.2);
+  this.f0=this.f.slice();this.trace();
+  for(const s of[0,1]){const n=T.n0+(s?this.hard*2:0);for(let i=0;i<n;i++){const p=this.at(this.L,(i+.5)/n*this.L.len);this.m[s].push({x:p.x,y:p.y,px:p.x,py:p.y,u:0,run:0,id:i,t:0,c:s})}}
+  for(const v of this.sela){v.o=v.y>this.w0(v.x)?0:1;v.on=true;v.up=1;v.g=T.every*(.3+this.R()*.5)}this.step(0)}
+ // розклад щоразу інший: одне на лінії, одне трохи в мене, одне трохи в нього
+ place(o){const H=this.H,m=H/2,k=(o.kinds||CR).slice();for(let i=2;i>0;i--){const j=this.R()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}
+  const fl=this.R()<.5,d=H*(.12+this.R()*.035),xs=[7.5+this.R()*3,14+this.R()*12,29.5+this.R()*3],ys=[fl?d:-d,(this.R()-.5)*3,fl?-d:d];
+  const g=this.geo;if(g.brid)xs[1]=g.brid[this.R()<.5?0:1].x,ys[1]=0;if(g.hai){xs[0]=g.hai[0].x;ys[0]=g.hai[0].y-m;xs[2]=g.hai[1].x;ys[2]=g.hai[1].y-m;ys[1]=0;xs[1]=W/2}if(g.oz){ys[1]=0;xs[1]=W/2}
+  return xs.map((x,i)=>({x,y:m+ys[i],k:k[i],o:-1,up:0,g:0}))}
+ // місцевість: що робить земля з лінією. mob: у скільки разів швидше чи повільніше вона тут повзе. Завжди однаково для обох боків
+ mistse(){const H=this.H,m=H/2,mb=this.mob=new Float32Array(this.N).fill(1),g=this.geo={};if(this.mis==='osin'){// річка посередині, перейти можна лише бродами
+   const d=this.R()*3;g.y=m;g.w=2.1;g.brid=[{x:8.5+d,w:4.2},{x:W-8.5-d,w:4.2}]}
+  else if(this.mis==='speka'){const x=9+this.R()*5,d=6+this.R()*3;g.hai=[{x,y:m-d,r:6},{x:W-x,y:m+d,r:6}]}// гаї: у них лінія в'язне
+  else if(this.mis==='lid'){g.oz={x:W/2,y:m,a:13.5,b:9.5}}// замерзле озеро: лінія летить туди й назад
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x+.5,Y=y+.5;let k=1;if(g.brid){const d=Math.abs(Y-g.y-hvyl(X));if(d<g.w){k=.07;for(const b of g.brid)if(Math.abs(X-b.x)<b.w)k=1}}if(g.hai)for(const h of g.hai){const d=hyp(X-h.x,Y-h.y);if(d<h.r)k=Math.min(k,.32+.4*clamp((d-h.r+1.5)/1.5,0,1))}if(g.oz){const d=hyp((X-g.oz.x)/g.oz.a,(Y-g.oz.y)/g.oz.b);if(d<1)k=1+1.1*clamp((1-d)*4,0,1)}mb[y*W+x]=k}}
+ // --- поле ---
+ val(x,y){x=clamp(x-.5,0,W-1.001);y=clamp(y-.5,0,this.H-1.001);const i=x|0,j=y|0,a=x-i,b=y-j,q=j*W+i,f=this.f;return(f[q]*(1-a)+f[q+1]*a)*(1-b)+(f[q+W]*(1-a)+f[q+W+1]*a)*b}
+ grad(x,y){const e=.8,gx=this.val(x+e,y)-this.val(x-e,y),gy=this.val(x,y+e)-this.val(x,y-e),l=hyp(gx,gy)||1;return[gx/l,gy/l]}
+ // лінії рівня нуль: усі, впорядковані точками. Кордон той, що ділить обидва замки
+ trace(){const f=this.f,H=this.H,N=this.N,nb=this.nb||(this.nb=new Int32Array(N*4)),st=this.st||(this.st=new Int32Array(N*2)),s=this.sk=(this.sk||0)+1,E=[];
+  const add=(e,q)=>{if(st[e]!==s){st[e]=s;nb[e*2]=nb[e*2+1]=-1;E.push(e)}if(nb[e*2]<0)nb[e*2]=q;else nb[e*2+1]=q},seg=(a,b)=>{add(a,b);add(b,a)};
+  for(let y=0;y<H-1;y++)for(let x=0,i=y*W;x<W-1;x++,i++){const a=f[i]>0,b=f[i+1]>0,c=f[i+W+1]>0,d=f[i+W]>0;if(a===b&&b===c&&c===d)continue;
+   const t=i,r=N+i+1,o=i+W,l=N+i,n=(a!==b)+(b!==c)+(c!==d)+(d!==a);
+   if(n===2){const q=[];if(a!==b)q.push(t);if(b!==c)q.push(r);if(c!==d)q.push(o);if(d!==a)q.push(l);seg(q[0],q[1])}
+   else if((f[i]+f[i+1]+f[i+W]+f[i+W+1]>0)===a){seg(t,r);seg(o,l)}else{seg(t,l);seg(r,o)}}
+  const pt=e=>{if(e<N){const x=e%W,y=e/W|0,k=f[e]/(f[e]-f[e+1]);return[x+.5+k,y+.5]}e-=N;const x=e%W,y=e/W|0,k=f[e]/(f[e]-f[e+W]);return[x+.5,y+.5+k]};
+  const cs=[],go=(e,op)=>{const xs=[],ys=[];const e0=e;let p=-1;while(e>=0&&st[e]===s){st[e]=-s;const q=pt(e);xs.push(q[0]);ys.push(q[1]);const a=nb[e*2],b=nb[e*2+1],n=a!==p&&a>=0&&st[a]===s?a:b>=0&&st[b]===s?b:-1;p=e;e=n}
+   // клітинка кожного боку біля першої точки: чия земля поруч
+   const k=e0<N?[e0,e0+1]:[e0-N,e0-N+W];cs.push({x:xs,y:ys,op,a:f[k[0]]>0?k[0]:k[1],b:f[k[0]]>0?k[1]:k[0]})};
+  for(const e of E)if(st[e]===s&&nb[e*2+1]<0)go(e,true);for(const e of E)if(st[e]===s)go(e,false);
+  // відкриті кінці дотягуємо до краю поля
+  for(const c of cs){if(c.op){for(const j of[0,1]){const n=c.x.length,i=j?n-1:0,x=c.x[i],y=c.y[i];let X=x,Y=y;if(x<.6)X=0;else if(x>W-.6)X=W;else if(y<.6)Y=0;else if(y>H-.6)Y=H;if(X!==x||Y!==y){if(j){c.x.push(X);c.y.push(Y)}else{c.x.unshift(X);c.y.unshift(Y)}}}}
+   else{c.x.push(c.x[0]);c.y.push(c.y[0])}
+   // моя земля завжди праворуч по ходу: зліва направо, коли я внизу
+   const n=c.x.length,q=Math.min(n-2,n>>1);if(q>=0){const dx=c.x[q+1]-c.x[q],dy=c.y[q+1]-c.y[q],mx=(c.x[q]+c.x[q+1])/2,my=(c.y[q]+c.y[q+1])/2,g=this.grad(mx,my);if(-dy*g[0]+dx*g[1]<0){c.x.reverse();c.y.reverse()}}
+   const s=c.s=new Float32Array(n);for(let i=1;i<n;i++)s[i]=s[i-1]+hyp(c.x[i]-c.x[i-1],c.y[i]-c.y[i-1]);c.len=s[n-1]||.01}
+  this.cs=cs;if(!cs.length)return;if(cs.length===1){this.L=cs[0];return}
+  this.split()}
+ // земля відрізана від свого замку переходить тому, хто відрізав
+ split(){const f=this.f,H=this.H,N=this.N,lab=this.lab,cs=this.cs;lab.fill(0);let n=0;const size=[0],mine=[0],Q=this.q||(this.q=new Int32Array(N));
+  for(let i=0;i<N;i++){if(lab[i])continue;const m=f[i]>0;n++;let a=0,b=0;Q[b++]=i;lab[i]=n;while(a<b){const c=Q[a++],x=c%W;if(x>0&&!lab[c-1]&&f[c-1]>0===m){lab[c-1]=n;Q[b++]=c-1}if(x<W-1&&!lab[c+1]&&f[c+1]>0===m){lab[c+1]=n;Q[b++]=c+1}if(c>=W&&!lab[c-W]&&f[c-W]>0===m){lab[c-W]=n;Q[b++]=c-W}if(c<N-W&&!lab[c+W]&&f[c+W]>0===m){lab[c+W]=n;Q[b++]=c+W}}size[n]=b;mine[n]=m}
+  const ci=s=>(this.z[s].y|0)*W+(this.z[s].x|0),h=[lab[ci(0)],lab[ci(1)]];
+  if(f[ci(0)]<=0||f[ci(1)]>0){if(!this.L)this.L=cs.reduce((a,b)=>b.len>a.len?b:a);return}
+  let main=null;for(const c of cs)if(lab[c.a]===h[0]&&lab[c.b]===h[1]&&(!main||c.len>main.len))main=c;
+  if(main)this.L=main;else if(!this.L)this.L=cs[0];
+  const near=(b,L)=>{let q=1e9;for(let i=0;i<L.x.length;i++){const d=(L.x[i]-b.px)**2+(L.y[i]-b.py)**2;if(d<q)q=d}return q};
+  for(let c=1;c<=n;c++){if(c===h[0]||c===h[1])continue;const s=mine[c]?0:1,e=1-s,to=e?-1:1,rim=cs.filter(q=>q!==main&&(lab[q.a]===c||lab[q.b]===c));
+   if(size[c]>=9&&main&&this.live){this.rk[e]=null;const got=[];for(const b of this.m[s]){if(b.run)continue;const dm=near(b,main);for(const q of rim)if(near(b,q)<dm){got.push(b);break}}
+    // де саме перетиснуло
+    let bd=1e9,cx=0,cy=0;for(const q of rim)for(let i=0;i<q.x.length;i++)for(let j=0;j<main.x.length;j+=2){const d=(q.x[i]-main.x[j])**2+(q.y[i]-main.y[j])**2;if(d<bd){bd=d;cx=(q.x[i]+main.x[j])/2;cy=(q.y[i]+main.y[j])/2}}
+    this.m[s]=this.m[s].filter(b=>!got.includes(b));for(const b of got){b.c=e;b.run=1;b.wait=.18+hyp(b.x-cx,b.y-cy)*.045;b.flip=b.wait;(this.dom||(this.dom=[])).push(b)}
+    const gc=this.gen,vz=s===1&&!gc.cap&&lab[clamp(gc.y|0,0,H-1)*W+clamp(gc.x|0,0,W-1)]===c;if(vz)gc.cap=T.vtr;
+    const zz=this.z[s];if(got.length>=3||vz){// втрачені діра в лінії: замок одразу шле стільки ж своїх. Не стало кого слати, замок упав
+     const nn=got.length+(vz?T.vat:0);zz.n=Math.max(0,zz.n-nn);zz.hp=zz.n/T.dim;zz.q+=got.length;const vo=Math.min(Math.round(got.length*T.vol),zz.pol||0,Math.floor(zz.n));if(vo>0){zz.pol-=vo;zz.n-=vo;zz.hp=zz.n/T.dim;for(let i=0;i<vo;i++)(this.dom||(this.dom=[])).push({x:zz.x+(this.R()-.5)*3,y:zz.y,px:zz.x,py:zz.y,run:1,wait:.5+i*.05,c:e,kd:0,vo:1,id:i,t:0,u:0,nw:1});this.ev.push({k:'volia',s:e,n:vo})}this.z[e].pol=(this.z[e].pol||0)+got.length;zz.hit=1;this.lost[s]++;this.lx[s]=cx}
+    this.ev.push({k:'kotel',s,vz,gx:gc.x,gy:gc.y,hp:zz.n,n:got.length,size:size[c],x:cx,y:cy,rim:rim.map(q=>({x:q.x.slice(),y:q.y.slice(),op:q.op}))})}
+   for(let i=0;i<N;i++)if(lab[i]===c){f[i]=to*.96;const x=i%W;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=x+dx,j=i+dy*W+dx;if(X<0||X>=W||j<0||j>=N||lab[j]!==h[e])continue;let ok=true;for(const[u,v]of[[2,0],[-2,0],[0,2],[0,-2]]){const k=j+v*W+u;if(k>=0&&k<N&&X+u>=0&&X+u<W&&lab[k]===h[s])ok=false}if(ok&&f[j]*to<.9)f[j]=to*.9}}}
+  this.cs=main?[main]:cs}
+ at(L,u){const s=L.s,n=s.length;u=clamp(u,0,L.len);let a=0,b=n-1;while(b-a>1){const m=a+b>>1;if(s[m]<=u)a=m;else b=m}const k=(u-s[a])/((s[b]-s[a])||1);return{x:L.x[a]+(L.x[b]-L.x[a])*k,y:L.y[a]+(L.y[b]-L.y[a])*k}}
+ near(L,x,y,a=-1e9,b=1e9){let q=1e9,u=0;const X=L.x,Y=L.y,s=L.s;for(let i=0;i<X.length-1;i++){if(s[i+1]<a||s[i]>b)continue;const dx=X[i+1]-X[i],dy=Y[i+1]-Y[i],l=dx*dx+dy*dy||1e-6,k=clamp(((x-X[i])*dx+(y-Y[i])*dy)/l,0,1),d=(X[i]+dx*k-x)**2+(Y[i]+dy*k-y)**2;if(d<q){q=d;u=s[i]+(s[i+1]-s[i])*k}}return{u,d:Math.sqrt(q)}}
+
+ step(dt){const L=this.L,f=this.f,H=this.H,N=this.N;this.t+=dt;
+  // 1. куди тисне кожен: точка кордону найближча до пальця
+  for(const s of[0,1]){const q=this.inp[s];q.p+=((q.on?1:0)-q.p)*Math.min(1,dt*(s?9:16));let F=this.foc[s];
+   if(q.on){// новий дотик шукає найближче місце; далі тримаємось того самого берега, навіть коли палець уже перейшов чужий язик
+    if(!F||q.nw){const n=this.near(L,q.x,q.y);F=this.foc[s]={u:n.u,d:n.d,x:0,y:0,ht:T.ht0,pull:0,by:n.d<4.5};q.nw=0;const p=this.at(L,n.u);F.x=p.x;F.y=p.y;}
+    else{const c=this.near(L,F.x,F.y).u,n=this.near(L,q.x,q.y,c-7,c+7);if(n.d>12){const a=this.near(L,q.x,q.y);if(a.d<4){n.u=a.u;n.d=a.d}}F.u=n.u;F.d=n.d}
+    const p=this.at(L,F.u),sl=dt?hyp(p.x-F.x,p.y-F.y)/dt:0;
+    // удар набирає силу там, де палець тисне, і розсипається, коли він лише ковзає вздовж лінії
+    const gg=this.grad(p.x,p.y),al=dt?Math.abs(-(p.x-F.x)*gg[1]+(p.y-F.y)*gg[0])/dt:0;F.ht=clamp(F.ht+(al>7?-dt*3.2:dt*T.htr),.22,1);F.x=p.x;F.y=p.y;const l=hyp(q.x-p.x,q.y-p.y)||1,dx=(q.x-p.x)/l,dy=(q.y-p.y)/l,k=s?-1:1;
+    // тиснемо, лише коли між лінією й пальцем чужа земля
+    let v=1;for(const e of[.9,1.8])v=Math.min(v,this.val(p.x+dx*Math.min(e,l),p.y+dy*Math.min(e,l))*k);F.go=clamp((.25-v)/.6,0,1);const a=Math.min(l,2.2);F.ax=p.x+dx*a*F.go;F.ay=p.y+dy*a*F.go;
+    // потягнув палець до себе: лінія йде за ним, сусідові відкривається вм'ятина
+    const inn=this.val(q.x,q.y)*k>.6&&F.go<.05&&F.by;F.hd=F.d<5&&F.go<.3&&this.val(q.x,q.y)*k>-.2?(F.hd||0)+dt:Math.max(0,(F.hd||0)-dt);F.df=F.hd>0&&F.go<.3?T.df*clamp(2.2-F.hd,0,1)*(1-F.pull):0;// палець на своїй землі: тут стоїмо насмерть
+    F.pull+=((inn?clamp((l-3)/2,0,1):0)-F.pull)*Math.min(1,dt*8)}
+   else if(F){if(q.p<.05)this.foc[s]=null;else{const n=this.near(L,F.x,F.y);F.u=n.u;F.go=0;F.df=0;F.pull=0}}}
+  this.nakaz(dt);
+  // 2. військо стоїть уздовж лінії й стікається до пальця, як намистини по нитці
+  this.A.fill(0);this.B.fill(0);
+  for(const s of[0,1]){const M=this.m[s],F=this.foc[s],q=this.inp[s],G2=s?this.B:this.A,cut=this.rk[s];
+   for(const b of M){b.t+=dt;if(b.run){if(b.wait>0){b.wait-=dt;continue}const n=this.near(L,b.x,b.y),p=this.at(L,n.u);const d=hyp(p.x-b.x,p.y-b.y),st=T.run*(b.kd===1?1.9:1.15)*dt;if(d<=st+.4){b.run=0;b.px=p.x;b.py=p.y;b.u=n.u}else{b.x+=(p.x-b.x)/d*st;b.y+=(p.y-b.y)/d*st;b.px=b.x;b.py=b.y}continue}b.u=this.near(L,b.px,b.py).u}
+   // піші стоять по всій лінії й частиною стікаються до пальця; вершники всі мчать до пальця
+   for(const kd of[0,1]){const on=M.filter(b=>!b.run&&(b.kd===1)===(kd===1));if(!on.length)continue;on.sort((a,b)=>a.u-b.u);const n=on.length,sp=T.run*(kd?T.horse:1)*(cut?T.osp:1);
+    const K=64,c=this.cum||(this.cum=new Float32Array(65)),sh=cut?(kd?.94:T.osh):F?(kd?.94:s?this.shb:T.share)*q.p*(1-.6*(F.pull||0)):0,sg=cut?3.4:this.sig[s];let S=0;const w=this.wt||(this.wt=new Float32Array(64));const gd=this.guard[s],gk=gd&&this.neck[s];let g1=0,g2=0;if(gk){g1=this.near(L,gk.ax,gk.ay).u;g2=this.near(L,gk.bx,gk.by).u}
+    for(let i=0;i<K;i++){const u=(i+.5)/K*L.len;w[i]=cut?Math.exp(-.5*((u-cut.a)/sg)**2)+Math.exp(-.5*((u-cut.b)/sg)**2):F?Math.exp(-.5*((u-F.u)/sg)**2):0;S+=w[i]}
+    // решта тримає лінію завширшки з поле: боки довгого язика лишаються майже порожні
+    const bs=this.bsw||(this.bsw=new Float32Array(64));let Q=0;{let a=this.at(L,0);for(let i=0;i<K;i++){const b=this.at(L,(i+1)/K*L.len),l=hyp(b.x-a.x,b.y-a.y)||1;bs[i]=this.bk[s]+(1-this.bk[s])*Math.abs(b.x-a.x)/l;Q+=bs[i];a=b}}
+    c[0]=0;for(let i=0;i<K;i++)c[i+1]=c[i]+(1-sh)*bs[i]/Q+(S?sh*w[i]/S:0);
+    // навчений сусід лишає сторожу біля шийки
+    if(gk){let Z=0;const w2=this.wg||(this.wg=new Float32Array(64));for(let i=0;i<K;i++){const u=(i+.5)/K*L.len;w2[i]=Math.exp(-.5*((u-g1)/3)**2)+Math.exp(-.5*((u-g2)/3)**2);Z+=w2[i]}let a=0,p=0;for(let i=0;i<K;i++){const o=c[i+1];a+=(o-p)*(1-gd)+gd*w2[i]/Z;p=o;c[i+1]=a}}
+    let j=0;const nf=1/3.2;
+    for(let i=0;i<n;i++){const b=on[i],t=(i+.5)/n*c[K];while(j<K-1&&c[j+1]<t)j++;const u=(j+(t-c[j])/((c[j+1]-c[j])||1))/K*L.len;
+     const d=clamp(u-b.u,-sp*dt,sp*dt);b.v=dt?d/dt:0;b.u+=d;const p=this.at(L,b.u);b.px=b.x=p.x;b.py=b.y=p.y;
+     const X=p.x-.5,Y=p.y-.5,ww=(1-T.vtoma*clamp((s?p.y-H*.5:H*.5-p.y)/(H*.36),0,1))*nf*1.35*(b.kd===2?T.spear:1),x0=Math.max(0,Math.ceil(X-3.6)),x1=Math.min(W-1,Math.floor(X+3.6)),y0=Math.max(0,Math.ceil(Y-3.6)),y1=Math.min(H-1,Math.floor(Y+3.6));
+     for(let y=y0;y<=y1;y++){const e=(y-Y)*(y-Y);for(let x=x0;x<=x1;x++){const r=e+(x-X)*(x-X);if(r<13)G2[y*W+x]+=ww*(1-r/13)*(1-r/13)}}}}}
+  // ватажок: їде по своїй землі
+  {const g=this.gen;if(g.cap>0){g.cap-=dt;if(g.cap<=0){g.cap=0;g.x=this.z[1].x;g.y=this.z[1].y+2;g.nw=1}}else{const d=hyp(g.tx-g.x,g.ty-g.y),v=Math.min(d,(g.mad?21:17)*dt);if(d>.05){g.x+=(g.tx-g.x)/d*v;g.y+=(g.ty-g.y)/d*v}g.far=d;
+    const q=this.val(g.x,g.y);if(q>-.75){const e=this.grad(g.x,g.y),k=Math.min(1,dt*16)*(q+.9)*1.6;g.x=clamp(g.x-e[0]*k,1,W-1);g.y=clamp(g.y-e[1]*k,1,H-1)}}}
+  // 3. лінія повзе туди, де сильніше
+  if(dt)this.flow(dt);
+  // 4. звідки люди: із замку і з кожної хатки під твоїм кольором, по одному, на очах
+  const live=this.live&&!this.over;
+  for(const v of this.sela){const q=this.val(v.x,v.y),o=q>.35?0:q<-.35?1:v.o;if(o!==v.o){v.o=o;v.g=T.every;this.ev.push({k:'selo',v,s:o});const n=v.k==='hata'?T.gain+2:T.gain;for(let i=0;i<n;i++)this.born(o,v.x+(this.R()-.5),v.y+.8,.12+i*.16,KD[v.k],v)}
+   if(live){v.g-=dt;if(v.g<=0){v.g=T.every;this.out(v.o,v.x,v.y+.8,v.k,v)}}}
+  if(live)for(const s of[0,1]){const z=this.z[s];this.gt[s]+=dt;if(z.q>0&&this.gt[s]>=T.fast){this.gt[s]=0;z.q--;this.born(s,z.x+(this.R()-.5)*2,z.y+(s?2:-2),0,0,z)}
+   // хатки, що вже живуть при моєму замку
+   this.own[s].forEach((k,i)=>{const t=this.ot[s];t[k]=(t[k]===undefined?1.2+i*.8:t[k])-dt;if(t[k]<=0){t[k]=T.every*1.5;this.out(s,z.x+(s?this.op2:this.op)[i][0],z.y+(s?this.op2:this.op)[i][1],k,null)}})}
+  // полонені біжать жити до мого замку
+  if(this.dom){for(const b of this.dom){const z=this.z[b.c],d=hyp(z.x-b.x,z.y-b.y),st=T.run*1.5*dt;if(b.wait>0)b.wait-=dt;else if(d<2.5){b.end=1;z.n++;this.ev.push({k:'dim',s:b.c})}else{b.x+=(z.x-b.x)/d*st;b.y+=(z.y-b.y)/d*st;b.px=b.x;b.py=b.y}}this.dom=this.dom.filter(b=>!b.end)}
+  // замок відстрілюється: хто стоїть у колі, той падає по одному. Зате кожен під мурами б'є в число сусіда
+  if(live){for(const s of[0,1]){const z=this.z[s],e=1-s,M=this.m[e];let c=0,bb=null,bd=1e9;for(const b of M){if(b.run)continue;const d=hyp(b.px-z.x,b.py-z.y);if(d<T.shtR)c++;if(d<T.shR&&!b.cil){const k=d+(b.id%7)*.6;if(k<bd){bd=k;bb=b}}}
+    z.c=c;z.sg=c>2;if(c>2)z.n=Math.max(0,z.n-dt*T.sht*c*(z.n<40?2:1)*(s&&this.easy?1.4:1));z.hp=Math.min(1,z.n/T.dim);
+    // спершу поодинокі стріли, далі густіше: є час схаменутись
+    z.zl=clamp((z.zl||0)+(bb?dt/T.shG:-dt/3),0,1);z.st=(z.st||0)-dt;if(bb&&z.st<=0){z.st=1.25+(T.shT-1.25)*z.zl;bb.cil=1;this.shots.push({s,b:bb,x:z.x+(this.R()-.5)*4,y:z.y-1,t:0})}}
+   for(const o of this.shots){o.t+=dt;if(o.t>=.34&&!o.end){o.end=1;const e=1-o.s,i=this.m[e].indexOf(o.b);if(i>=0)this.vpav(e,o.b)}}if(this.shots.length)this.shots=this.shots.filter(o=>!o.end)}
+  // січа: б'єш туди, де він стоїть густо, губиш своїх; де рідко, проходиш задарма
+  if(live&&T.zt)for(const s of[0,1]){const F=this.foc[s],q=this.inp[s];if(!F||q.p<.5||F.go*F.ht<.35||this.rk[s])continue;const near=M=>{let c=0,k=null;for(const b of M){if(b.run)continue;const d=(b.px-F.x)**2+(b.py-F.y)**2;if(d<22){c++;if(!k||this.R()<1/c)k=b}}return[c,k]},a=near(this.m[s]),d=near(this.m[1-s]);
+   this.bl[s]+=dt*T.zt*Math.max(0,d[0]-T.zm);this.bl[1-s]+=dt*T.zo*Math.max(0,a[0]-T.zm)*(d[0]>T.zm?1:0);for(const[e,k]of[[s,a[1]],[1-s,d[1]]])if(this.bl[e]>=1){this.bl[e]--;if(k)this.vpav(e,k)}}
+  // затягнулось: люди перебігають туди, де землі більше. Відтиснутого це добиває, рівним каже: тисни
+  if(live&&T.vt){this.lt=(this.lt||0)-dt;if(this.lt<=0){this.lt=.5;let l=0;for(let i=0;i<N;i+=3)if(f[i]>0)l+=3;this.zem=l/N}
+   if(this.t>T.vt){const l=this.zem-.5,s=l>0?1:0,z=this.z[s];this.vb=(this.vb||0)+dt*Math.max(0,Math.abs(l)-.02)*T.vk*(1+(this.t-T.vt)/20);if(this.vb>=1){this.vb--;if(z.n>0){z.n--;z.hp=Math.min(1,z.n/T.dim);(this.dom||(this.dom=[])).push({x:z.x+(this.R()-.5)*3,y:z.y,px:z.x,py:z.y,run:1,wait:0,c:1-s,kd:0,vt:1,id:this.t*10|0,t:0,u:0,nw:1});this.ev.push({k:'vtik',s})}}}}
+  if(dt)this.trace();
+  if(!this.over&&this.live)for(const s of[0,1])if(this.z[s].n<=0&&!this.over){this.over=s?1:-1;this.ev.push({k:s?'win':'lose'})}
+ }
+ // один упав: на його місце виходить інший із замку
+ vpav(e,b){const i=this.m[e].indexOf(b);if(i<0)return;this.m[e].splice(i,1);const z=this.z[e];if(z.n>0){z.n=Math.max(0,z.n-1);z.q++}this.ev.push({k:'vbyto',s:e,x:b.px,y:b.py,kd:b.kd})}
+ out(s,x,y,k,v){if(this.m[s].length>=T.cap){// на лінії тісно: іде жити в замок
+   if(T.dod)for(let i=0;i<(k==='hata'?2:1);i++)(this.dom||(this.dom=[])).push({x:x+i*.8,y,px:x,py:y,run:1,wait:i*.18,c:s,kd:KD[k],id:i+(this.t*10|0),t:0,u:0,nw:1,from:v});return}this.born(s,x,y,0,KD[k],v);if(k==='hata')this.born(s,x+.8,y,.18,0,v)}
+ born(s,x,y,w,kd=0,v=null){this.m[s].push({from:v,kd,x,y,px:x,py:y,u:0,run:1,wait:w,id:this.m[s].length+(this.t*10|0),t:0,c:s,nw:1})}
+ // провів пальцем упоперек шийки, хай і одним помахом: це наказ. Люди біжать на обидва береги й доріжуть самі
+ nakaz(dt){const L=this.L;for(const s of[0,1]){const q=this.inp[s],k=this.neck[1-s];
+   if(q.on){if(!q.was){q.sx=q.x;q.sy=q.y;q.cut=0}
+     if(k&&!this.rk[s]&&!q.cut&&k.d<9.5&&k.n>2){const l=k.d||1,ux=(k.bx-k.ax)/l,uy=(k.by-k.ay)/l,al=(x,y)=>(x-k.ax)*ux+(y-k.ay)*uy,of=(x,y)=>Math.abs((y-k.ay)*ux-(x-k.ax)*uy),a=al(q.sx,q.sy),b=al(q.x,q.y);
+       if(Math.min(hyp(q.sx-k.ax,q.sy-k.ay),hyp(q.sx-k.bx,q.sy-k.by))<6&&of(q.sx,q.sy)<4.5&&of(q.x,q.y)<4.5&&Math.abs(b-a)>l*.6&&Math.max(a,b)>l*.6&&Math.min(a,b)<l*.4){q.cut=1;this.rk[s]={ax:k.ax,ay:k.ay,bx:k.bx,by:k.by,t:0,f:T.ord,ea:k.ax<.1||k.ax>W-.1,eb:k.bx<.1||k.bx>W-.1}}}}
+   q.was=q.on;
+   const o=this.rk[s];if(o){o.t+=dt;const st=(x,y)=>{const n=this.near(L,x,y),p=this.at(L,n.u);return[p.x,p.y,n.u]};
+     if(!o.ea){const p=st(o.ax,o.ay);o.ax=p[0];o.ay=p[1];o.a=p[2]}if(!o.eb){const p=st(o.bx,o.by);o.bx=p[0];o.by=p[1];o.b=p[2]}if(o.ea){o.ay=o.by;o.a=o.b}if(o.eb){o.by=o.ay;o.b=o.a}
+     const d=hyp(o.ax-o.bx,o.ay-o.by);o.f=T.ord+clamp((4.4-d)/1.8,0,1)*1.4;if(o.t>2.6||d>12)this.rk[s]=null}}}
+ flow(dt){const mb=this.mob,f=this.f,g=this.g,H=this.H,N=this.N,A=this.A,B=this.B,q0=this.foc[0],q1=this.foc[1],p0=this.inp[0].p,p1=this.inp[1].p,z=this.z,c0=this.rk[0],c1=this.rk[1];
+  // розріз наказано: тиснуть обидва береги шийки
+  const bank=(k,X,Y)=>Math.max(Math.exp(-((X-k.ax)**2+(Y-k.ay)**2)/14),Math.exp(-((X-k.bx)**2+(Y-k.by)**2)/14))*k.f;
+  const gz=T.gar*clamp(1-(this.t-60)/60,.25,1),rr=2*4.6*4.6,gr=2*T.garR*T.garR;
+  // береги майже зійшлись: клац, далі само
+  const sn=(k,q)=>k&&q&&k.d<4.2&&Math.min(hyp(q.x-k.ax,q.y-k.ay),hyp(q.x-k.bx,q.y-k.by))<4.5?1+1.6*clamp((4.2-k.d)/1.8,0,1):1,n0=sn(this.neck[1],q0),n1=sn(this.neck[0],q1),pu0=q0&&p0>.02?q0.pull*p0:0;
+  for(let y=0;y<H;y++){const u=y?-W:0,d=y<H-1?W:0;for(let x=0,i=y*W;x<W;x++,i++){const c=f[i],l=f[x?i-1:i],r=f[x<W-1?i+1:i],a=f[i+u],b=f[i+d];
+    if(c>.995&&l>.995&&r>.995&&a>.995&&b>.995){g[i]=1;continue}if(c<-.995&&l<-.995&&r<-.995&&a<-.995&&b<-.995){g[i]=-1;continue}
+    const lap=l+r+a+b-4*c,gx=(r-l)*.5,gy=(b-a)*.5,g2=gx*gx+gy*gy;let v=T.D*lap+T.r*c*(1-c*c);
+    if(g2>.002){// забираємо зайвий натяг, щоб язики не втягувались самі
+     const lu=f[i+u-(x?1:0)],ru=f[i+u+(x<W-1?1:0)],ld=f[i+d-(x?1:0)],rd=f[i+d+(x<W-1?1:0)],xy=(rd-ld-ru+lu)*.25,k=((r+l-2*c)*gy*gy-2*gx*gy*xy+(a+b-2*c)*gx*gx)/(g2+.004);v-=(T.D-T.ten)*k}
+    const e=1-c*c;if(e>.01){const X=x+.5,Y=y+.5;let ka=0,kb=0;
+     if(q0&&p0>.02)ka=Math.max(q0.go*q0.ht*n0,q0.df||0)*p0*Math.exp(-((X-q0.ax)**2+(Y-q0.ay)**2)/rr);if(q1&&p1>.02)kb=Math.max(q1.go*q1.ht*n1,q1.df||0)*p1*Math.exp(-((X-q1.ax)**2+(Y-q1.ay)**2)/rr);
+     if(c0)ka=Math.max(ka,bank(c0,X,Y));if(c1)kb=Math.max(kb,bank(c1,X,Y));
+     const ga=gz*Math.exp(-((X-z[0].x)**2+(Y-z[0].y)**2)/gr),gb=gz*Math.exp(-((X-z[1].x)**2+(Y-z[1].y)**2)/gr);
+     let va=A[i]*(T.p0+T.p1*ka)-T.h*(B[i]+gb),vb=B[i]*(T.p0+T.p1*kb)-T.h*(A[i]+ga);va=va>0?va:0;vb=vb>0?vb:0;
+     const mx=T.vm+clamp((Math.max(va,vb)-3)*.8,0,3.5);let F=clamp(T.k*(va-vb),-mx,mx)*mb[i];if(pu0>.01)F-=T.tiah*pu0*Math.exp(-((X-q0.x)**2+(Y-q0.y)**2)/rr);v+=F*e*.83}
+    let n=c+v*dt;n=n>1?1:n<-1?-1:n;
+g[i]=n}}
+  this.f=g;this.g=f;
+  // мури стоять, поки ціле коло: замок не можна просто накрити
+  if(!this.over)for(const s of[0,1]){const z=this.z[s],k=s?-1:1;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const i=((z.y|0)+dy)*W+(z.x|0)+dx;if(i>=0&&i<N&&this.f[i]*k<.9)this.f[i]=.9*k}}}
+
+
+ // шийка: найвужче місце чужого язика, де його можна перетиснути. s: чий язик
+ necks(){const L=this.L,n=Math.min(110,Math.ceil(L.len/1.1)),P=[];for(let i=0;i<=n;i++){const p=this.at(L,L.len*i/n);p.s=L.len*i/n;P.push(p)}
+  const ar=new Float32Array(n+1);for(let i=1;i<=n;i++)ar[i]=ar[i-1]+(P[i-1].x*P[i].y-P[i].x*P[i-1].y)*.5;
+  const best=[null,null],try1=(a,b,i,j,area,arc)=>{const d=hyp(a.x-b.x,a.y-b.y);if(d>10||d<.8||arc<13)return;const s=area>0?1:0,q=Math.abs(area);if(q<18)return;
+    for(const k of[.25,.5,.75])if(this.val(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k)*(s?-1:1)<.0)return;
+    const sc=q/(d+2.2)/(d+2.2);if(!best[s]||sc>best[s].sc)best[s]={s,ax:a.x,ay:a.y,bx:b.x,by:b.y,d,area:q,sc,u0:P[i].s,u1:P[j].s}};
+  for(let i=0;i<=n;i++){for(let j=i+8;j<=n;j++){const a=P[i],b=P[j];if(Math.abs(a.x-b.x)>10||Math.abs(a.y-b.y)>10)continue;try1(a,b,i,j,-(ar[j]-ar[i]+(b.x*a.y-a.x*b.y)*.5),P[j].s-P[i].s)}}
+  // язик попід самим краєм поля: шийка між лінією і краєм
+  if(L.op)for(let i=6;i<=n-6;i++){const a=P[i];if(P[0].x<.1&&a.x<7){const b={x:0,y:a.y};try1(b,a,0,i,-(ar[i]+(a.x*b.y-b.x*a.y)*.5+(b.x*P[0].y-P[0].x*b.y)*.5),P[i].s+3)}if(P[n].x>W-.1&&a.x>W-7){const b={x:W,y:a.y};try1(a,b,i,n,-(ar[n]-ar[i]+(P[n].x*b.y-b.x*P[n].y)*.5+(b.x*a.y-a.x*b.y)*.5),L.len-P[i].s+3)}}
+  for(const s of[0,1]){const k=best[s];if(k)k.n=this.m[s].filter(b=>!b.run&&b.u>k.u0&&b.u<k.u1).length}
+  return this.neck=best}
+}
+G.MIS=MIS;G.HVYL=hvyl;G.Bii=Bii;G.BT=T;G.BW=W;G.CR=CR})(typeof globalThis!=='undefined'?globalThis:window);
