@@ -420,7 +420,7 @@ function kadr(dt){const al=dr.tick(),b=o.b,v=V();S.t+=dt;S.shake=Math.max(0,S.sh
  v.frame(b,S,dt);hud()}
 // --- палець ---
 const at=e=>{const[x,y]=V().back(e.clientX,e.clientY);return[cl(x,0,W),cl(y,0,H)]};
-const Pal={down(e){call('wake');if(pid!==null||!dr.boi||S.kin||dr.ph!=='bii'&&dr.ph!=='vidlik')return true;pid=e.pointerId;const p=at(e),I=o.b.inp[0];I.x=p[0];I.y=p[1];S.tap=1;dr.boi.down(o.X(p[0]),o.Y(p[1]));for(const v of o.b.sela)if(hyp(v.x-p[0],v.y-p[1])<3){v.k0=1;ins('kl',60,.25)}return true},
+const Pal={down(e){call('wake');if(pid!==null||!dr.boi||S.kin||dr.ph!=='bii'&&dr.ph!=='vidlik')return true;pid=e.pointerId;try{e.target.setPointerCapture(pid)}catch(q){}const p=at(e),I=o.b.inp[0];I.x=p[0];I.y=p[1];S.tap=1;dr.boi.down(o.X(p[0]),o.Y(p[1]));for(const v of o.b.sela)if(hyp(v.x-p[0],v.y-p[1])<3){v.k0=1;ins('kl',60,.25)}return true},
  move(e){if(e.pointerId!==pid||!dr.boi)return true;const p=at(e),I=o.b.inp[0];I.x=p[0];I.y=p[1];dr.boi.move(o.X(p[0]),o.Y(p[1]));return true},
  up(e){if(e.pointerId!==pid)return true;pid=null;if(dr.boi)dr.boi.up();return true}};
 function hak(){const M=G.Meniu;if(!M||M.dvoe)return;M.dvoe=1;const t=M.tick;M.tick=(dt,run)=>on?kadr(dt):t.call(M,dt,run);for(const k of['down','move','up']){const f=M[k];M[k]=e=>on?Pal[k](e):f.call(M,e)}}
@@ -455,8 +455,11 @@ let hs='';function hud(){if(!hu)return;const b=dr.ph==='bii'||dr.ph==='vidlik'||
 // ============ шлях гравця ============
 const link=()=>location.origin+location.pathname+'?room='+kod;
 const adr=c=>{try{const u=new URL(location.href);c?u.searchParams.set('room',c):u.searchParams.delete('room');u.searchParams.delete('o');history.replaceState(history.state,'',u)}catch(e){}};
-function dzvin(c,mk){hak();dim();if(dr)dr.z.end();dodomu();kod=c;adr(c);zber();const url=SRV.replace(/^http/,'ws')+'/api/room/'+c;dr=new K.Druh({url,WS:G.KORDON_WS,id:ya.id,tok:tok(),nick:ya.nick,mk,podia:e=>podia(e),zmina});ark('zvid','З другом',[para(mk?'Відчиняю кімнату…':'Шукаю кімнату…'),btn('Назад',vyity,'t')])}
-function vyity(){const d=dr;dr=null;if(d)d.vyity();dodomu();kod='';adr('');hu&&(hu.hidden=true);skhov()}
+// «назад» телефона чи жест: з бою питає, з лобі виходить у меню, гру не закриває
+let hd=0;const bii=()=>dr&&(dr.ph==='bii'||dr.ph==='vidlik'||dr.ph==='pauza'),vpered=()=>{if(!hd)try{history.pushState({...(history.state||{}),kd:1},'');hd=1}catch(e){}};
+function nazadTel(){if(!hd){if(!dr)adr('');return}hd=0;if(!dr)return adr('');if(bii()){vpered();adr(kod);if(vyd!=='pyt')pytai()}else vyity()}
+function dzvin(c,mk){hak();dim();vpered();if(dr)dr.z.end();dodomu();kod=c;adr(c);zber();const url=SRV.replace(/^http/,'ws')+'/api/room/'+c;dr=new K.Druh({url,WS:G.KORDON_WS,id:ya.id,tok:tok(),nick:ya.nick,mk,podia:e=>podia(e),zmina});ark('zvid','З другом',[para(mk?'Відчиняю кімнату…':'Шукаю кімнату…'),btn('Назад',vyity,'t')])}
+function vyity(){const d=dr;dr=null;if(d)d.vyity();dodomu();kod='';pyt=0;adr('');if(hd){hd=0;try{history.back()}catch(e){}}hu&&(hu.hidden=true);skhov()}
 function zmina(ph,was){if(!this&&0)return;if(ph==='vidlik'||ph==='bii'||ph==='pauza'){if(!on||!o||o.boi!==dr.boi)pochaty();if(ph!=='pauza')skhov();else{pauT='';pauza()}if(ph==='vidlik')call('wake');return}
  if(ph==='kin'){if(was!=='kin'){kinT=Date.now()+(on?1700:0);setTimeout(()=>dr&&dr.ph==='kin'&&kin(),on?1700:0)}else if(Date.now()>=kinT)kin();return}
  if(ph==='lobi'){if(on)dodomu();lobi()}
@@ -495,7 +498,7 @@ function uvesty(){const i=el('input','k');i.maxLength=9;i.autocapitalize='charac
 // ============ вхід ============
 const vidkryty=()=>dzvin(rnd(4),1);
 function start(){hak();const c=(q0.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===4){dzvin(c,0)}}
-if(D){D.addEventListener('visibilitychange',()=>{if(dr&&(dr.ph==='bii'||dr.ph==='pauza'||dr.ph==='vidlik'))dr.skhov(D.hidden);else if(dr&&!D.hidden)dr.z.prokyn()});
+if(D){G.addEventListener('popstate',nazadTel);D.addEventListener('visibilitychange',()=>{if(dr&&(dr.ph==='bii'||dr.ph==='pauza'||dr.ph==='vidlik'))dr.skhov(D.hidden);else if(dr&&!D.hidden)dr.z.prokyn()});
  // меню готове, коли готова гра
  const w=()=>G.Meniu&&G.Hra&&G.Hra.B?start():setTimeout(w,60);G.Dvoe_w=w;if(!G.DVOE_STOP)w()}
 G.Dvoe={start:()=>G.Dvoe_w(),vidkryty,prystrii,vyity,Ochi,get dr(){return dr},get S(){return S},get o(){return o},get on(){return on},SRV,_:{podia,kadr,pochaty,Pal,set dr(v){dr=v},hak,dzvin,zmina}};
