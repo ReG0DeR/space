@@ -151,8 +151,8 @@ class Bii{
   if(dt)this.flow(dt);
   // 4. звідки люди: із замку і з кожної хатки під твоїм кольором, по одному, на очах
   const live=this.live&&!this.over;
-  for(const v of this.sela){const q=this.val(v.x,v.y),o=q>.35?0:q<-.35?1:v.o;if(o!==v.o){const bulo=v.o;v.o=o;if(!(v.bi>0))v.hot=this.easy?0:1;this.ev.push({k:'selo',v,s:o,bulo})}// щойно взята готова одразу, якщо не била хвилину тому з іншого боку
-   if(live){v.bi=Math.max(0,(v.bi||0)-dt);if(this.easy&&v.o===1)v.hot=0;else if(v.o>=0&&v.hot<1){v.hot=Math.min(1,v.hot+dt/(T[ZAR[v.k]]*(this.easy?.32:1)/this.syla(v.o,v.k)));if(v.hot>=1)this.ev.push({k:'hotova',v,s:v.o})}}}
+  for(const v of this.sela){const q=this.val(v.x,v.y),o=q>.35?0:q<-.35?1:v.o;if(o!==v.o){const bulo=v.o;v.o=o;if(this.easy&&bulo===0)v.hz=v.hot;/* перший бій: відібрали хатку, але наповнювати її наново не доведеться */if(!(v.bi>0))v.hot=this.easy?v.hz||0:1;this.ev.push({k:'selo',v,s:o,bulo})}// щойно взята готова одразу, якщо не била хвилину тому з іншого боку
+   if(live){v.bi=Math.max(0,(v.bi||0)-dt);if(this.easy&&v.o===1)v.hot=0;else if(v.o>=0&&v.hot<1){v.hot=Math.min(1,v.hot+dt/(T[ZAR[v.k]]*(this.easy?.24:1)/this.syla(v.o,v.k)));if(v.hot>=1)this.ev.push({k:'hotova',v,s:v.o})}}}
   if(live)this.zaryad(dt);
   if(this.pryk.length)this.prykoly(dt,live);
   if(live)for(const s of[0,1]){const z=this.z[s];this.gt[s]+=dt;if(z.q>0&&this.gt[s]>=T.fast){this.gt[s]=0;z.q--;this.born(s,z.x+(this.R()-.5)*2,z.y+(s?2:-2),0,0,z)}
