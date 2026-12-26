@@ -15,7 +15,7 @@ function kart(o,z,d){const n=korotko(o.nik),key=[n,o.c,o.t,o.druh?1:0,z,d].join(
  // корона своєму й чужим, серце другові
  const a=e+z*.62+ic*.4,b=h*.52;x.save();x.translate(a,b);x.scale(z*.44,z*.44);x.beginPath();if(o.druh){x.moveTo(0,.95);x.bezierCurveTo(-1.5,-.1,-.85,-1.15,0,-.4);x.bezierCurveTo(.85,-1.15,1.5,-.1,0,.95)}else{x.moveTo(-.9,.75);x.lineTo(-1,-.55);x.lineTo(-.42,0);x.lineTo(0,-.9);x.lineTo(.42,0);x.lineTo(1,-.55);x.lineTo(.9,.75)}x.closePath();x.fillStyle=o.druh?(o.c==='#e0432f'?'#fff':'#e0432f'):o.t;x.fill();x.restore();
  x.font=F;x.textAlign='left';x.textBaseline='middle';x.fillStyle=o.t;x.fillText(n,e+z*.62+ic,h*.54);r={c,w:W,h:H};mem.set(key,r);return r}
-function stricka(x,a,b,c,o,d){const z=Math.round(cl(c*.42,11,16)),r=kart(o,z,d);x.drawImage(r.c,a-r.w/2,b,r.w,r.h);return r.h}
+function stricka(x,a,b,c,o,d){const Z=cl(c*.42,11,16),z=Math.round(Z),r=kart(o,z,d),e=Math.abs(Z-z)<.02?1:Z/z;x.drawImage(r.c,a-r.w*e/2,b,r.w*e,r.h*e);return r.h*e}
 const moja=()=>{const k=G.Kolir&&G.Kolir.m;return{nik:G.Nik&&G.Nik.v||'',c:k?k.c:'#ffcb30',t:k&&k.t||INK}};
 // площа: бруківка під замком, запечена в землю, тож столицю видно здалеку й у кадрі вона нічого не коштує
 function plocha(q,s,R){const x=s.x,y=s.y+.25,E=(r,f,w)=>{q.beginPath();q.ellipse(x,y,r,r*.68,0,0,TAU);if(w){q.lineWidth=w;q.strokeStyle=f;q.stroke()}else{q.fillStyle=f;q.fill()}};q.save();E(R+.34,'rgba(70,50,40,.18)');E(R+.2,'#b89468');E(R+.1,'#f0dfba');E(R-.22,'#d9c096');E(R-.3,'#ead6ab');
