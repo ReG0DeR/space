@@ -3,8 +3,8 @@
 (function(G){
 'use strict';
 const W=G.BW,H2=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v;
-// re: за скільки секунд помічає; mim: на скільки клітинок маже; pau: пауза між рухами; hv: швидкість пальця, клітинок за секунду; duma: наскільки добре вибирає (0 навмання); znak: скільки ватажок стоїть, поки вдарить; oko: чи помітить шийку; zhad: наскільки жадібно чекає більшого
-const GOLOVA=[{re:1.5,mim:3,pau:2.4,hv:11,duma:.1,znak:1,oko:.22,zhad:1.8},{re:.7,mim:1.5,pau:.95,hv:18,duma:.6,znak:.55,oko:.6,zhad:1.25},{re:.27,mim:.5,pau:.3,hv:28,duma:1,znak:.25,oko:1,zhad:1}];
+// re: за скільки секунд помічає; mim: на скільки клітинок маже; pau: пауза між рухами; hv: швидкість пальця, клітинок за секунду; duma: наскільки добре вибирає (0 навмання); znak: скільки ватажок стоїть, поки вдарить; oko: чи помітить шийку; zhad: наскільки жадібно чекає більшого; stoj: у скільки разів легше помічає, коли твій палець не рухається
+const GOLOVA=[{re:1.5,mim:3,pau:2.4,hv:11,duma:.1,znak:1,oko:.22,zhad:1.8,stoj:4},{re:.7,mim:1.5,pau:.95,hv:18,duma:.6,znak:.55,oko:.6,zhad:1.25,stoj:1.6},{re:.27,mim:.5,pau:.3,hv:28,duma:1,znak:.25,oko:1,zhad:1}];
 // звички: [найменше, найбільше]
 const MEZHI={riz:[5,24],   // скільки людей має бути в язику, щоб різати
  tysk:[0,1],trym:[0,1],inde:[0,1], // коли той тисне: чекати, відбивати на місці чи бити в інший кінець
@@ -32,7 +32,7 @@ class Bot{
  step(dt){const b=this.b,g=this.g,P=this.P;if(b.over){b.inp[this.s].on=false;return}
   // ватажок сусіда: спершу їде туди, куди вдарить. Узяли його в котел, і бот якийсь час без голови
   const gen=this.s===1?b.gen:null;if(gen&&gen.cap>0){if(this.a)this.off(.3);this.pl=null;gen.st='zhde';return}
-  this.vt-=dt;if(this.vt<=0){this.vt=.1;this.buf.push(this.look());while(this.buf.length>1&&b.t-this.buf[1].t>=g.re)this.buf.shift()}const v=this.buf[0];this.w-=dt;if(!v)return;
+  this.vt-=dt;if(this.vt<=0){this.vt=.1;this.buf.push(this.look());{const f=b.foc[1-this.s],on=b.inp[1-this.s].on;if(f&&on&&this.lf&&H2(b.inp[1-this.s].x-this.lf[0],b.inp[1-this.s].y-this.lf[1])<3)this.ne=(this.ne||0)+.1;else{this.ne=0;this.lf=on?[b.inp[1-this.s].x,b.inp[1-this.s].y]:null}}while(this.buf.length>1&&b.t-this.buf[1].t>=g.re)this.buf.shift()}const v=this.buf[0];this.w-=dt;if(!v)return;
   if(this.pl){const p=this.pl;p.t-=dt;if(this.cut(v)){this.pl=null;return}if(p.t<=0||gen&&p.t<p.m*.5&&gen.far<1.5){this.pl=null;this.do(...p.a);if(p.nx)this.a.nx=p.nx}return}
   if(gen&&this.a&&this.a.k!=='riz'){const F=b.foc[1];if(F){const e=b.grad(F.x,F.y);gen.tx=cl(F.x-e[0]*2.8,1.5,W-1.5);gen.ty=F.y-e[1]*2.8}gen.st=this.a.k==='lize'||this.a.k==='dobyv'?'lize':'zhde';gen.all=this.a.k==='dobyv'?1:0}
   if(this.a){const a=this.a,q=a.p[a.i];
@@ -45,9 +45,12 @@ class Bot{
   this.pick(v)}
  cut(v){const k=v.his,g=this.g;if(!k||k.d>9||k.area<30||this.b.t<(this.sl||0))return false;if(k.n<P0(this.P.riz,v)*g.zhad&&!(k.n>3&&v.near))return false;
   // не кожну шийку помічає
-  if(this.R()>g.oko){this.sl=this.b.t+1.1;return false}const l=k.d||1,f=this.R()<.5,A=f?[k.ax,k.ay]:[k.bx,k.by],B=f?[k.bx,k.by]:[k.ax,k.ay],x=(B[0]-A[0])/l,y=(B[1]-A[1])/l;this.do('riz',[[A[0]-x*1.5,A[1]-y*1.5],[B[0]+x*2,B[1]+y*2]],.15+.3*this.R());return true}
+  // палець, що просто стоїть на одному місці, врешті бачить і найповільніший
+  if(this.R()>g.oko*(this.ne>1.5?g.stoj||1:1)){this.sl=this.b.t+1.1;return false}const l=k.d||1,f=this.R()<.5,A=f?[k.ax,k.ay]:[k.bx,k.by],B=f?[k.bx,k.by]:[k.ax,k.ay],x=(B[0]-A[0])/l,y=(B[1]-A[1])/l;this.do('riz',[[A[0]-x*1.5,A[1]-y*1.5],[B[0]+x*2,B[1]+y*2]],.15+.3*this.R());return true}
  save(v){const k=v.mine,h=v.hf;if(!k||!h)return false;const a=H2(h.x-k.ax,h.y-k.ay)<H2(h.x-k.bx,h.y-k.by),p=a?[k.ax,k.ay]:[k.bx,k.by],q=a?[k.bx,k.by]:[k.ax,k.ay],l=k.d||1;if(H2(h.x-p[0],h.y-p[1])>5)return false;this.do('riat',[p,[p[0]+(p[0]-q[0])/l*4,p[1]+(p[1]-q[1])/l*4]],.6);return true}
  pick(v){const P=this.P,R=this.R,g=this.g;
+  // Мур сам не лізе: ріже, рятує, б'є у відповідь, поки ти тиснеш, і ще трохи, та добиває, коли в тебе вже нікого
+  if(v.hf&&v.hf.go||v.his&&v.his.n>3)this.zl=this.b.t;if(P.mur&&!this.nx&&!(this.b.t-this.zl<P.mur)&&v.hz.n>=P.dob){if(!this.cut(v))this.w=.25;return}
   if(this.nx){const n=this.nx;this.nx=null;const p=this.np(v,n[0],v.H/2);return this.do('lize',[[p.x,p.y],[n[0],p.y-P.dal]],P.tryv)}
   if(this.cut(v))return;
   if(v.mine&&v.hf&&R()<P.riat*g.duma&&this.save(v))return;
@@ -68,5 +71,5 @@ class Bot{
 }
 const P0=(n,v)=>v.t>50?n*.75:n;
 // звички добрано у змаганні (test/haraktery.cjs), руками не правити
-/*NOROV*/G.NOROV={"hariachyj":{"n":"Гарячий","P":{"riz":5,"tysk":0,"trym":0.01,"inde":0.93,"hata":1.12,"zam":2.42,"tonk":2.84,"zmin":0.26,"vab":2.5,"vym":0,"obm":0,"dal":13,"tryv":2.08,"vidv":0,"riat":0.88,"dob":31.23,"terp":0.19}},"hospodar":{"n":"Господар","P":{"riz":13.2,"tysk":0.82,"trym":0.26,"inde":0.02,"hata":3,"zam":0.14,"tonk":0.68,"zmin":0.42,"vab":0.83,"vym":0.15,"obm":0,"dal":6.4,"tryv":1.21,"vidv":0.37,"riat":0.52,"dob":36.41,"terp":1.03}},"hytrun":{"n":"Хитрун","P":{"riz":14.97,"tysk":0.61,"trym":0.44,"inde":0.92,"hata":2.73,"zam":0.14,"tonk":0.28,"zmin":0.02,"vab":0.5,"vym":0.06,"obm":3,"dal":10.61,"tryv":2.6,"vidv":0.55,"riat":0.62,"dob":17.65,"terp":1.13}},"rybalka":{"n":"Рибалка","P":{"riz":15.26,"tysk":0.59,"trym":0.43,"inde":0.74,"hata":1.19,"zam":0.58,"tonk":0.95,"zmin":0.06,"vab":0.68,"vym":3,"obm":0.01,"dal":8.64,"tryv":1.28,"vidv":0.12,"riat":0.47,"dob":89.13,"terp":0.53}},"lavyna":{"n":"Лавина","P":{"riz":16.74,"tysk":0.55,"trym":0.53,"inde":0.75,"hata":0.64,"zam":0,"tonk":0.8,"zmin":3,"vab":1.29,"vym":0,"obm":0,"dal":5.32,"tryv":1.19,"vidv":0.31,"riat":0.7,"dob":10.71,"terp":0.38}},"mur":{"n":"Мур","P":{"riz":21.14,"tysk":0.03,"trym":1,"inde":0.14,"hata":3,"zam":0.41,"tonk":1.63,"zmin":0.33,"vab":0.5,"vym":0,"obm":0,"dal":3.35,"tryv":2.27,"vidv":0.47,"riat":0.5,"dob":13.62,"terp":1.3}}};/*END*/
+/*NOROV*/G.NOROV={"hariachyj":{"n":"Гарячий","P":{"riz":5,"tysk":0,"trym":0.01,"inde":0.93,"hata":1.12,"zam":2.42,"tonk":2.84,"zmin":0.26,"vab":2.5,"vym":0,"obm":0,"dal":13,"tryv":2.08,"vidv":0,"riat":0.88,"dob":31.23,"terp":0.19}},"hospodar":{"n":"Господар","P":{"riz":13.2,"tysk":0.82,"trym":0.26,"inde":0.02,"hata":3,"zam":0.14,"tonk":0.68,"zmin":0.42,"vab":0.83,"vym":0.15,"obm":0,"dal":6.4,"tryv":1.21,"vidv":0.37,"riat":0.52,"dob":36.41,"terp":1.03}},"hytrun":{"n":"Хитрун","P":{"riz":14.97,"tysk":0.61,"trym":0.44,"inde":0.92,"hata":2.73,"zam":0.14,"tonk":0.28,"zmin":0.02,"vab":0.5,"vym":0.06,"obm":3,"dal":10.61,"tryv":2.6,"vidv":0.55,"riat":0.62,"dob":17.65,"terp":1.13}},"rybalka":{"n":"Рибалка","P":{"riz":15.26,"tysk":0.59,"trym":0.43,"inde":0.74,"hata":1.19,"zam":0.58,"tonk":0.95,"zmin":0.06,"vab":0.68,"vym":3,"obm":0.01,"dal":8.64,"tryv":1.28,"vidv":0.12,"riat":0.47,"dob":89.13,"terp":0.53}},"lavyna":{"n":"Лавина","P":{"riz":16.74,"tysk":0.55,"trym":0.53,"inde":0.75,"hata":0.64,"zam":0,"tonk":0.8,"zmin":3,"vab":1.29,"vym":0,"obm":0,"dal":5.32,"tryv":1.19,"vidv":0.31,"riat":0.7,"dob":10.71,"terp":0.38}},"mur":{"n":"Мур","P":{"riz":21.14,"tysk":0.03,"trym":1,"inde":0.14,"hata":3,"zam":0.41,"tonk":1.63,"zmin":0.33,"vab":0.5,"vym":0,"obm":0,"dal":3.35,"tryv":2.27,"vidv":0.47,"riat":0.5,"dob":13.62,"terp":1.3,"mur":7}}};/*END*/
 G.Bot=Bot;G.BotK={GOLOVA,MEZHI,KEYS}})(typeof globalThis!=='undefined'?globalThis:window);
