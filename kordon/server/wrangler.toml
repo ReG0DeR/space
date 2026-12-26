@@ -19,4 +19,9 @@ class_name = "Skrynia"
 
 [[migrations]]
 tag = "v2"
-new_sqlite_classes = ["Skrynia"]
+new_sqlite_classes = ["Skrynia", "Hravets"]
+
+# гра гравця, що ввійшов через Google. Мовчить, поки нема секретів GOOGLE_CLIENT_ID і GOOGLE_CLIENT_SECRET
+[[durable_objects.bindings]]
+name = "HRAVETS"
+class_name = "Hravets"

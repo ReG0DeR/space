@@ -3,6 +3,8 @@
 import "./bii/pravyla.js";
 import "./bii/spilne.js";
 import "./bii/kimnata.js";
+import { ready, startUrl, returnUrl, googleUser } from "./google.js";
+export { Hravets } from "./google.js";
 const K = globalThis.KP, V = 1;
 
 // сторінка гри, додаток (Capacitor) і власний комп'ютер. Чужа сторінка з копією гри сюди не ходить
@@ -81,11 +83,25 @@ async function hto(req) { const h = await crypto.subtle.digest("SHA-256", new Te
 export default {
   async fetch(req, env) {
     const { pathname: p } = new URL(req.url), o = req.headers.get("origin"), H = cors(o), json = (v, status = 200) => Response.json(v, { status, headers: { ...H, "cache-control": "no-store" } });
-    if (p === "/api/health") return Response.json({ ok: true, game: "kordon", v: V, prot: K.PROT, r: K.ver }, { headers: { "access-control-allow-origin": "*", "cache-control": "no-store" } });
+    if (p === "/api/health") return Response.json({ ok: true, game: "kordon", v: V, prot: K.PROT, r: K.ver, google: ready(env) }, { headers: { "access-control-allow-origin": "*", "cache-control": "no-store" } });
+    const url = new URL(req.url);
+    // до Google і назад браузер ходить сторінкою, не запитом, тому тут без перевірки сторінки
+    if (p === "/api/google/start") { const u = startUrl(env, url.origin, url.searchParams.get("c")); return u ? Response.redirect(u, 302) : new Response("вхід через Google вимкнено", { status: 404 }); }
+    if (p === "/api/google/back") return Response.redirect(returnUrl(url.searchParams.get("code")), 302);
     if (!svii(o)) return new Response("це не сторінка гри", { status: 403 });
     if (req.method === "OPTIONS") return new Response(null, { headers: H });
     const m = /^\/api\/room\/([A-Z0-9]{4})$/.exec(p);
     if (m) return req.headers.get("upgrade") === "websocket" ? env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req) : json({ ok: true });
+    if (req.method === "POST" && p.startsWith("/api/gra/") && ready(env)) {
+      if (+req.headers.get("content-length") > 70000) return json({ w: "velyke" }, 413);
+      const b = await req.json().catch(() => null); if (!b) return json({ w: "json" }, 400);
+      const hr = async (id, q) => { const r = await env.HRAVETS.get(env.HRAVETS.idFromName(id)).fetch("https://h/", { method: "POST", body: JSON.stringify(q) }); return [await r.json(), r.status]; };
+      if (p === "/api/gra/vhid") { const id = await googleUser(env, url.origin, b.code, b.word); if (!id) return json({ w: "google" }, 401); const [v] = await hr(id, { op: "vhid" }); return json({ kl: id + "." + v.k, gra: v.gra }); }
+      const m2 = /^([\w-]{24})\.([\w-]{32})$/.exec(b.kl || ""); if (!m2) return json({ w: "kliuch" }, 401);
+      const op = { "/api/gra/vziaty": "vziaty", "/api/gra/poklasty": "poklasty", "/api/gra/vyity": "vyity" }[p]; if (!op) return json({ w: "op" }, 404);
+      const save = op === "poklasty" ? chysto(b.save) : null; if (op === "poklasty" && (!save || !Object.keys(save).length)) return json({ w: "save" }, 400);
+      const [v, st] = await hr(m2[1], { op, k: m2[2], save, ver: b.ver, syla: !!b.syla }); return json(v, st);
+    }
     if (req.method === "POST" && p.startsWith("/api/kod/")) {
       if (+req.headers.get("content-length") > 70000) return json({ w: "velyke" }, 413);
       const b = await req.json().catch(() => null); if (!b) return json({ w: "json" }, 400);
