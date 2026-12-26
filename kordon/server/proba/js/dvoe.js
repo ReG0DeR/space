@@ -319,7 +319,7 @@ class Zviazok{
  constructor(o){Object.assign(this,o);this.WS=o.WS||G.WebSocket;this.ended=false;this.tries=0;this.bulo=false;this.rtts=[];this.boi=false;this.go();this.tm=setInterval(()=>this.tick(),500)}
  go(){if(this.ended)return;this.ok=false;this.t0=Date.now();this.heard=Date.now();let w;try{w=this.ws=new this.WS(this.url)}catch(e){return this.vpav()}
   w.onopen=()=>{if(this.ws!==w)return;this.heard=Date.now();this.send(this.hi())};
-  w.onmessage=e=>{if(this.ws!==w)return;this.heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(q){return}if(m.t==='pong'){if(m.at){this.rtts.push(this.now()-m.at);if(this.rtts.length>8)this.rtts.shift()}return}if(!this.ok&&m.t==='kim'){this.ok=this.bulo=true;this.tries=0;for(let i=0;i<3;i++)setTimeout(()=>this.ping(),i*150)}if(m.t==='ni'||m.t==='stara'){this.end()}this.on(m)};
+  w.onmessage=e=>{if(this.ws!==w||this.ended)return;this.heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(q){return}if(m.t==='pong'){if(m.at){this.rtts.push(this.now()-m.at);if(this.rtts.length>8)this.rtts.shift()}return}if(!this.ok&&m.t==='kim'){this.ok=this.bulo=true;this.tries=0;for(let i=0;i<3;i++)setTimeout(()=>this.ping(),i*150)}if(m.t==='ni'||m.t==='stara'){this.end()}this.on(m)};
   w.onclose=w.onerror=()=>{if(this.ws===w)this.vpav()}}
  vpav(){const w=this.ws;this.ws=null;if(w)try{w.close()}catch(e){}if(this.ended)return;const b=this.ok;this.ok=false;if(b)this.on({t:'obryv'});this.tries++;if(!this.bulo&&this.tries>=2){this.end();this.on({t:'mertvyi'});return}clearTimeout(this.rt);this.rt=setTimeout(()=>this.go(),Math.min(3000,300*this.tries*this.tries))}
  tick(){const t=Date.now();if(this.ended||!this.ws)return;const q=t-this.heard;if(!this.ok){if(t-this.t0>5000)this.vpav();return}if(q>(this.boi?3000:7000))return this.vpav();if(t-(this.pt||0)>(this.boi?1000:2500))this.ping()}
@@ -491,6 +491,6 @@ const vidkryty=()=>dzvin(rnd(4),1);
 function start(){hak();const c=(q0.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===4){dzvin(c,0)}}
 if(D){D.addEventListener('visibilitychange',()=>{if(dr&&(dr.ph==='bii'||dr.ph==='pauza'||dr.ph==='vidlik'))dr.skhov(D.hidden);else if(dr&&!D.hidden)dr.z.prokyn()});
  // меню готове, коли готова гра
- const w=()=>G.Meniu&&G.Hra&&G.Hra.B?start():setTimeout(w,60);if(!G.DVOE_STOP)w()}
+ const w=()=>G.Meniu&&G.Hra&&G.Hra.B?start():setTimeout(w,60);G.Dvoe_w=w;if(!G.DVOE_STOP)w()}
 G.Dvoe={start:()=>G.Dvoe_w(),vidkryty,prystrii,vyity,Ochi,get dr(){return dr},get S(){return S},get o(){return o},get on(){return on},SRV,_:{podia,kadr,pochaty,Pal,set dr(v){dr=v},hak,dzvin,zmina}};
 })(typeof globalThis!=='undefined'?globalThis:window);

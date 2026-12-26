@@ -3,12 +3,13 @@
 (function(G){
 'use strict';
 const W=G.BW,H2=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v;
-// re: за скільки секунд помічає; mim: на скільки клітинок маже; pau: пауза між рухами; hv: швидкість пальця, клітинок за секунду; duma: наскільки добре вибирає (0 навмання)
-const GOLOVA=[{re:.95,mim:2.2,pau:1.15,hv:15,duma:.35,znak:.7},{re:.5,mim:1.1,pau:.6,hv:22,duma:.75,znak:.4},{re:.27,mim:.5,pau:.3,hv:28,duma:1,znak:.25}];
+// re: за скільки секунд помічає; mim: на скільки клітинок маже; pau: пауза між рухами; hv: швидкість пальця, клітинок за секунду; duma: наскільки добре вибирає (0 навмання); znak: скільки ватажок стоїть, поки вдарить; oko: чи помітить шийку; zhad: наскільки жадібно чекає більшого
+const GOLOVA=[{re:1.5,mim:3,pau:2.4,hv:11,duma:.1,znak:1,oko:.22,zhad:1.8},{re:.7,mim:1.5,pau:.95,hv:18,duma:.6,znak:.55,oko:.6,zhad:1.25},{re:.27,mim:.5,pau:.3,hv:28,duma:1,znak:.25,oko:1,zhad:1}];
 // звички: [найменше, найбільше]
 const MEZHI={riz:[5,24],   // скільки людей має бути в язику, щоб різати
  tysk:[0,1],trym:[0,1],inde:[0,1], // коли той тисне: чекати, відбивати на місці чи бити в інший кінець
  hata:[0,3],zam:[0,3],tonk:[0,3],zmin:[0,3], // куди лізти: хатка, замок, де рідко, будь-де поряд
+ vab:[0,3], // чи ведеться на вм'ятину
  vym:[0,3],obm:[0,3],     // вм'ятина-приманка, обманний рух
  dal:[3,16],tryv:[.6,2.6],// як далеко й як довго лізе
  vidv:[0,1],riat:[0,1],   // відводить, коли його душать; рятує шийку
@@ -42,7 +43,9 @@ class Bot{
    else{a.h-=dt;if(a.h<=0){if(a.nx){const n=a.nx;this.off(.12);this.nx=n}else this.off()}}return}
   if(this.w>0&&!this.nx){if(v.his&&v.his.n>=P.riz&&this.w<g.pau*.5+P.terp)this.cut(v);return}
   this.pick(v)}
- cut(v){const k=v.his;if(!k||k.d>9||k.area<30)return false;if(k.n<P0(this.P.riz,v)&&!(k.n>3&&v.near))return false;const l=k.d||1,f=this.R()<.5,A=f?[k.ax,k.ay]:[k.bx,k.by],B=f?[k.bx,k.by]:[k.ax,k.ay],x=(B[0]-A[0])/l,y=(B[1]-A[1])/l;this.do('riz',[[A[0]-x*1.5,A[1]-y*1.5],[B[0]+x*2,B[1]+y*2]],.15+.3*this.R());return true}
+ cut(v){const k=v.his,g=this.g;if(!k||k.d>9||k.area<30||this.b.t<(this.sl||0))return false;if(k.n<P0(this.P.riz,v)*g.zhad&&!(k.n>3&&v.near))return false;
+  // не кожну шийку помічає
+  if(this.R()>g.oko){this.sl=this.b.t+1.1;return false}const l=k.d||1,f=this.R()<.5,A=f?[k.ax,k.ay]:[k.bx,k.by],B=f?[k.bx,k.by]:[k.ax,k.ay],x=(B[0]-A[0])/l,y=(B[1]-A[1])/l;this.do('riz',[[A[0]-x*1.5,A[1]-y*1.5],[B[0]+x*2,B[1]+y*2]],.15+.3*this.R());return true}
  save(v){const k=v.mine,h=v.hf;if(!k||!h)return false;const a=H2(h.x-k.ax,h.y-k.ay)<H2(h.x-k.bx,h.y-k.by),p=a?[k.ax,k.ay]:[k.bx,k.by],q=a?[k.bx,k.by]:[k.ax,k.ay],l=k.d||1;if(H2(h.x-p[0],h.y-p[1])>5)return false;this.do('riat',[p,[p[0]+(p[0]-q[0])/l*4,p[1]+(p[1]-q[1])/l*4]],.6);return true}
  pick(v){const P=this.P,R=this.R,g=this.g;
   if(this.nx){const n=this.nx;this.nx=null;const p=this.np(v,n[0],v.H/2);return this.do('lize',[[p.x,p.y],[n[0],p.y-P.dal]],P.tryv)}
@@ -56,6 +59,7 @@ class Bot{
   for(const h of v.ha)if(!h.me)ad('hata',P.hata*(1+(h.y-v.H/2)/v.H),()=>this.namir('lize',[this.pt(this.np(v,h.x,h.y+3)),[h.x,h.y-2.2]],1.2));
   ad('zamok',P.zam,()=>{const x=20+(R()-.5)*22,p=this.np(v,x,v.H/2);this.namir('lize',[[p.x,p.y],[p.x+(20-p.x)*.35,p.y-P.dal]],P.tryv)});
   if(v.P.length>5)ad('tonk',P.tonk,()=>{const Q=v.P.slice(1,-1);let q=Q[0],m=1e9;for(const p of Q){const e=p.d+R()*(1.5+4*(1-g.duma));if(e<m){m=e;q=p}}this.namir('lize',[[q.x,q.y],[q.x+(R()-.5)*4,q.y-P.dal]],P.tryv)});
+  {let y=0,q=null,s=0;for(const p of v.P){s+=p.y;if(p.y<(q?q.y:1e9))q=p}s/=v.P.length||1;y=q?s-q.y:0;if(y>4&&P.vab)ad('vab',P.vab*Math.min(2,y*.2),()=>this.namir('lize',[[q.x,q.y],[q.x+(20-q.x)*.3,q.y-P.dal]],P.tryv))}
   ad('zmin',P.zmin,()=>{this.sx=((this.sx===undefined?R()*36:this.sx)+11)%36;const p=this.np(v,2+this.sx,v.H/2);this.namir('lize',[[p.x,p.y],[p.x,p.y-Math.min(P.dal,6)]],Math.min(P.tryv,.8))});
   ad('vym',P.vym*(v.t-(this.lv||-9)>7?1:0),()=>{this.lv=v.t;const p=this.np(v,8+R()*24,v.H/2);this.do('vym',[[p.x,p.y+.5],[p.x,p.y+10]],1);this.a.zh=1});
   ad('obm',P.obm,()=>{const l=R()<.5,x=l?7:33,p=this.np(v,x,v.H/2);this.namir('obm',[[p.x,p.y],[p.x,p.y-6]],.55);this.pl.nx=[l?31:9]});
