@@ -38,7 +38,7 @@ let fk='',fv=[],par={};
 function fall(id){const k=id+'_'+D.stamp;if(k===fk)return fv;fk=k;fv=[];par={};const s=D.get(id),L=lv()+(s.kr?1:0);if(!L||s.me||s.hole||D.own(s)||!s.kr&&D.h2(s.i,s.j,61)>.2)return fv;const F=s.p*(s.kr?1.6:.92),N=[];for(const[u,v]of NB(s.j)){const o=D.get(s.i+u+'_'+(s.j+v));if(o.hole||o.me||o.kr||D.own(o)||gravci.has(o.id)||D.force(o)>=F)continue;N.push(o)}N.sort((a,b)=>D.force(b)-D.force(a));fv=N.slice(0,s.kr?2:1).map(o=>o.id);return fv}
 // ті, що здались, приводять чверть того, що дав би бій; споруд і корон не дають
 // що більше в тебе людей, то менша частка від нового: далі ростеш рівними кроками, а не разами
-const HALM=8000,g0=D.gain;D.gain=s=>Math.round(g0(s)/(1+Math.max(0,D.S.p-2000)/HALM));
+const HALM=8000,g0=D.gain;D.gain=s=>{const g=g0(s);return Math.round(Math.max(g/(1+Math.max(0,D.S.p-2000)/HALM),Math.min(g,.03*Math.min(s.p,D.S.p*1.3)*(s.kr?2:1))))};
 const dar=id=>fall(id).reduce((n,o)=>n+Math.round(D.gain(D.get(o))*.25),0),zysk=id=>D.gain(D.get(id))+dar(id);
 const tk=D.take;D.take=(id,quiet,pl)=>{const f=fall(id).slice(),ex=dar(id),g=D.gain(D.get(id)),e=tk(id,true,pl);if(!e)return e;const S=D.S;S.p+=g-S.pod.g;S.pod.g=g;if(f.length){const p=S.p,n=S.n,own=Object.assign({},S.own),pod=S.pod;for(const o of f)tk(o,true);S.p=p+ex;S.n=n;S.own=own;S.pod=pod;pod.f=f;pod.g+=ex}if(!quiet)D.save();return S.pod};
 const skilky=n=>n===1?'Ще 1 здасться сам':'Ще '+n+' здадуться самі';

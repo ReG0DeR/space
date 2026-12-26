@@ -112,7 +112,7 @@ class Bii{
   for(const s of[0,1]){const q=this.inp[s];this.tr[s]=Math.max(0,this.tr[s]-dt);q.tv=clamp((this.tr[s]-T.tr0)/(T.tr1-T.tr0),0,1);q.p+=((q.on?1:0)-q.p)*Math.min(1,dt*(s?9:16));q.pl=q.on?Math.max(q.pl||0,q.p):(q.pl||0)*(1-Math.min(1,dt*T.lyp));// підняв палець: тиск зникає одразу, а юрба розходиться не вмить
    let F=this.foc[s];
    if(q.on){// новий дотик шукає найближче місце; далі тримаємось того самого берега, навіть коли палець уже перейшов чужий язик
-    if(!F||q.nw){const n=this.near(L,q.x,q.y);F=this.foc[s]={u:n.u,d:n.d,x:0,y:0,ht:T.ht0,pull:0,by:n.d<4.5};q.nw=0;const p=this.at(L,n.u);F.x=p.x;F.y=p.y;}
+    if(!F||q.nw){const n=this.near(L,q.x,q.y);F=this.foc[s]={u:n.u,d:n.d,x:0,y:0,ht:T.ht0,pull:0,by:n.d<4.5||n.d<9.5&&this.val(q.x,q.y)*(s?-1:1)<0};q.nw=0;q.nd=1;q.was=false;const p=this.at(L,n.u);F.x=p.x;F.y=p.y;}
     else{const c=this.near(L,F.x,F.y).u,n=this.near(L,q.x,q.y,c-7,c+7);if(n.d>12){const a=this.near(L,q.x,q.y);if(a.d<4){n.u=a.u;n.d=a.d}}F.u=n.u;F.d=n.d}
     const p=this.at(L,F.u),sl=dt?hyp(p.x-F.x,p.y-F.y)/dt:0;
     // удар набирає силу там, де палець тисне, і розсипається, коли він лише ковзає вздовж лінії
@@ -208,20 +208,21 @@ class Bii{
    else if(c.t>=c.T){c.end=1;this.vyrv(s,c.a,c.b,c.r);let n=0;for(const m of this.m[e].slice())if(!m.run){const X=m.px-c.a,Y=m.py-c.b,d=hyp(X,Y)||1;if(d<c.r+1){n++;if(n<=T.harV){this.vpav(e,m);continue}const u=c.r+1.5+this.R()*4;this.kyd(m,c.a+X/d*u,c.b+Y/d*u,.75+this.R()*.35)}}this.ev.push({k:'vybuh',s,x:c.a,y:c.b,a:c.a,b:c.b,r:c.r,n})}}
   this.pryk=this.pryk.filter(c=>!c.end)}
  born(s,x,y,w,kd=0,v=null){this.m[s].push({from:v,kd,x,y,px:x,py:y,u:0,run:1,wait:w,id:this.m[s].length+(this.t*10|0),t:0,c:s,nw:1})}
- tasama(k){if(!k)return null;const L=this.L,a=this.near(L,k.ax,k.ay),b=this.near(L,k.bx,k.by),p=this.at(L,a.u),q=this.at(L,b.u),d=hyp(p.x-q.x,p.y-q.y);if(a.d>3||b.d>3||d>10||Math.abs(a.u-b.u)<d*1.5)return null;return{...k,ax:p.x,ay:p.y,bx:q.x,by:q.y,d:Math.min(d,9.4),u0:Math.min(a.u,b.u),u1:Math.max(a.u,b.u)}}
+ tasama(k){if(!k)return null;const L=this.L,a=this.near(L,k.ax,k.ay),b=this.near(L,k.bx,k.by),p=this.at(L,a.u),q=this.at(L,b.u),d=hyp(p.x-q.x,p.y-q.y);if(a.d>3||b.d>3||d>10||Math.abs(a.u-b.u)<d*1.5)return null;return{...k,ax:p.x,ay:p.y,bx:q.x,by:q.y,d,u0:Math.min(a.u,b.u),u1:Math.max(a.u,b.u)}}
  // провів пальцем упоперек шийки, хай і одним помахом: це наказ. Люди біжать на обидва береги й доріжуть самі
  nakaz(dt){const L=this.L;for(const s of[0,1]){const q=this.inp[s];
-   if(q.on){if(!q.was){const n=this.neck[1-s];q.sx=q.x;q.sy=q.y;q.cut=0;q.k0=n?{...n}:null;q.kt=0}q.kt+=dt;
+   const v=q.on&&q.was?hyp(q.x-q.lx,q.y-q.ly):0;q.lx=q.x;q.ly=q.y;q.st=q.on&&v<3*dt?(q.st||0)+dt:0;// спинився на мить: звідси й починається рух. Коло спершу наводять, а тоді ріжуть
+   if(q.on){if(!q.was||q.nd||q.st>.1){q.nd=0;q.st=0;const n=this.neck[1-s];q.sx=q.x;q.sy=q.y;q.cut=0;q.k0=n?{...n}:null;q.kt=0}q.kt+=dt;
      // ріжеш ту шийку, яку бачив, коли торкнувся: поки ведеш, поруч могла знайтись інша, вужча
      for(const k of[this.neck[1-s],q.kt<.7?this.tasama(q.k0):null])
-     if(k&&!this.rk[s]&&!q.cut&&k.d<9.5&&k.n>2){const l=k.d||1,ux=(k.bx-k.ax)/l,uy=(k.by-k.ay)/l,al=(x,y)=>(x-k.ax)*ux+(y-k.ay)*uy,of=(x,y)=>Math.abs((y-k.ay)*ux-(x-k.ax)*uy),a=al(q.sx,q.sy),b=al(q.x,q.y);
-       if(Math.min(hyp(q.sx-k.ax,q.sy-k.ay),hyp(q.sx-k.bx,q.sy-k.by))<6&&of(q.sx,q.sy)<4.5&&of(q.x,q.y)<4.5&&Math.abs(b-a)>l*.6&&Math.max(a,b)>l*.6&&Math.min(a,b)<l*.4){q.cut=1;this.rk[s]={ax:k.ax,ay:k.ay,bx:k.bx,by:k.by,t:0,f:T.ord,ea:k.ax<.1||k.ax>W-.1,eb:k.bx<.1||k.bx>W-.1};const o=this.rk[s];if(o.ea||o.eb)o.kr=k.u0<.1?-1:1;
+     if(k&&!this.rk[s]&&!q.cut&&k.d<10.1&&k.n>2){const rz=q.rz;const l=k.d||1,ux=(k.bx-k.ax)/l,uy=(k.by-k.ay)/l,al=(x,y)=>(x-k.ax)*ux+(y-k.ay)*uy,of=(x,y)=>Math.abs((y-k.ay)*ux-(x-k.ax)*uy),a=al(q.sx,q.sy),b=al(q.x,q.y);
+       if(rz||Math.min(hyp(q.sx-k.ax,q.sy-k.ay),hyp(q.sx-k.bx,q.sy-k.by))<6&&of(q.sx,q.sy)<4.5&&of(q.x,q.y)<4.5&&Math.abs(b-a)>l*.6&&Math.max(a,b)>l*.6&&Math.min(a,b)<l*.4){q.cut=1;q.rz=0;this.rk[s]={ax:k.ax,ay:k.ay,bx:k.bx,by:k.by,t:0,f:T.ord,ea:k.ax<.1||k.ax>W-.1,eb:k.bx<.1||k.bx>W-.1};const o=this.rk[s];if(o.ea||o.eb)o.kr=k.u0<.1?-1:1;
          // хто був у язику, коли ти різонув, той там і лишається: скільки обіцяло число, стільки й відріжеш, якщо шийку не врятують
          if(T.zam)for(const b of this.m[1-s])if(!b.run)b.lo=b.u>k.u0&&b.u<k.u1?o:0}}}
-   q.was=q.on;
+   q.was=q.on;q.rz=0;
    const o=this.rk[s];if(o){o.t+=dt;const st=(x,y)=>{const n=this.near(L,x,y),p=this.at(L,n.u);return[p.x,p.y,n.u]};
      if(!o.ea){const p=st(o.ax,o.ay);o.ax=p[0];o.ay=p[1];o.a=p[2]}if(!o.eb){const p=st(o.bx,o.by);o.bx=p[0];o.by=p[1];o.b=p[2]}if(o.ea){o.ay=o.by;o.a=o.b}if(o.eb){o.by=o.ay;o.b=o.a}
-     const d=hyp(o.ax-o.bx,o.ay-o.by);o.f=T.ord+clamp((4.4-d)/1.8,0,1)*1.4;if(o.t>2.6||d>12)this.rk[s]=null}}}
+     const d=hyp(o.ax-o.bx,o.ay-o.by);o.f=T.ord+clamp((4.4-d)/1.8,0,1)*1.4+clamp(o.t-.6,0,2)*1.1;if(o.t>3.2||d>12)this.rk[s]=null}}}
  flow(dt){const mb=this.mob,f=this.f,g=this.g,H=this.H,N=this.N,A=this.A,B=this.B,q0=this.foc[0],q1=this.foc[1],p0=this.inp[0].p,p1=this.inp[1].p,z=this.z,c0=this.rk[0],c1=this.rk[1];
   // розріз наказано: тиснуть обидва береги шийки
   const bank=(k,X,Y)=>Math.max(Math.exp(-((X-k.ax)**2+(Y-k.ay)**2)/14),Math.exp(-((X-k.bx)**2+(Y-k.by)**2)/14))*k.f;

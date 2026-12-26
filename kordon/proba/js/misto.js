@@ -112,7 +112,7 @@ function menu(dt){G.Mapa.ready&&G.Mapa.ready();if(!K0){K0=1;while(H0.perevir());
   for(let i=0;i<nd;i++){const[a,b]=slots[i];strichka(druzi[i].n,a,b+20*S,K.BY[barva(druzi[i],i)],1)}if(!nd)nal('Тут стане друг',slots[0][0],slots[0][1]+20*S,12,{w:700});
   nal('Поклич друга',X(R.ruky[0]),Y(R.ruky[1],'b')+27*S,16);nal('Ачівки',X(R.kubok[0]),Y(R.kubok[1],'b')+(land?22:18)*S,14.5);nal('Гардероб',X(R.kapel[0]),Y(R.kapel[1],'b')+27*S,16);
   if(H0.nove()){const a=X(R.kapel[0])+34*S,b=Y(R.kapel[1],'b')-72*S;nal('новий!',a,b,13,{c:'#b3202a'})}
-  {const y=my+[81,79,77,78,79,83][stage()]*S*(land?.86:1);strichka(G.Nik.v,mx,y,K.m,0);if(D.S.n>0)pil(nf(D.me()),mx,y+(land?34:32)*S,13*S)}x.globalAlpha=1}
+  {const y=my+[81,79,77,78,79,83][stage()]*S*(land?.86:1)-(land||!(D.S.n>0)?0:cl(my+([81,79,77,78,79,83][stage()]+45)*S-(Y(R.kubok[1],'b')-43*S),0,26*S));strichka(G.Nik.v,mx,y,K.m,0);if(D.S.n>0)pil(nf(D.me()),mx,y+(land?34:32)*S,13*S)}x.globalAlpha=1}
  x.restore();
  if(s)return true;
  // де можна натиснути: сама річ разом із підписом

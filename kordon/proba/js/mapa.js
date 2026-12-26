@@ -252,7 +252,7 @@ function tick(dt,wv){frames++;K=G.Meniu.kit;fit();u=K.u();M.t+=dt;if(gst!==D.sta
 
 // ---- бій і назад ----
 function attack(id){const s=D.get(id);if(!s||s.me||D.own(s)||!D.near(s))return;D.cur=id;M.again=null;const e=D.edge.get(id);G.Meniu.go(()=>fight(id),e?[cl(X(e.x),0,W),cl(Y(e.y),0,H)]:null)}
-function fight(id){D.cur=id;const b=D.bii(id),h=G.Hra,first=!h.D.n;M.rec=null;M.dim=b.dim[1];M.sel=null;mv.sel=null;mv.k=0;h.start({id,lv:first?-1:b.lv,seed:b.seed,...(first?{}:{vd:b.vd}),sk:b.sk,mis:b.mis,rivni:b.rivni,ln:b.ln,hatky:b.hatky,liudy:b.dim,kl:b.kl,my:b.own,jogo:b.foe,zamok:Math.min(3,stage(D.S.p)),imja:b.n,done:r=>{note();if(r&&r.won||!D.cur)G.Meniu.map();else G.Meniu.go(()=>fight(id))}});G.Meniu.fought();free()}
+function fight(id){D.cur=id;const b=D.bii(id),h=G.Hra,first=!h.D.n;M.rec=null;M.dim=b.dim[1];M.sel=null;mv.sel=null;mv.k=0;h.start({id,lv:first?-1:b.lv,seed:b.seed,...(first?{}:{vd:b.vd}),sk:b.sk,mis:b.mis,rivni:b.rivni,ln:b.ln,hatky:b.hatky,liudy:b.dim,kl:b.kl,my:b.own,jogo:b.foe,zamok:Math.min(3,stage(D.S.p)),imja:b.n,nag:G.Dyva?G.Dyva.zysk(id):D.gain(D.get(id)),done:r=>{note();if(r&&r.won||!D.cur)G.Meniu.map();else G.Meniu.go(()=>fight(id))}});G.Meniu.fought();free()}
 // бій скінчився: записуємо одразу, не чекаючи кнопки, щоб перезавантаження нічого не з'їло
 function note(){const b=G.Hra.B,s=G.Hra.S;if(!D.cur||!b||!b.over||M.rec===b)return;M.rec=b;const id=D.cur;const won=b.over>0;if(won)D.take(id,false,s.pol);else{D.lose(id,b.z[1].n/(M.dim||130));if(G.Viz)G.Viz.porazka()}M.again=won?null:id}
 const free=()=>{ch.clear();M.persh=1;Fn=null;g&&(dirty=true)};// поки бій, пам'ять мапи вільна
