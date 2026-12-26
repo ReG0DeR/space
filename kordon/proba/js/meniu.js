@@ -167,6 +167,7 @@ M.tick=function(dt,run){fit();if(M.at==='map'&&!wv&&G.Mapa.skip(dt,!!press||Obje
  if(M.at==='play'){let k=dt;if(wv&&wv.k<1.75)k=0;else if(M.ramp<1){M.ramp=Math.min(1,M.ramp+dt/1.5);k=dt*(.12+.88*M.ramp*M.ramp)}if(calm()&&h.S)h.S.shake=h.S.vid=0;run(k)}
  const d=V.V.d;x.save();x.setTransform(d,0,0,d,0,0);x.globalAlpha=1;
  if(M.at==='menu'){menu(dt);if(M.sheet)sheet(dt)}else if(M.at==='map')G.Mapa.tick(dt,!!wv);else{if(G.Mapa)G.Mapa.over();const q=42*u;btn('home',sa.l+9+q/2,sa.t+9+q/2,q,q,{icon:'home',kind:'ghost',round:1,f:home})}
+ if(G.Vyd.vse){if(wv||M.at!=='play')G.Vyd.vse();else for(const q of hits)G.Vyd.mitka(q.x-q.w*.25-8,q.y-q.h*.25-8,q.w*1.5+16,q.h*1.5+22)}
  iris(dt);x.restore();
  if(cv.style){hov=null;const f=mouse&&find(mouse[0],mouse[1]);if(f&&(f.f||f.at)&&!['veil','pan'].includes(f.id))hov=f.id;const c=hov?'pointer':'default';if(c!==M.cur)cv.style.cursor=M.cur=c}};
 M.init=(c,i)=>{cv=c;x=c.getContext('2d');img=i;load();if(G.Mapa){G.Mapa.init(c,null,i);G.MD.load()}if(!G.document||!document.documentElement||!G.addEventListener)return;const st=document.documentElement.style;for(const[k,n]of[['t','top'],['r','right'],['b','bottom'],['l','left']])st.setProperty('--mn-'+k,'env(safe-area-inset-'+n+',0px)');
