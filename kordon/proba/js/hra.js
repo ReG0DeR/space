@@ -18,26 +18,28 @@ let J=null;
 const riven=J=>{const n=Math.max(1,Math.min(4,1+(J.lv||0)*.5)),r={};for(const k of J.jogo||[])r[k]=n;return r};
 // голова сусіда: виграв з повним замком двічі поспіль, і він уже думає швидше, чотири рази, і ще; виграв ледь-ледь, нічого не міняється; програв, і наступний на щабель простіший. Людей не додаю
 // перші шість боїв голова в усіх проста, далі розумнішає потроху, без стіни; хто виграє впевнено, для того швидше
-const stelia=(n,ws)=>n<6?0:(n-5)*.17+(ws>=6?.4:0);
-const holova=k=>Math.max(0,Math.min(2,(k===undefined?1:k)+(D.ws>=8?2:D.ws>=4?1:0)-(D.ls?.7:0),stelia(D.n,D.ws)));
+const stelia=(n,ws)=>n<3&&ws<3?-.8:n<6?(ws>=4?.2:-.4):(n-5)*.17+(ws>=6?.4:0);
+const holova=k=>{const l=Math.min(3,D.ls||0);return Math.max(-1,Math.min(2,(k===undefined?1:k)+(D.ws>=8?2:D.ws>=4?1:0),stelia(D.n,D.ws))-l*.7)};
 function start(o){if(o!==undefined)J=o;const w=innerWidth,h=innerHeight,H=V.lenFor(w,h),first=!D.n&&!(J&&J.lv>=0),own=J&&J.my||D.own;const lv=J&&J.lv!==undefined?J.lv:first?-1:Math.max(-.6,Math.min(6,(D.w-1.5)*.5)-Math.min(3,D.ls)*.5);
- const l3=J&&J.zamok!==undefined?J.zamok:Math.min(3,D.w),dx=6.9+l3*1.15;B=G.B=new G.Bii({H,op:w>h?[[-7.2-l3*.35,0],[8.6+l3*.2,0],[-6.6-l3*.3,-8]]:[[-dx,-.6],[dx,-.6],[-dx,5]],op2:w>h?[[-7.2,0],[8.6,0],[-6.6,7.5]]:0,easy:first,own,own2:J&&J.jogo,riv:J&&J.rivni?[J.rivni,riven(J)]:0,n:J&&J.liudy,ln:J&&J.ln,mz:[.34,.5],...(J&&J.vd&&G.NOROV&&G.NOROV[J.vd]&&G.NOROV[J.vd].o||{}),kinds:J&&J.hatky,mis:J&&J.mis||G.MISC||'zyma',hard:J&&J.vd?0:Math.max(0,Math.round(lv)),seed:J&&J.seed||G.SEED||0});B.kl=J&&J.kl||[1,1];B.zm=1;const nr=J&&J.vd&&G.NOROV&&G.NOROV[J.vd];U=nr?new G.Bot(B,1,nr.P,holova(J.sk)):new G.Susid(B,1,lv);V.clear();V.plan(B);
+ const l3=J&&J.zamok!==undefined?J.zamok:Math.min(3,D.w),dx=6.9+l3*1.15;B=G.B=new G.Bii({H,op:w>h?[[-7.2-l3*.35,0],[8.6+l3*.2,0],[-6.6-l3*.3,-8]]:[[-dx,-.6],[dx,-.6],[-dx,5]],op2:w>h?[[-7.2,0],[8.6,0],[-6.6,7.5]]:0,easy:first,own,own2:J&&J.jogo,riv:J&&J.rivni?[J.rivni,riven(J)]:0,n:J&&J.liudy,ln:J&&J.ln,mz:[.34,.5],...(J&&J.vd&&G.NOROV&&G.NOROV[J.vd]&&G.NOROV[J.vd].o||{}),kinds:J&&J.hatky||(first?['koni','koni']:undefined),mis:J&&J.mis||G.MISC||'zyma',hard:J&&J.vd?0:Math.max(0,Math.round(lv)),seed:J&&J.seed||G.SEED||0});B.kl=J&&J.kl||[1,1];B.zm=1;B.vd=J&&J.vd||'';const nr=J&&J.vd&&G.NOROV&&G.NOROV[J.vd];U=nr?new G.Bot(B,1,nr.P,holova(J.sk)):new G.Susid(B,1,lv);V.clear();V.plan(B);
  S={t:0,bt:0,rate:1,snd:D.snd,lvl:l3,own:own.slice(),nozh:D.k<3,first,rv:0,hand:null,nk0:null,nk1:null,word:null,shake:0,vid:first?0:.6,stop:0,sr:sa('r'),st:sa('t')};
  S.ur=G.Uroky&&!(J&&J.bezUrokiv)?new G.Uroky(D.l|(D.k>=4?1:0),D.n,l=>{D.l=l;save()}):null;fit();B.live=!first;S.demo=first?0:-1;P.P={L:{u:[]},id:1001+5*(D.n%5),st:{}};P.Scr={at:'play'}}
 const sa=k=>{try{return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'+k))||0}catch(e){return 0}};
 let dq=0;function fit(){const w=innerWidth,h=innerHeight,m=Math.max(w,h)>1200?1.25:2;if(!dq)dq=Math.min(m,devicePixelRatio||1);V.size(w,h,dq,B.H)}
 
 // --- палець ---
-let pid=null;const at=e=>{const[x,y]=V.back(e.clientX,e.clientY);return[cl(x,0,W),cl(y,0,B.H)]};
+let pid=null;const PL=G.Palets,at=(e,k)=>{const[x,y]=PL?PL[k](e,B):V.back(e.clientX,e.clientY);return[cl(x,0,W),cl(y,0,B.H)]};
 function down(e){if(G.Meniu&&G.Meniu.down(e)){e.preventDefault&&e.preventDefault();return}e.preventDefault&&e.preventDefault();call('wake');/*гучність у меню*/if(P.S&&!G.Meniu)P.S.d.set.snd=P.S.d.set.mus=D.snd;
  const i=S.ic;if(i&&hyp(e.clientX-i[0],e.clientY-i[1])<i[2]){D.snd=S.snd=D.snd?0:1;if(P.S)P.S.d.set.snd=P.S.d.set.mus=D.snd;save();return}
  if(B.over){if(S.btn&&S.btn.k>.5){S.btn.dn=1;call('btn')}return}if(pid!==null)return;pid=e.pointerId;
  if(S.demo>=0){S.demo=-1;S.hand=null;B.inp[0].on=false;B.live=true;S.bt=0}
- const I=B.inp[0],q=at(e);for(const v of B.sela)if(hyp(v.x-q[0],v.y-q[1])<3){v.k0=1;Z.grow()}
- I.on=true;I.nw=1;I.x=q[0];I.y=q[1];S.tap=1}
-function move(e){if(G.Meniu&&G.Meniu.move(e)){e.preventDefault&&e.preventDefault();return}if(e.pointerId!==pid||B.over)return;const q=at(e);B.inp[0].x=q[0];B.inp[0].y=q[1]}
+ const I=B.inp[0],q=at(e,'down'),r=V.back(e.clientX,e.clientY);for(const v of B.sela)if(hyp(v.x-r[0],v.y-r[1])<3){v.k0=1;Z.grow()}
+ I.on=true;I.nw=1;I.vid=0;I.vt=0;I.x=I.X=q[0];I.y=I.Y=q[1];S.tap=1}
+function move(e){if(G.Meniu&&G.Meniu.move(e)){e.preventDefault&&e.preventDefault();return}if(e.pointerId!==pid||B.over)return;const q=at(e,'move');B.inp[0].X=q[0];B.inp[0].Y=q[1]}
 function up(e){if(G.Meniu&&G.Meniu.up(e)){e.preventDefault&&e.preventDefault();return}if(S.btn&&S.btn.dn){pid=null;const j=J;if(j&&j.done){J=null;j.done({won:!!S.won,kotly:S.kot||0,polon:S.pol||0,sek:Math.round(S.bt),moi:Math.ceil(B.z[0].n),jogo:Math.ceil(B.z[1].n),hatky:B.sela.filter(v=>v.o===0).map(v=>v.k)})}else start();return}if(e.pointerId!==pid)return;pid=null;
- B.inp[0].on=false}
+ if(G.Meniu&&G.Meniu.at&&G.Meniu.at!=='play')B.inp[0].on=false;else B.inp[0].vid=1}
+// рука в навчанні тримає палець так само: точка вище, палець нижче; ріже вона просто по шийці
+function ruka(){const h=S.hand,r=S.ruk||(S.ruk={o:0,dn:0});S.pal=pid!==null&&PL?PL.p:null;if(!h||!PL||!PL.dotyk())return;const a=V.X(h.x,h.y),b=V.Y(h.x,h.y);if(h.dn&&!r.dn){r.x=a;r.y=b;r.o=0}r.dn=h.dn?1:0;if(S.ur&&S.ur.k==='riz')r.o=0;else if(h.dn)r.o=Math.max(r.o,Math.min(PL.VID,hyp(a-r.x,b-r.y)*.9));else if(h.al<.05)r.o=0;h.o=r.o}
 
 // показ перед першим боєм: рука тисне, лінія повзе, відпустила, лінія вертається
 function demo(dt){S.demo+=dt;const T=3.6,u=S.demo%T,I=B.inp[0],y0=B.mid,x0=W/2+Math.sin(Math.floor(S.demo/T)*2.1)*7;const h=S.hand=S.hand||{};h.al=cl(Math.min(u/.3,(T-u-.7)/.3),0,1);h.dn=u>.5&&u<2.3;const k=cl((u-.6)/1.3,0,1);h.x=x0;h.y=y0+1.5-k*k*(3-2*k)*13;if(u<=.5)h.y+=(.5-u)*5;
@@ -57,9 +59,19 @@ function nudno(dt){const z=B.z[0],do_=B.ter-B.tysha;S.nud=do_<0;if(do_>3||B.inp[
 if(G.document&&G.document.body&&G.setInterval){let el=null;G.setInterval(()=>{const on=B&&S&&S.nud&&B.live&&!B.over&&!G.PAUZA&&(!G.Meniu||G.Meniu.at==='play')&&!(G.Dvoe&&G.Dvoe.on);if(!on){if(el)el.style.opacity=0;return}
  if(!el){el=document.createElement('div');el.innerHTML='<b>Людям нудно стояти</b><br>Ідуть до Мура. Тисни!';el.style.cssText='position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-100%);background:#fffaf0;color:#2b1d3a;border-radius:16px;padding:8px 16px 9px;font:700 15px/1.25 KorInter,Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 3px 0 #d8c39b;opacity:0;transition:opacity .25s';const h=document.createElement('i');h.style.cssText='position:absolute;left:50%;bottom:-7px;width:15px;height:15px;margin-left:-7px;background:#fffaf0;transform:rotate(45deg)';el.appendChild(h);document.body.appendChild(el)}
  const z=B.z[0],w=el.offsetWidth/2+10,a=V.X(z.x,z.y);el.style.left=Math.max(w,Math.min(innerWidth-w,a))+'px';el.style.top=V.Y(z.x,z.y)-V.V.c*10+'px';el.style.opacity=1},200)}
+const vib=a=>{try{if(P.S&&P.S.d.set.vib&&navigator.vibrate)navigator.vibrate(a)}catch(q){}};
 function events(){for(const e of B.ev){
   if(e.k==='kotel'){const my=e.s===1;if(e.n>=3)S[my?'nk1':'nk0']=null;S.ost=e;S.osT=S.t;V.pocket({...e,n:e.v});V.ripple(e.x,e.y,Math.min(1.5,.5+e.n*.035));if(e.vz){V.caps.push({x:e.gx,y:e.gy,s:0,t:0});call('win')}if(e.n>=3){S.stop=.11;S.slow=.4;S.shake=Math.min(1,.35+e.n*.03);Z.cut();if(my){S.kot=(S.kot||0)+1;S.mxr=Math.max(S.mxr||0,e.v*(B.kl?B.kl[1]:1));S.pol=(S.pol||0)+e.n*(B.kl?B.kl[1]:1);D.k++;S.nozh=D.k<3;save()}try{if(P.S&&P.S.d.set.vib&&navigator.vibrate)navigator.vibrate(my?[18,40,30]:60)}catch(q){}}}
   else if(e.k==='selo'){e.v.k0=1;Z.selo(e.s===0);if(e.s===0&&S.ur)S.ur.vyvchyv('hatka');V.puff(e.v.x,e.v.y,e.s,12,1.3)}
+  // споруди: ріг кличе клин, тятиви, гармати; дзенькіт каже, що твоя споруда знов готова
+  else if(e.k==='hotova'){if(e.s===0){ins('kl',79,.32);ins('kl',86,.26,.08)}}
+  else if(e.k==='pryk'){e.v.k0=1;if(e.kd==='koni'){const n=e.s?[50,50,55]:[57,57,62];n.forEach((m,i)=>{call('tone',440*Math.pow(2,(m-69)/12),i<2?.09:.26,{type:'sawtooth',v:.17,at:i*.1,lp:1300});});S.shake=Math.max(S.shake,.25)}else if(e.kd==='zuby')noi(.2,{type:'highpass',f:5200,v:.16})}
+  else if(e.k==='zalp')noi(.24,{type:'bandpass',f:2600,to:900,q:2,v:.4});
+  else if(e.k==='strily'){for(let i=0;i<5;i++)noi(.03,{type:'bandpass',f:1500+i*160,q:3,v:.3,at:i*.022});S.shake=Math.max(S.shake,.35);vib(18)}
+  else if(e.k==='postril'){ins('bu',40,.85);noi(.2,{type:'lowpass',f:700,to:160,v:.7});S.shake=Math.max(S.shake,.4)}
+  else if(e.k==='buc'){S.stop=.08;S.slow=.35;S.shake=1;ins('bu',40,.9);noi(.14,{type:'lowpass',f:420,v:.7});vib([30,30,50]);V.ripple(e.x,e.y,1.5);V.puff(e.x,e.y,e.s,12,1.4)}
+  else if(e.k==='vybuh'){S.stop=.07;S.slow=.3;S.shake=1;ins('bu',33,1);noi(.45,{type:'lowpass',f:260,v:.9});noi(.1,{type:'highpass',f:1800,v:.35});vib([50,30,80]);V.ripple(e.x,e.y,1.5);V.puff(e.x,e.y,e.s,16,2);V.puff(e.x,e.y,1-e.s,12,1.6)}
+  else if(e.k==='zhest'){if(e.n==='bum')for(let i=0;i<3;i++)ins('bu',43,.55,i*.2);else if(e.n==='rev')call('tone',150,.35,{type:'sawtooth',to:90,v:.16,lp:700});else if(e.n==='stoiu'){ins('bu',36,.7);S.shake=Math.max(S.shake,.25)}}
   else if(e.k==='dim'){B.z[e.s].sc=1;if(S.t-(S.dt||0)>.07){S.dt=S.t;ins('lu',e.s?50:SC[Math.min(11,3+((S.di=(S.t-(S.d0||0)<.6?(S.di||0)+1:0))%8))],.12);S.d0=S.t}}
   else if(e.k==='vtik'){if(B.ter&&e.s===0)S.vt=(S.vt||0)+1}
   else if(e.k==='vbyto'){V.down(e);if(e.s===0&&hyp(e.x-B.z[1].x,e.y-B.z[1].y)<13)S.vbyto=(S.vbyto||0)+1;noi(.05,{type:'highpass',f:1800,v:.16})}
@@ -88,7 +100,7 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
  const q=1/60;S.ak=Math.min(.06,(S.ak||0)+(Math.abs(dt-q)<.003?q:dt)*r);while(S.ak>=q-1e-6){S.ak-=q;if(B.live){U.step(q);S.bt+=q;S.mal=Math.min(S.mal===undefined?1e9:S.mal,B.z[0].n)}B.step(q);S.ni=(S.ni||0)+1;if(S.ni%6===0&&B.live)B.necks()}neckView('nk1',1,dt);neckView('nk0',0,dt);{const a=S.nk1,b=S.nk0;if(a&&b&&a.al>.05&&b.al>.05&&Math.hypot(a.tx-b.tx,a.ty-b.ty)<9){const q=a.n>=b.n*1.3?b:a;q.al=Math.max(0,q.al-dt*9)}}
  // тісто поскрипує, поки повзе; під мурами гупає
  const F=B.foc[0];if(B.live&&F&&F.go>.3&&B.inp[0].p>.5&&S.t>creak){creak=S.t+.17;noi(.2,{type:'bandpass',f:260+Math.random()*160,to:420,q:3,v:.07,atk:.06})}if((B.z[0].sg||B.z[1].sg)&&S.t>drum){drum=S.t+.42;ins('bu',B.z[1].sg?50:44,.55);S.shake=Math.max(S.shake,.12)}
- events()}
+ ruka();events()}
 
 let last=0,sl=0,fr=0,busy=0;let gt=0;function loop(t){requestAnimationFrame(loop);if(G.PAUZA){last=t;return}if(!V.due(t))return;const n=(t-last)/1000||.016;last=t;const a=performance.now();{const q=cl(n,.001,.045),run=k=>{if(k)step(k);V.frame(B,S,k)};G.Meniu?G.Meniu.tick(q,run):run(q)}call('tick');
  // ?m показує, скільки мілісекунд їсть кадр; ?x=6 удає вшестеро слабший процесор

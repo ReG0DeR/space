@@ -16,13 +16,15 @@ const MEZHI={riz:[5,24],   // скільки людей має бути в яз�
  dob:[10,90],terp:[0,1.6]};// коли йде добивати замок; терпіння між ударами
 const KEYS=Object.keys(MEZHI);
 // між простою головою й розумною є проміжні: 0, .3, 1.5 …
-const rozum=g=>{const i=Math.max(0,Math.min(GOLOVA.length-1,Math.floor(g))),a=GOLOVA[i],b=GOLOVA[Math.min(GOLOVA.length-1,i+1)],k=Math.min(1,Math.max(0,g-i)),o={};for(const n in a)o[n]=a[n]+(b[n]-a[n])*k;return o};
+// нижче нуля: сонний, для того, хто програє поспіль
+const SON={re:2.4,mim:3.6,pau:4,hv:8,duma:0,znak:1.3,oko:.08,zhad:2.4,stoj:6,zamah:1.2};
+const rozum=g=>{if(g<0){const a=GOLOVA[0],k=Math.min(1,-g),o={};for(const n in SON)o[n]=a[n]+(SON[n]-a[n])*k;return o}const i=Math.max(0,Math.min(GOLOVA.length-1,Math.floor(g))),a=GOLOVA[i],b=GOLOVA[Math.min(GOLOVA.length-1,i+1)],k=Math.min(1,Math.max(0,g-i)),o={};for(const n in a)o[n]=a[n]+(b[n]-a[n])*k;return o};
 class Bot{
  constructor(b,s,P,g=1){this.b=b;this.s=s;this.P=P;this.g=typeof g==='number'?rozum(g):g;this.buf=[];this.w=1+this.g.pau*.5;this.a=null;this.vt=0;let q=(b.seed*7+s*131+11)%2147483647;this.R=()=>{q=q*16807%2147483647;return(q-1)/2147483646};this.st='zhde'}
  // поле очима цього боку: своє внизу
  look(){const b=this.b,s=this.s,H=b.H,fy=s?y=>H-y:y=>y,L=b.L,nk=q=>{const k=b.neck[q];return k&&{ax:k.ax,ay:fy(k.ay),bx:k.bx,by:fy(k.by),d:k.d,n:k.n,area:k.area}},P=[];for(let u=1.5;u<L.len-1;u+=2.5){const p=b.at(L,u);P.push({x:p.x,y:fy(p.y),d:0})}
   for(const m of b.m[1-s])if(!m.run)for(const p of P)if(Math.abs(m.px-p.x)<4&&Math.abs(fy(m.py)-p.y)<4)p.d++;const f=b.foc[1-s],z=b.z[s],o=b.z[1-s];
-  return{t:b.t,H,P,mine:nk(s),his:nk(1-s),hf:f&&b.inp[1-s].on?{x:f.x,y:fy(f.y),go:f.go>.3}:null,mz:{x:z.x,y:fy(z.y),n:z.n},hz:{x:o.x,y:fy(o.y),n:o.n},ha:b.sela.map(v=>({x:v.x,y:fy(v.y),me:v.o===s})),near:b.m[1-s].some(m=>H2(m.px-z.x,m.py-z.y)<13)}}
+  return{t:b.t,H,P,mine:nk(s),his:nk(1-s),hf:f&&b.inp[1-s].on?{x:f.x,y:fy(f.y),go:f.go>.3}:null,mz:{x:z.x,y:fy(z.y),n:z.n},hz:{x:o.x,y:fy(o.y),n:o.n},ha:b.sela.map(v=>({x:v.x,y:fy(v.y),me:v.o===s,hot:v.hot,k:v.k})),rdy:b.sela.some(v=>v.o===s&&v.hot>=1),near:b.m[1-s].some(m=>H2(m.px-z.x,m.py-z.y)<13)}}
  np(v,x,y){let q=1e9,r=v.P[0]||{x:20,y:v.H/2};for(const p of v.P){const d=H2(p.x-x,p.y-y);if(d<q){q=d;r=p}}return r}
  inshyi(v){const x=v.hf?v.hf.x:this.x;return x<20?29+this.R()*7:4+this.R()*7}
  mm(){return(this.R()+this.R()-1)*this.g.mim}
@@ -59,17 +61,19 @@ class Bot{
  rizh(k){const l=k.d||1,f=this.R()<.5,A=f?[k.ax,k.ay]:[k.bx,k.by],B=f?[k.bx,k.by]:[k.ax,k.ay],x=(B[0]-A[0])/l,y=(B[1]-A[1])/l;this.do('riz',[[A[0]-x*1.5,A[1]-y*1.5],[B[0]+x*2,B[1]+y*2]],.15+.3*this.R());return true}
  save(v){const k=v.mine,h=v.hf;if(!k||!h)return false;const a=H2(h.x-k.ax,h.y-k.ay)<H2(h.x-k.bx,h.y-k.by),p=a?[k.ax,k.ay]:[k.bx,k.by],q=a?[k.bx,k.by]:[k.ax,k.ay],l=k.d||1;if(H2(h.x-p[0],h.y-p[1])>5)return false;this.do('riat',[p,[p[0]+(p[0]-q[0])/l*4,p[1]+(p[1]-q[1])/l*4]],.6);return true}
  pick(v){const P=this.P,R=this.R,g=this.g;
+  if(P.poch&&!this.poch){this.poch=1;if(this.pochatok(v))return}
   // Мур: далі середини не йде. Ріже довгі язики й відтискає назад лише своє
   if(P.mur&&!this.nx){if(this.cut(v))return;let q=null;for(const p of v.P)if(p.y>v.H/2+1.5&&(!q||p.y>q.y))q=p;if(!q||v.his&&v.his.n>2){this.w=.2;return}if(v.hf&&v.hf.go&&R()<.6)return this.do('stoit',[[v.hf.x,v.hf.y+3],[v.hf.x,v.hf.y+2.2]],.45);return this.namir('lize',[[q.x,q.y],[q.x,v.H/2-.5]],1.2)}
   if(this.nx){const n=this.nx;this.nx=null;const p=this.np(v,n[0],v.H/2);return this.do('lize',[[p.x,p.y],[n[0],p.y-P.dal]],P.tryv)}
   if(this.cut(v))return;
+  if(P.poch==='hospodar'&&g.duma>.05){const h=v.ha.find(h=>!h.me&&h.y>v.H/2-3&&h.hot>.4);if(h&&!(v.his&&v.his.n>5)&&R()<.25+.3*g.duma){this.zhest('moie',.7);return this.namir(...this.na(v,h,1.6))}}
   if(v.mine&&v.hf&&R()<P.riat*g.duma&&this.save(v))return;
   // той тисне: чекати, відбивати чи бити в інший кінець
   if(v.hf&&v.hf.go){const a=P.tysk+P.trym+P.inde+.01,r=R()*a;if(r<P.trym)return this.do('stoit',[[v.hf.x,v.hf.y+3],[v.hf.x,v.hf.y+2.2]],.45);if(r<P.trym+P.inde){const x=v.hf.x<20?28+R()*8:4+R()*8,p=this.np(v,x,v.H/2);return this.do('lize',[[p.x,p.y],[p.x+(20-p.x)*.2,p.y-P.dal*.8]],P.tryv*.7)}this.w=.2;return}
   if(v.his&&v.his.n>2&&R()<.7){this.w=.2;return}// росте язик: хай лізе
   const C=[],ad=(k,w,f)=>w>0&&C.push([k,w*(.4+.6*R()),f]);
   if(v.hz.n<P.dob)ad('dobyv',4,()=>this.namir('dobyv',[this.pt(this.np(v,v.hz.x+(R()-.5)*8,v.hz.y+8)),[v.hz.x+(R()-.5)*7,v.hz.y+1]],2));
-  for(const h of v.ha)if(!h.me)ad('hata',P.hata*(1+(h.y-v.H/2)/v.H),()=>this.namir('lize',[this.pt(this.np(v,h.x,h.y+3)),[h.x,h.y-2.2]],1.2));
+  for(const h of v.ha)if(!h.me)ad('hata',(P.hata+.5*g.duma)*(1+.7*g.duma)*(h.hot>.75?1:.3)*(P.hyt&&v.hf&&Math.abs(v.hf.x-h.x)<11?.1:1)*(1+(h.y-v.H/2)/v.H),()=>this.namir('lize',[this.pt(this.np(v,h.x,h.y+3)),[h.x,h.y-2.2]],1.2));
   ad('zamok',P.zam,()=>{const x=20+(R()-.5)*22,p=this.np(v,x,v.H/2);this.namir('lize',[[p.x,p.y],[p.x+(20-p.x)*.35,p.y-P.dal]],P.tryv)});
   if(v.P.length>5)ad('tonk',P.tonk,()=>{const Q=v.P.slice(1,-1);let q=Q[0],m=1e9;for(const p of Q){const e=p.d+R()*(1.5+4*(1-g.duma));if(e<m){m=e;q=p}}this.namir('lize',[[q.x,q.y],[q.x+(R()-.5)*4,q.y-P.dal]],P.tryv)});
   {let y=0,q=null,s=0;for(const p of v.P){s+=p.y;if(p.y<(q?q.y:1e9))q=p}s/=v.P.length||1;y=q?s-q.y:0;if(y>4&&P.vab)ad('vab',P.vab*Math.min(2,y*.2),()=>this.namir('lize',[[q.x,q.y],[q.x+(20-q.x)*.3,q.y-P.dal]],P.tryv))}
@@ -78,8 +82,20 @@ class Bot{
   ad('obm',P.obm,()=>{const l=R()<.5,x=l?7:33,p=this.np(v,x,v.H/2);this.namir('obm',[[p.x,p.y],[p.x,p.y-6]],.55);this.pl.nx=[l?31:9]});
   if(!C.length){this.w=.3;return}let q=C[0];for(const c of C)if(c[1]>q[1])q=c;q[2]();if(q[0]==='vym')this.w=1.2}
  pt(p){return[p.x,p.y]}
+ zhest(n,t=1.1){if(this.s!==1)return;const g=this.b.gen;g.zn=n;g.zh=t;this.b.ev.push({k:'zhest',n,t})}
+ // хатка, по яку варто йти: чужа чи нічия, ближча до мене й готова до приколу
+ hatka(v){let q=null,m=-1e9;for(const h of v.ha)if(!h.me){const e=h.y-v.H/2+(h.hot>.75?6:0);if(e>m){m=e;q=h}}return q}
+ na(v,h,t=1.4){return['lize',[this.pt(this.np(v,h.x,h.y+3)),[h.x,h.y-2.4]],t]}
+ // перші секунди в кожного свої: за ними його й упізнають
+ pochatok(v){const n=this.P.poch,R=this.R,h=this.hatka(v);
+  if(n==='hariachyj'){this.zhest('rev',.8);if(!h)return false;this.do(...this.na(v,h,.5));this.a.p.push([cl(h.x+(20-h.x)*.5,2,W-2),h.y-this.P.dal]);return true}// мчить крізь хатку далі, не спиняється
+  if(n==='hospodar'){this.zhest('moie');if(!h)return false;this.namir(...this.na(v,h,2.2));return true}
+  if(n==='hytrun'){const l=h?h.x>20:R()<.5,x=l?7:33,p=this.np(v,x,v.H/2);this.zhest('hop');this.do('obm',[[p.x,p.y],[p.x,p.y-5]],.7);this.a.nx=[h?h.x:40-x];return true}
+  if(n==='rybalka'){this.zhest('maniu',1.6);const x=h?h.x:20,p=this.np(v,x,v.H/2);this.do('vym',[[p.x,p.y+.5],[p.x,p.y+11]],2);this.lv=v.t;return true}
+  if(n==='lavyna'){this.zhest('bum',1.4);const a=[];for(let i=0;i<6;i++){const x=4+i*6.4,p=this.np(v,x,v.H/2);a.push([p.x,p.y-3.4])}const p=this.np(v,3,v.H/2);this.do('lize',[[p.x,p.y],...a],.5);return true}
+  if(n==='mur'){this.zhest('stoiu',1.6);this.w=1;return true}return false}
 }
 const P0=(n,v)=>v.t>50?n*.75:n;
 // звички добрано у змаганні (test/haraktery.cjs), руками не правити
-/*NOROV*/G.NOROV={"hariachyj":{"n":"Гарячий","P":{"riz":5,"tysk":0,"trym":0.01,"inde":0.93,"hata":1.12,"zam":2.42,"tonk":2.84,"zmin":0.26,"vab":2.5,"vym":0,"obm":0,"dal":13,"tryv":2.08,"vidv":0,"riat":0.88,"dob":31.23,"terp":0.19}},"hospodar":{"n":"Господар","P":{"riz":11,"tysk":0.82,"trym":0.26,"inde":0.02,"hata":3,"zam":0,"tonk":0.2,"zmin":0,"vab":0.2,"vym":0.15,"obm":0,"dal":6.4,"tryv":1.21,"vidv":0.37,"riat":0.52,"dob":36.41,"terp":1.03,"ober":0.9},"o":{"hz":[1,2]}},"hytrun":{"n":"Хитрун","P":{"riz":10,"tysk":0,"trym":0,"inde":1,"hata":0.8,"zam":0.14,"tonk":2,"zmin":0.02,"vab":0.5,"vym":0.06,"obm":1.2,"dal":11,"tryv":1.5,"vidv":0.55,"riat":0.62,"dob":17.65,"terp":0.3,"hyt":1}},"rybalka":{"n":"Рибалка","P":{"riz":15.26,"tysk":0.59,"trym":0.43,"inde":0.74,"hata":1.19,"zam":0.58,"tonk":0.95,"zmin":0.06,"vab":0.68,"vym":3,"obm":0.01,"dal":8.64,"tryv":1.28,"vidv":0.12,"riat":0.47,"dob":89.13,"terp":0.53,"ober":0.6}},"lavyna":{"n":"Лавина","P":{"riz":16.74,"tysk":0.55,"trym":0.53,"inde":0.75,"hata":0.64,"zam":0,"tonk":0.8,"zmin":3,"vab":1.29,"vym":0,"obm":0,"dal":5.32,"tryv":1.19,"vidv":0.31,"riat":0.7,"dob":10.71,"terp":0.38,"ober":0.7}},"mur":{"n":"Мур","P":{"riz":8,"tysk":0.03,"trym":1,"inde":0.14,"hata":3,"zam":0.41,"tonk":1.63,"zmin":0.33,"vab":0.5,"vym":0,"obm":0,"dal":3.35,"tryv":2.27,"vidv":0.47,"riat":0.5,"dob":13.62,"terp":1.3,"mur":1},"o":{"ter":14}}};/*END*/
+/*NOROV*/G.NOROV={"hariachyj":{"n":"Гарячий","P":{"riz":5,"tysk":0,"trym":0.01,"inde":0.93,"hata":1.12,"zam":2.42,"tonk":2.84,"zmin":0.26,"vab":2.5,"vym":0,"obm":0,"dal":13,"tryv":2.08,"vidv":0,"riat":0.88,"dob":31.23,"terp":0.19,"poch":"hariachyj"}},"hospodar":{"n":"Господар","P":{"riz":11,"tysk":0.82,"trym":0.26,"inde":0.02,"hata":2.4,"zam":0,"tonk":0.2,"zmin":0,"vab":0.2,"vym":0.15,"obm":0,"dal":6.4,"tryv":1.21,"vidv":0.37,"riat":0.52,"dob":36.41,"terp":1.03,"ober":0.9,"poch":"hospodar"},"o":{"hz":[1,1.05]}},"hytrun":{"n":"Хитрун","P":{"riz":10,"tysk":0,"trym":0,"inde":1,"hata":0.5,"zam":0.14,"tonk":2,"zmin":0.02,"vab":0.5,"vym":0.06,"obm":2,"dal":11,"tryv":1.5,"vidv":0.55,"riat":0.62,"dob":17.65,"terp":0.3,"hyt":1,"poch":"hytrun"}},"rybalka":{"n":"Рибалка","P":{"riz":15.26,"tysk":0.59,"trym":0.43,"inde":0.74,"hata":1.19,"zam":0.58,"tonk":0.95,"zmin":0.06,"vab":0.68,"vym":3,"obm":0.01,"dal":8.64,"tryv":1.28,"vidv":0.12,"riat":0.47,"dob":89.13,"terp":0.53,"ober":0.6,"poch":"rybalka"}},"lavyna":{"n":"Лавина","P":{"riz":16.74,"tysk":0.55,"trym":0.53,"inde":0.75,"hata":0.64,"zam":0,"tonk":0.8,"zmin":3,"vab":1.29,"vym":0,"obm":0,"dal":5.32,"tryv":1.19,"vidv":0.31,"riat":0.7,"dob":10.71,"terp":0.38,"ober":0.7,"poch":"lavyna"}},"mur":{"n":"Мур","P":{"riz":8,"tysk":0.03,"trym":1,"inde":0.14,"hata":3,"zam":0.41,"tonk":1.63,"zmin":0.33,"vab":0.5,"vym":0,"obm":0,"dal":3.35,"tryv":2.27,"vidv":0.47,"riat":0.5,"dob":13.62,"terp":1.3,"mur":1,"poch":"mur"},"o":{"ter":14}}};/*END*/
 G.Bot=Bot;G.BotK={GOLOVA,MEZHI,KEYS}})(typeof globalThis!=='undefined'?globalThis:window);

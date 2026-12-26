@@ -13,35 +13,50 @@
 @font-face{font-family:KorInter;font-weight:900;src:url(font/inter-900.woff2) format('woff2');font-display:swap}
 :root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px)}
 html,body{margin:0;height:100%;background:#2b1d3a;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;outline:0}
 </style>
 </head>
 <body>
 <canvas id="k" role="img" aria-label="Гра Кордон: тисни пальцем на лінію, і вона повзе до сусіда"></canvas>
+<script>
+// лупа й довгий дотик айфона: забираємо їх у канви, а справжні кнопки й поля лишаємо як є (їм потрібен click). Звук будимо на піднятому пальці: так айфон його дозволяє
+(function(){var L={passive:false,capture:true},live=function(e){for(var t=e.target;t&&t!==document.body&&t.nodeType===1;t=t.parentNode){if(/^(BUTTON|INPUT|TEXTAREA|SELECT|A|LABEL)$/.test(t.tagName)||t.onclick||t.isContentEditable)return true}return false},no=function(e){if(!live(e)&&e.cancelable)e.preventDefault()};
+['touchstart','touchmove','touchend'].forEach(function(k){document.addEventListener(k,no,L)});['dblclick','gesturestart','gesturechange','contextmenu','selectstart'].forEach(function(k){document.addEventListener(k,no,L)});
+document.addEventListener('touchend',function(){try{if(!window.PAUZA)PID.A.wake()}catch(e){}},{passive:true})})()
+</script>
 <script>PID={S:{d:{set:{snd:1,mus:1,vib:1}},save:function(){}}}</script>
-<script>VER='?v=1798263621';MAPA_V=VER.slice(3)</script>
-<script src="js/audio.js?v=1798263621"></script>
-<script src="js/atlas.js?v=1798263621"></script>
-<script src="js/bii.js?v=1798263621"></script>
-<script src="js/susid.js?v=1798263621"></script>
-<script src="js/vyd.js?v=1798263621"></script>
-<script src="js/boty.js?v=1798263621"></script>
-<script src="js/uroky.js?v=1798263621"></script>
-<script src="js/hra.js?v=1798263621"></script>
-<script src="js/mapa-atlas.js?v=1798263621"></script>
-<script src="js/mapa-dani.js?v=1798263621"></script>
-<script src="js/dyva-atlas.js?v=1798263621"></script>
-<script src="js/dyva.js?v=1798263621"></script>
-<script src="js/mapa.js?v=1798263621"></script>
-<script src="js/meniu.js?v=1798263621"></script>
-<script src="js/reklama.js?v=1798263621"></script>
-<script src="js/dvoe.js?v=1798263621"></script>
+<script>VER='?v=1798278487';MAPA_V=VER.slice(3)</script>
+<script src="js/audio.js?v=1798278487"></script>
+<script src="js/atlas.js?v=1798278487"></script>
+<script src="js/bii.js?v=1798278487"></script>
+<script src="js/palets.js?v=1798278487"></script>
+<script src="js/susid.js?v=1798278487"></script>
+<script src="js/nik.js?v=1798278487"></script>
+<script src="js/meniu-atlas.js?v=1798278487"></script>
+<script src="js/kolir.js?v=1798278487"></script>
+<script src="js/harderob.js?v=1798278487"></script>
+<script src="js/vyd.js?v=1798278487"></script>
+<script src="js/boty.js?v=1798278487"></script>
+<script src="js/uroky.js?v=1798278487"></script>
+<script src="js/hra.js?v=1798278487"></script>
+<script src="js/mapa-atlas.js?v=1798278487"></script>
+<script src="js/mapa-dani.js?v=1798278487"></script>
+<script src="js/dyva-atlas.js?v=1798278487"></script>
+<script src="js/dyva.js?v=1798278487"></script>
+<script src="js/mini.js?v=1798278487"></script>
+<script src="js/mezha.js?v=1798278487"></script>
+<script src="js/stolytsia.js?v=1798278487"></script>
+<script src="js/mapa.js?v=1798278487"></script>
+<script src="js/meniu.js?v=1798278487"></script>
+<script src="js/reklama.js?v=1798278487"></script>
+<script src="js/dvoe.js?v=1798278487"></script>
+<script src="js/misto.js?v=1798278487"></script>
 <script>
 ERR='';onerror=function(m,f,l){ERR=m+' '+(f||'').split('/').pop()+':'+l};(function(){var q=new URLSearchParams(location.search);SLOW=+q.get('x')||0;MET=q.has('m');SEED=+q.get('s')||0;if(q.has('0'))try{localStorage.removeItem('kordon-1');localStorage.removeItem('kordon-mapa');if(q.has('w'))localStorage.setItem('kordon-1',JSON.stringify({w:+q.get('w'),n:+q.get('w'),k:0,own:[],ls:0,snd:1}))}catch(e){}
 if(q.has('por')||q.has('vyg'))setInterval(function(){var B=window.Hra&&Hra.B,k=q.has('por')?0:1;if(B&&B.live&&!B.over&&window.Meniu&&Meniu.at==='play'&&B.t>4)B.z[k].n=0},1000);
 setTimeout(function(){['osin','speka','tuman'].forEach(function(m){new Image().src='img/l_'+m+'.webp'+(window.VER||'')})},4000);
-var i=new Image();i.onload=function(){var go=function(){boot(document.getElementById('k'),i)};if(document.fonts&&document.fonts.load)Promise.race([document.fonts.load('900 20px KorInter','Ще раз+1'),new Promise(function(r){setTimeout(r,700)})]).then(go,go);else go()};i.src='img/a.webp?v=1798263621'})()
+var i=new Image();i.onload=function(){var go=function(){boot(document.getElementById('k'),i)};if(document.fonts&&document.fonts.load)Promise.race([document.fonts.load('900 20px KorInter','Ще раз+1'),new Promise(function(r){setTimeout(r,700)})]).then(go,go);else go()};i.src='img/a.webp?v=1798278487'})()
 </script>
 </body>
 </html>

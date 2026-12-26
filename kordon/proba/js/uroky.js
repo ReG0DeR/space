@@ -2,28 +2,30 @@
 // Грати можна крізь неї: щойно палець на екрані, руки нема. Що вивчено, лежить у збереженні (D.l).
 (function(G){
 'use strict';
-const H2=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,BIT={riz:1,hatka:2,riat:4,strily:8,vym:16};
+const H2=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,BIT={riz:1,hatka:2,riat:4,strily:8,vym:16,zar:32};
 // що і коли: кожен повертає точки руки або null
 const U={
  riz:(B,S)=>{const n=B.neck[1];if(!n||n.n<8||n.d>8.8||n.area<55)return null;const l=n.d||1,x=(n.bx-n.ax)/l,y=(n.by-n.ay)/l;return[[n.ax-x*2,n.ay-y*2],[n.bx+x*2,n.by+y*2]]},
  riat:(B,S)=>{const n=B.neck[0],f=B.foc[1];if(!n||n.n<9||n.d>7.5||!S.nk0||S.nk0.al<.5||!f)return null;const a=H2(f.x-n.ax,f.y-n.ay)<H2(f.x-n.bx,f.y-n.by),p=a?[n.ax,n.ay]:[n.bx,n.by],q=a?[n.bx,n.by]:[n.ax,n.ay],l=n.d||1;return[p,[p[0]+(p[0]-q[0])/l*4.5,p[1]+(p[1]-q[1])/l*4.5]]},
  strily:(B,S)=>{if(!(S.vbyto>=2)||B.z[1].n<30)return null;const z=B.z[1];let p=null,q=13;for(const m of B.m[0]){const d=H2(m.px-z.x,m.py-z.y);if(!m.run&&d<q){q=d;p=m}}if(!p)return null;return[[p.px,p.py],[p.px+(20-p.px)*.1,p.py+11]]},
  hatka:(B,S)=>{if(S.bt<3||B.z[0].c>0||B.neck[1]&&B.neck[1].n>10||B.neck[0]&&B.neck[0].n>10)return null;let v=null,q=17;for(const h of B.sela)if(h.o!==0){const c=B.near(B.L,h.x,h.y);if(c.d<q){q=c.d;v=[h,c]}}if(!v)return null;const p=B.at(B.L,v[1].u);return[[p.x,p.y],[v[0].x,v[0].y-1.5]]},
+ // споруда моя й заряджена: притисни лінію, і вона вдарить туди
+ zar:(B,S)=>{if(B.neck[1]&&B.neck[1].n>10||B.neck[0]&&B.neck[0].n>10||B.pryk.some(c=>c.s===0))return null;let v=null,q=22;for(const h of B.sela)if(h.o===0&&h.hot>=1){const c=B.near(B.L,h.x,h.y);if(c.d<q){q=c.d;v=c}}if(!v)return null;const p=B.at(B.L,v.u),z=B.z[1],l=H2(z.x-p.x,z.y-p.y)||1;return[[p.x,p.y+1],[p.x+(z.x-p.x)/l*8,p.y+(z.y-p.y)/l*8]]},
  vym:(B,S)=>{if(S.bt<9||B.neck[1]||B.neck[0]||B.gen.st!=='zhde')return null;const p=B.at(B.L,B.L.len*(.3+.4*((B.seed%7)/7)));if(p.y>B.H*.62)return null;return[[p.x,p.y+.6],[p.x,p.y+11]]}};
 // у якому бою що показуємо: по одному новому на бій
-const RIVEN=n=>n<1?['riz']:n<2?['riz','hatka','riat']:n<3?['riz','riat','hatka','strily']:['riat','strily','vym'];
+const RIVEN=n=>n<1?['riz','zar']:n<2?['riz','zar','hatka','riat']:n<3?['riz','riat','zar','hatka','strily']:['riat','strily','vym'];
 class Uroky{constructor(l,n,save){this.l=l;this.n=n;this.save=save;this.k=null;this.t=0;this.cd=0;this.idle=0;this.raz={};this.povil=1;this.hand=null}
  znaje(k){return!!(this.l&BIT[k])}
  vyvchyv(k){if(this.znaje(k)||k==='hatka'&&!this.n)return;this.l|=BIT[k];if(this.k===k){this.k=null;this.hand=null;this.povil=1;this.cd=2.5}this.save(this.l)}
  step(dt,B,S,on){this.povil=1;this.hand=null;
   // чи зробив сам
-  if(B.rk[0])this.vyvchyv('riz');this.pl=B.foc[0]&&B.foc[0].pull>.6?(this.pl||0)+dt:0;if(this.pl>.7)this.vyvchyv('vym');
+  if(B.rk[0])this.vyvchyv('riz');for(const c of B.pryk)if(c.s===0&&!c.ur){c.ur=1;this.nz=(this.nz||0)+1;if(this.nz>=3)this.vyvchyv('zar')}this.pl=B.foc[0]&&B.foc[0].pull>.6?(this.pl||0)+dt:0;if(this.pl>.7)this.vyvchyv('vym');
   if(on){this.idle=0;if(this.k==='riat'){const n=B.neck[0],I=B.inp[0];if(n&&Math.min(H2(I.x-n.ax,I.y-n.ay),H2(I.x-n.bx,I.y-n.by))<5.5)this.vyvchyv('riat')}
    // відвів людей від мурів: рух назад або просто підняв палець
    this.k=null;return}
   if(this.k==='strily'&&!(U.strily(B,S)))this.vyvchyv('strily');
   this.idle+=dt;this.cd-=dt;
-  if(!this.k&&this.cd<=0)for(const k of RIVEN(this.n)){if(this.znaje(k)||(this.raz[k]||0)>=3)continue;if(k!=='riz'&&k!=='riat'&&this.idle<(k==='strily'?.35:.8))continue;if(U[k](B,S)){this.k=k;this.t=0;this.raz[k]=(this.raz[k]||0)+1;break}}
+  if(!this.k&&this.cd<=0)for(const k of RIVEN(this.n)){if(this.znaje(k)||(this.raz[k]||0)>=3)continue;if(k!=='riz'&&k!=='riat'&&this.idle<(k==='strily'?.35:k==='zar'?1.1:.8))continue;if(U[k](B,S)){this.k=k;this.t=0;this.raz[k]=(this.raz[k]||0)+1;break}}
   if(!this.k)return;const p=U[this.k](B,S);this.t+=dt;const T=this.k==='riz'?1.25:1.7;if(!p||this.t>T*(this.k==='riz'?5:2)){this.k=null;this.cd=this.k==='riz'?1.5:7;return}
   // лише найперше різання й порятунок трохи сповільнюють час
   if(this.k==='riz')this.povil=.3;else if(this.k==='riat')this.povil=.55;

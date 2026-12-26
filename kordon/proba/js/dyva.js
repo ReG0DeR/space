@@ -5,8 +5,8 @@
 const D=G.MD,cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,TAU=Math.PI*2;
 const mk=(w,h)=>{const c=G.mkCanvas?G.mkCanvas(w,h):document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 // замок: [дивина, де стане вдома x, y, клітинок в одиниці малюнка]
-const DV={'-1_1':['snih',-2.3,3.3,.74],'1_0':['harbuz',2.9,-1,.72],'-1_0':['ryba',0.3,3.2,.63],'0_1':['verb',0.6,5.3,.66],'-1_-1':['hryb',0.8,-6,.74],'0_-1':['vedm',0.1,-3.6,.74],
- '1_-1':['pich',2.4,-3.2,.66],'-2_1':['maiak',-4.8,-1.9,.66],'2_-1':['kavun',5,1.3,.61],'0_2':['choven',-4.9,-4.4,.64],'-1_2':['kyt',-4.5,4.1,.57],'2_-2':['kulia',-1.3,-7,.70]};
+const DV={'-1_1':['snih',-2.6,3.3,.74],'1_0':['harbuz',2.9,-1,.72],'-1_0':['ryba',2.6,3.8,.63],'0_1':['verb',-0.6,5.2,.66],'-1_-1':['hryb',0.8,-6,.74],'0_-1':['vedm',0.1,-3.6,.74],
+ '1_-1':['pich',2.4,-3.2,.66],'-2_1':['maiak',-4.8,-1.9,.66],'2_-1':['kavun',5,1.3,.61],'0_2':['choven',-4.9,-4.4,.64],'-1_2':['kyt',-5,4.2,.57],'2_-2':['kulia',-1.3,-7,.70]};
 const CIL=[['2_-3','w1',-2.5,-2.6,.74,'соняшника','Соняшник'],['-6_2','w2',4.8,-3.4,.68,'півня','Півень'],['3_8','w3',5,4.3,.68,'дзвона','Дзвін'],['-9_-6','w4',-4.7,2.5,.72,'місяця','Місяць']];
 const IM={snih:'сніговик',harbuz:'гарбузова хата',ryba:'риба в кризі',verb:'верблюд',hryb:'мухомор',vedm:'ведмідь',pich:'піч на санчатах',maiak:'маяк',kavun:'великий кавун',choven:'човен',kyt:'кит',kulia:'повітряна куля'};
 const ALL=[],BY={};for(const id in DV){const[k,x,y,z]=DV[id];ALL.push(BY[id]={id,k:'d_'+k,x,y,z})}CIL.forEach((c,n)=>ALL.push(BY[c[0]]={id:c[0],k:'d_'+c[1],x:c[2],y:c[3],z:c[4],cil:n+1}));
@@ -27,18 +27,20 @@ const tot={};const total=g=>{if(tot[g.n])return tot[g.n];const seen={'0_0':0},Q=
 // на кого далі: стежкою, щойно до снаги; ні або щойно програв, то як вирішить мапа
 const n0=D.next,t0=D.toward;D.next=()=>{const a=D.S.took.length&&D.S.pislia!=='lost'&&way()[0];if(a){const s=D.get(a);if(D.force(s)<=D.me()*(s.kr?1.5:D.S.n<10?.72:.95))return a}
  // із соняшником: туди, де посиплеться найбільше, тримаючись дороги до цілі
- if(lv()&&D.S.pislia!=='lost'){const g=goal(),w=way()[0];let b=null,q=-1e9;for(const s of D.front()){if(D.edge.size&&!D.edge.has(s.id))continue;const f=D.force(s)/D.me();if(f>.94&&!(s.kr&&f<=1.5))continue;const v=fall(s.id).length*1.1+(s.id===w?1.6:0)+f*2-(f<.4?3:0)-(g?hyp(s.x-g.s.x,s.y-g.s.y)*.05:0)+(s.kr?99:0);if(v>q){q=v;b=s.id}}if(b)return b}
+ if(lv()&&D.S.pislia!=='lost'){const g=goal(),w=way()[0];let b=null,q=-1e9;for(const s of D.front()){if(D.edge.size&&!D.edge.has(s.id))continue;const f=D.force(s)/D.me();if(f>.94&&!(s.kr&&f<=1.5))continue;const v=fall(s.id).length*.6+(s.id===w?1.6:0)+f*2-(f<.4?3:0)-(g?hyp(s.x-g.s.x,s.y-g.s.y)*.05:0)+(s.kr?99:0);if(v>q){q=v;b=s.id}}if(b)return b}
  // далі той, у кого є дивина: так і нове місце, і новий норов щоразу. З них найдужчий, що до снаги
  if(D.S.took.length&&D.S.pislia!=='lost'){let b=null,q=.36;for(const s of D.front()){const o=BY[s.id],f=D.force(s)/D.me();if(!o||o.cil||D.edge.size&&!D.edge.has(s.id))continue;if(f<=(D.S.took.length<3?.62:D.S.n<10?.72:.95)&&f>q){q=f;b=s.id}}if(b)return b}return n0()};
 D.toward=s=>{const g=goal();return g&&s.id===g.s.id&&way()[0]||t0(s)};
 
-// ---- що дає соняшник: узяв замок, і слабші довкола нього здаються самі. Кожне наступне диво пускає це на один замок далі ----
+// ---- що дає соняшник: інколи разом із замком здається слабший сусід. Рідко й потроху: один, а за корону двоє. Хто саме, вирішує місце, тож видно до бою ----
 const lv=()=>CIL.reduce((n,c)=>n+(D.own(D.get(c[0]))?1:0),0),gravci=new Set(),p0=D.put;D.put=(id,q)=>{gravci.add(id);return p0(id,q)};// живі гравці самі не здаються
 let fk='',fv=[],par={};
-function fall(id){const k=id+'_'+D.stamp;if(k===fk)return fv;fk=k;fv=[];par={};const s=D.get(id),L=lv()+(s.kr?1:0);if(!L||s.me||s.hole||D.own(s))return fv;const F=s.p*(s.kr?2:1),seen=new Set([id]),max=1+3*L;let A=[id];for(let h=0;h<=L&&fv.length<max;h++){const N=[];for(const a of A){const q=D.get(a);for(const[u,v]of NB(q.j)){const o=D.get(q.i+u+'_'+(q.j+v));if(seen.has(o.id)||o.hole||o.me||o.kr||D.own(o)||gravci.has(o.id)||D.force(o)>=F)continue;seen.add(o.id);par[o.id]=a;N.push(o)}}N.sort((a,b)=>hyp(a.x-s.x,a.y-s.y)-hyp(b.x-s.x,b.y-s.y));A=[];for(const o of N)if(fv.length<max){fv.push(o.id);A.push(o.id)}}return fv}
+function fall(id){const k=id+'_'+D.stamp;if(k===fk)return fv;fk=k;fv=[];par={};const s=D.get(id),L=lv()+(s.kr?1:0);if(!L||s.me||s.hole||D.own(s)||!s.kr&&D.h2(s.i,s.j,61)>.2)return fv;const F=s.p*(s.kr?1.6:.92),N=[];for(const[u,v]of NB(s.j)){const o=D.get(s.i+u+'_'+(s.j+v));if(o.hole||o.me||o.kr||D.own(o)||gravci.has(o.id)||D.force(o)>=F)continue;N.push(o)}N.sort((a,b)=>D.force(b)-D.force(a));fv=N.slice(0,s.kr?2:1).map(o=>o.id);return fv}
 // ті, що здались, приводять чверть того, що дав би бій; споруд і корон не дають
+// що більше в тебе людей, то менша частка від нового: далі ростеш рівними кроками, а не разами
+const HALM=8000,g0=D.gain;D.gain=s=>Math.round(g0(s)/(1+Math.max(0,D.S.p-2000)/HALM));
 const dar=id=>fall(id).reduce((n,o)=>n+Math.round(D.gain(D.get(o))*.25),0),zysk=id=>D.gain(D.get(id))+dar(id);
-const tk=D.take;D.take=(id,quiet,pl)=>{const f=fall(id).slice(),ex=dar(id),e=tk(id,true,pl);if(!e)return e;const S=D.S;if(f.length){const p=S.p,n=S.n,own=Object.assign({},S.own),pod=S.pod;for(const o of f)tk(o,true);S.p=p+ex;S.n=n;S.own=own;S.pod=pod;pod.f=f;pod.g+=ex}if(!quiet)D.save();return S.pod};
+const tk=D.take;D.take=(id,quiet,pl)=>{const f=fall(id).slice(),ex=dar(id),g=D.gain(D.get(id)),e=tk(id,true,pl);if(!e)return e;const S=D.S;S.p+=g-S.pod.g;S.pod.g=g;if(f.length){const p=S.p,n=S.n,own=Object.assign({},S.own),pod=S.pod;for(const o of f)tk(o,true);S.p=p+ex;S.n=n;S.own=own;S.pod=pod;pod.f=f;pod.g+=ex}if(!quiet)D.save();return S.pod};
 const skilky=n=>n===1?'Ще 1 здасться сам':'Ще '+n+' здадуться самі';
 // показ: поки хвиля не дійшла, замок ще чужий
 let hd=new Map(),up=[];
@@ -104,7 +106,7 @@ let bp=null,bgo=0;
 function badge(K,u,land,nxt,f){const g=goal();if(!g||!img){bp=null;return}const{X,Y,cam,W,H}=E.v(),x=E.x(),c=cam.c,sa=K.sa,r=25*u,a0=X(away(g.it)[0]),b0=Y(g.s.y-1);bgo=0;if(a0>30&&a0<W-30&&b0>70*u&&b0<H-110*u){bp=null;return}
  const cx=W/2,cy=H*.46,dx=a0-cx,dy=b0-cy,m=r+13*u,x0=m+sa.l,x1=W-m-sa.r,y0=m+sa.t,y1=H-m-sa.b-(land?66*u:130*u);let k=1e9;if(dx>0)k=Math.min(k,(x1-cx)/dx);if(dx<0)k=Math.min(k,(x0-cx)/dx);if(dy>0)k=Math.min(k,(y1-cy)/dy);if(dy<0)k=Math.min(k,(y0-cy)/dy);const ia=cx+dx*k,ib=cy+dy*k;
  // що не можна затулити: замки з числами й дивини
- const N=[[0,0,sa.l+60*u,sa.t+60*u,9]];for(const s of D.inBox(cam.x-W/c/2-3,cam.y-H/c/2-3,cam.x+W/c/2+3,cam.y+H/c/2+3)){if(s.hole)continue;const w=(s.me?4.3:s.kr?2.5:1.6)*c;N.push([X(s.x)-w,Y(s.y)-2*c,w*2,(s.kr?4.5:4)*c,s.id===nxt?6:3]);}for(const o of ALL){const q=has(o)?place(o):away(o);if(Math.abs(q[0]-cam.x)>W/c||Math.abs(q[1]-cam.y)>H/c)continue;const b=body(o,q[0],q[1]);N.push([X(b[0]),Y(b[1]),b[2]*c,b[3]*c,2])}for(const q in sp)if(q[0]==='?'&&sp[q]){const b=sp[q][3];N.push([X(b[0]),Y(b[1]),b[2]*c,b[3]*c,1])}if(sp.viz)N.push([X(sp.viz[0]-2.1),Y(sp.viz[1]-2.5),4.6*c,2.7*c,2]);
+ const N=[[0,0,sa.l+60*u,sa.t+60*u,9]];if(G.Mini&&G.Mini.at){const m=G.Mini.at;N.push([m.x-8*u,m.y-8*u,m.s+16*u,m.s+16*u,40])}for(const s of D.inBox(cam.x-W/c/2-3,cam.y-H/c/2-3,cam.x+W/c/2+3,cam.y+H/c/2+3)){if(s.hole)continue;const w=(s.me?4.3:s.kr?2.5:1.6)*c;N.push([X(s.x)-w,Y(s.y)-2*c,w*2,(s.kr?4.5:4)*c,s.id===nxt?6:3]);}for(const o of ALL){const q=has(o)?place(o):away(o);if(Math.abs(q[0]-cam.x)>W/c||Math.abs(q[1]-cam.y)>H/c)continue;const b=body(o,q[0],q[1]);N.push([X(b[0]),Y(b[1]),b[2]*c,b[3]*c,2])}for(const q in sp)if(q[0]==='?'&&sp[q]){const b=sp[q][3];N.push([X(b[0]),Y(b[1]),b[2]*c,b[3]*c,1])}if(sp.viz)N.push([X(sp.viz[0]-2.1),Y(sp.viz[1]-2.5),4.6*c,2.7*c,2]);
  const pay=(a,b)=>{let p=hyp(a-ia,b-ib)/(380*u)+Math.min(a-x0,x1-a,b-y0,land?y1-b:1e9)/(60*u)*.8;for(const n of N){const ox=Math.min(a+r+u,n[0]+n[2])-Math.max(a-r-u,n[0]),oy=Math.min(b+r+u,n[1]+n[3])-Math.max(b-r-u,n[1]);if(ox>0&&oy>0)p+=n[4]*(.7+ox*oy/(4*r*r))}return p};
  let bx=ia,by=ib,bq=1e9;const go=(a,b)=>{const p=pay(a,b);if(p<bq){bq=p;bx=a;by=b}};go(ia,ib);const st=12*u;for(const e of[0,30*u,60*u]){for(let b=y0;b<=y1;b+=st){if(dx>0||land)go(x1-e,b);if(dx<0||land)go(x0+e,b)}for(let a=x0;a<=x1;a+=st){if(dy<0)go(a,y0+e);else go(a,y1-e)}}
  // нове місце помітно краще, то переїжджає; інакше стоїть, щоб не смикалось під пальцем
@@ -124,7 +126,7 @@ function tur(sc,dt){const g=D.get(sc.s.id),o=BY[g.id],{cam,cN,land}=E.v(),calm=E
  return!!sc.b&&!cam.to}
 // торкнув дивину: своя підстрибне, чужа покаже господаря
 function tap(a,b,pick){if(!img)return false;const{X,Y,cam}=E.v();let t=null,q=1;for(const o of ALL){const m=at(o.k),mine=has(o),p=mine?place(o):away(o),e=o.z*cam.c/m[6],w=Math.max(20,m[9]*e/2),h=Math.max(20,m[10]*e/2),cx=X(p[0])+(m[7]+m[9]/2-m[4])*e,cy=Y(p[1])+(m[8]+m[10]/2-m[5])*e,z=Math.max(Math.abs(a-cx)/w,Math.abs(b-cy)/h);if(z<q){q=z;t=o}}
- if(!t)return false;if(!has(t)){pick(t.id);return true}hop.set(t.k,{t:0});if(t.cil&&E.say)E.say(t.cil===1?'Слабші здаються самі':'І здаються дедалі далі');const n=ALL.indexOf(t);[0,1,2].forEach(i=>E.snd('lu',[62,65,67,69,72,74,77][(n+i*2)%7]+(n%2?12:0),.28,i*.08));return true}
+ if(!t)return false;if(!has(t)){pick(t.id);return true}hop.set(t.k,{t:0});if(t.cil&&E.say)E.say('Часом здасться ще один');const n=ALL.indexOf(t);[0,1,2].forEach(i=>E.snd('lu',[62,65,67,69,72,74,77][(n+i*2)%7]+(n%2?12:0),.28,i*.08));return true}
 
 G.Dyva={fall,zysk,skilky,lv,start,hid,stop,hits2,padut,ALL,BY,CIL,goal,way,want,tur,trail,sprites,badge,tap,vilno,place,away,has,at,viz,icon,total,busy:()=>hop.size>0||!!bgo||up.length>0,
  of:id=>BY[id]||null,z:k=>KY[k]?KY[k].z:.6,stand(x,k,a,b,e){const m=at(k);if(!m)return false;stand(x,m,img,a,b,e);return true},

@@ -83,6 +83,7 @@ const toward=s=>{let b=null,q=1e9;for(const o of front()){if(edge.size&&!edge.ha
 const DIM=130;let cur=null;
 // підмога на один бій: караван привів, у бою згоріла
 const me=()=>S.p+S.pom;const dar=n=>{S.pom=Math.min(1e4,S.pom+Math.max(0,n|0));save();return S.pom};
-const bii=id=>{const s=get(id||cur||next());if(!s||s.me)return null;const f=force(s),m=me(),r=f/m,q=cl(r<1.4?r:1.4+(r-1.4)*.75,.45,2.6);return{id:s.id,n:s.n,lv:s.lv,hard:Math.max(0,Math.round(s.lv)),dim:[DIM,Math.round(DIM*q)],kl:[m/DIM,f/Math.round(DIM*q)],own:KD.filter(k=>S.own[k]),rivni:Object.assign({},S.own),ln:[1,1+.22*cl(r-1.15,0,1.4)],foe:s.own.slice(),vd:s.vd,sk:s.sk,mis:s.mis,v:s.v,seed:1+((h2(s.i,s.j,40)*1e6)|0)+S.n*97}};
+const hatky=s=>{const m=s.own[0],o=KD.filter(k=>k!==m),b=s.own[1]||o[(h2(s.i,s.j,51)*o.length)|0];return S.n<1?['koni','koni']:S.n<2?['hata','koni']:S.n<3?['koni','zuby']:[b,m]};
+const bii=id=>{const s=get(id||cur||next());if(!s||s.me)return null;const f=force(s),m=me(),r=f/m,q=cl(r<1.4?r:1.4+(r-1.4)*.75,.45,2.6);return{id:s.id,n:s.n,lv:s.lv,hard:Math.max(0,Math.round(s.lv)),dim:[DIM,Math.round(DIM*q)],kl:[m/DIM,f/Math.round(DIM*q)],own:KD.filter(k=>S.own[k]),rivni:Object.assign({},S.own),hatky:hatky(s),ln:[1,1+.22*cl(r-1.15,0,1.4)],foe:s.own.slice(),vd:s.vd,sk:s.sk,mis:s.mis,v:s.v,seed:1+((h2(s.i,s.j,40)*1e6)|0)+S.n*97}};
 G.MD={KEY,KD,VD,KRAI,krai,DX,DY,P0,h2,vn,site,get,put,inBox,lord,own,load,save,force,gain,take,lose,land,setEdge,near,front,next,toward,bii,me,dar,wipe(){S=fresh();mine.clear();stamp++},get S(){return S},get stamp(){return stamp},get edge(){return edge},get cur(){return cur},set cur(v){cur=v}}
 })(typeof globalThis!=='undefined'?globalThis:window);
