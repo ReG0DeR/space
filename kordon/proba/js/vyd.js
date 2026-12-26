@@ -399,7 +399,7 @@ const OC=new Uint8Array(64*32);function frame(B,S,dt){const now=performance.now(
  for(let i=hats.length-1;i>=0;i--){const h=hats[i];h.t+=dt;if(h.t>1.5){hats.splice(i,1);continue}if(h.h>0||h.w>0){h.w-=34*dt;h.h+=h.w*dt;h.a+=h.u*dt;h.b+=h.v*dt;h.r+=h.o*dt;if(h.h<=0){h.h=0;h.w=0;h.r=0}}if(h.t>1.2)x.globalAlpha=(1.5-h.t)/.3;putk(x,'hat'+h.s,X(h.a,h.b),Y(h.a,h.b)-h.h*c,1,1,h.r);x.globalAlpha=1}
  for(let i=fall.length-1;i>=0;i--){const f=fall[i];f.t+=dt;const k=f.t/.6;if(k>=1){fall.splice(i,1);continue}x.globalAlpha=1-k*k;putk(x,NM[f.s][f.kd][3][0],X(f.x,f.y),Y(f.x,f.y)-Math.sin(Math.min(1,k*1.5)*Math.PI)*c*1.6,1,1,k*2.4*(f.id%2?1:-1));x.globalAlpha=1}
  x.setTransform(d,0,0,d,shx,shy);
- nad(B,S,dt,t);
+ nad(B,S,dt,t);if(G.Pokaz)G.Pokaz.mal(x,{c:V.c,X,Y,W:V.w,H:V.h,mk4,col:COL,sl,putk:(n,a,b,kx,ky,al)=>{x.globalAlpha=al;x.setTransform(1,0,0,1,shx,shy);putk(x,n,a,b,kx,ky);x.setTransform(d,0,0,d,shx,shy);x.globalAlpha=1}},B,S,dt,t);
  {const N=S.nk0;if(!B.over&&N&&N.smert&&N.al>.05)smert(B,N,N.al,t)}
  if(B.over&&S.shturm&&!S.shturm.k)for(const s of[0,1])count(B,s,t,dt);
  if(!B.over){arrows(B,dt);for(const s of[0,1])count(B,s,t,dt);if(V.oj){const z=B.z[1],p=X(z.x,z.y),q=Y(z.x,z.y)+c*6.4;if(Math.abs(V.oj[0]-p)<c*7.5&&Math.abs(V.oj[1]-q)<c*3.6)V.oj[1]=q+c*4}if(V.oj)txt(x,V.oj[0],V.oj[1],V.oj[2],c*(2.8+.4*Math.sin(t*14)),'#ff5236')}

@@ -4,7 +4,7 @@
 const V=G.Vyd,W=G.BW,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,KEY='kordon-1',P=G.PID||{};
 let cv,B,U,S,D={w:0,n:0,k:0,l:0,own:[],ls:0,ws:0,snd:1};const A=()=>P.A;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
-function load(){try{const q=JSON.parse(localStorage.getItem(KEY)||'null');if(q&&typeof q==='object'){for(const k of['w','n','k','ls','l','ws','mr'])if(Number.isInteger(q[k])&&q[k]>=0)D[k]=q[k];if(Array.isArray(q.own))D.own=q.own.map(k=>k==='boloto'?'hata':k).filter((k,i,a)=>G.CR.includes(k)&&a.indexOf(k)===i);D.snd=q.snd===0?0:1}}catch(e){}}
+function load(){try{const q=JSON.parse(localStorage.getItem(KEY)||'null');if(q&&typeof q==='object'){for(const k of['w','n','k','ls','l','ws','mr','pz'])if(Number.isInteger(q[k])&&q[k]>=0)D[k]=q[k];if(Array.isArray(q.own))D.own=q.own.map(k=>k==='boloto'?'hata':k).filter((k,i,a)=>G.CR.includes(k)&&a.indexOf(k)===i);D.snd=q.snd===0?0:1}}catch(e){}}
 // --- звук: той самий гурт, що в «Підставі» ---
 const ins=(...a)=>{try{A()&&A().ins(...a)}catch(e){}},noi=(...a)=>{try{A()&&A().noise(...a)}catch(e){}},call=(k,...a)=>{try{A()&&A()[k](...a)}catch(e){}};
 const SC=[62,65,67,69,72,74,77,79,81,84,86,89];let fl=0,flT=0,creak=0,drum=0;
@@ -60,7 +60,7 @@ if(G.document&&G.document.body&&G.setInterval){let el=null;G.setInterval(()=>{co
  if(!el){el=document.createElement('div');el.innerHTML='<b>Людям нудно стояти</b><br>Ідуть до Мура. Тисни!';el.style.cssText='position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-100%);background:#fffaf0;color:#2b1d3a;border-radius:16px;padding:8px 16px 9px;font:700 15px/1.25 KorInter,Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 3px 0 #d8c39b;opacity:0;transition:opacity .25s';const h=document.createElement('i');h.style.cssText='position:absolute;left:50%;bottom:-7px;width:15px;height:15px;margin-left:-7px;background:#fffaf0;transform:rotate(45deg)';el.appendChild(h);document.body.appendChild(el)}
  const z=B.z[0],w=el.offsetWidth/2+10,a=V.X(z.x,z.y);el.style.left=Math.max(w,Math.min(innerWidth-w,a))+'px';el.style.top=V.Y(z.x,z.y)-V.V.c*10+'px';el.style.opacity=1},200)}
 const vib=a=>{try{if(P.S&&P.S.d.set.vib&&navigator.vibrate)navigator.vibrate(a)}catch(q){}};
-function events(){for(const e of B.ev){
+function events(){for(const e of B.ev){if(G.Pokaz&&G.Pokaz.podiia(e,B,S,D))save();
   if(e.k==='kotel'){const my=e.s===1;if(e.n>=3)S[my?'nk1':'nk0']=null;S.ost=e;S.osT=S.t;V.pocket({...e,n:e.v});V.ripple(e.x,e.y,Math.min(1.5,.5+e.n*.035));if(e.vz){V.caps.push({x:e.gx,y:e.gy,s:0,t:0});call('win')}if(e.n>=3){S.stop=.11;S.slow=.4;S.shake=Math.min(1,.35+e.n*.03);Z.cut();if(my){S.kot=(S.kot||0)+1;S.mxr=Math.max(S.mxr||0,e.v*(B.kl?B.kl[1]:1));S.pol=(S.pol||0)+e.n*(B.kl?B.kl[1]:1);D.k++;S.nozh=D.k<3;save()}try{if(P.S&&P.S.d.set.vib&&navigator.vibrate)navigator.vibrate(my?[18,40,30]:60)}catch(q){}}}
   else if(e.k==='selo'){e.v.k0=1;Z.selo(e.s===0);if(e.s===0&&S.ur)S.ur.vyvchyv('hatka');V.puff(e.v.x,e.v.y,e.s,12,1.3)}
   // споруди: ріг кличе клин, тятиви, гармати; дзенькіт каже, що твоя споруда знов готова
@@ -93,7 +93,7 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
   if(S.end>(S.gift?2.1:1.5)){S.btn=S.btn||{k:0,s:S.won?'Далі':S.pid?'Ще раз, +'+S.pid:'Ще раз'};S.btn.k=Math.min(1,S.btn.k+dt*2.6)}return}
  let r=1;if(S.stop>0){S.stop-=dt;r=.04}else if(S.slow>0){S.slow-=dt;r=.45}
  // навчання: рука показує рух у ту мить, коли він потрібен
- if(B.live&&S.ur){S.ur.step(dt,B,S,B.inp[0].on);r=Math.min(r,S.ur.povil);if(S.demo<0)S.hand=S.ur.hand}
+ if(B.live&&S.ur){S.ur.step(dt,B,S,B.inp[0].on);r=Math.min(r,S.ur.povil);if(S.demo<0)S.hand=S.ur.hand}if(G.Pokaz&&B.live)r=Math.min(r,G.Pokaz.povil(B,dt));
  if(B.ter&&B.live)nudno(dt)
  if(S.demo>=0)demo(dt);
  // правила йдуть рівним кроком 1/60, хоч скільки кадрів тягне телефон: однаковий палець, однаковий бій

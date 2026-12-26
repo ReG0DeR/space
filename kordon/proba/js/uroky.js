@@ -10,10 +10,10 @@ const U={
  strily:(B,S)=>{if(!(S.vbyto>=2)||B.z[1].n<30)return null;const z=B.z[1];let p=null,q=13;for(const m of B.m[0]){const d=H2(m.px-z.x,m.py-z.y);if(!m.run&&d<q){q=d;p=m}}if(!p)return null;return[[p.px,p.py],[p.px+(20-p.px)*.1,p.py+11]]},
  hatka:(B,S)=>{if(S.bt<3||B.z[0].c>0||B.neck[1]&&B.neck[1].n>10||B.neck[0]&&B.neck[0].n>10)return null;let v=null,q=17;for(const h of B.sela)if(h.o!==0){const c=B.near(B.L,h.x,h.y);if(c.d<q){q=c.d;v=[h,c]}}if(!v)return null;const p=B.at(B.L,v[1].u);return[[p.x,p.y],[v[0].x,v[0].y-1.5]]},
  // споруда моя й заряджена: притисни лінію, і вона вдарить туди
- zar:(B,S)=>{if(B.neck[1]&&B.neck[1].n>10||B.neck[0]&&B.neck[0].n>10||B.pryk.some(c=>c.s===0))return null;let v=null,q=22;for(const h of B.sela)if(h.o===0&&h.hot>=1){const c=B.near(B.L,h.x,h.y);if(c.d<q){q=c.d;v=c}}if(!v)return null;const p=B.at(B.L,v.u),z=B.z[1],l=H2(z.x-p.x,z.y-p.y)||1;return[[p.x,p.y+1],[p.x+(z.x-p.x)/l*8,p.y+(z.y-p.y)/l*8]]},
+ zar:(B,S)=>{if(B.neck[1]&&B.neck[1].n>10||B.neck[0]&&B.neck[0].n>10||B.pryk.some(c=>c.s===0))return null;let v=null,h0=null,q=22;for(const h of B.sela)if(h.o===0&&h.hot>=1){const c=B.near(B.L,h.x,h.y);if(c.d<q){q=c.d;v=c;h0=h}}if(!v)return null;const p=B.at(B.L,v.u),z=B.z[1],l=H2(z.x-p.x,z.y-p.y)||1;return[[p.x,p.y+1],[p.x+(z.x-p.x)/l*8,p.y+(z.y-p.y)/l*8],h0]},
  vym:(B,S)=>{if(S.bt<9||B.neck[1]||B.neck[0]||B.gen.st!=='zhde')return null;const p=B.at(B.L,B.L.len*(.3+.4*((B.seed%7)/7)));if(p.y>B.H*.62)return null;return[[p.x,p.y+.6],[p.x,p.y+11]]}};
 // у якому бою що показуємо: по одному новому на бій
-const RIVEN=n=>n<1?['riz','zar']:n<2?['riz','zar','hatka','riat']:n<3?['riz','riat','zar','hatka','strily']:['riat','strily','vym'];
+const RIVEN=n=>n<1?['riz','zar']:n<2?['riz','zar','hatka','riat']:n<3?['riz','riat','zar','hatka','strily']:['riat','zar','strily','vym'];
 class Uroky{constructor(l,n,save){this.l=l;this.n=n;this.save=save;this.k=null;this.t=0;this.cd=0;this.idle=0;this.raz={};this.povil=1;this.hand=null}
  znaje(k){return!!(this.l&BIT[k])}
  vyvchyv(k){if(this.znaje(k)||k==='hatka'&&!this.n)return;this.l|=BIT[k];if(this.k===k){this.k=null;this.hand=null;this.povil=1;this.cd=2.5}this.save(this.l)}
@@ -29,5 +29,5 @@ class Uroky{constructor(l,n,save){this.l=l;this.n=n;this.save=save;this.k=null;t
   if(!this.k)return;const p=U[this.k](B,S);this.t+=dt;const T=this.k==='riz'?1.25:1.7;if(!p||this.t>T*(this.k==='riz'?5:2)){this.k=null;this.cd=this.k==='riz'?1.5:7;return}
   // лише найперше різання й порятунок трохи сповільнюють час
   if(this.k==='riz')this.povil=.3;else if(this.k==='riat')this.povil=.55;
-  const u=(this.t/T)%1,k=cl((u-.18)/.6,0,1),e=k*k*(3-2*k);this.hand={x:p[0][0]+(p[1][0]-p[0][0])*e,y:p[0][1]+(p[1][1]-p[0][1])*e,al:cl(Math.min(u/.12,(1-u)/.12),0,1)*.92,dn:u>.13&&u<.86}}}
+  const u=(this.t/T)%1,k=cl((u-.18)/.6,0,1),e=k*k*(3-2*k);this.hand={x:p[0][0]+(p[1][0]-p[0][0])*e,y:p[0][1]+(p[1][1]-p[0][1])*e,al:cl(Math.min(u/.12,(1-u)/.12),0,1)*.92,dn:u>.13&&u<.86,dom:p[2]}}}
 G.Uroky=Uroky;G.UROK=BIT})(typeof globalThis!=='undefined'?globalThis:window);

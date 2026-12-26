@@ -40,7 +40,7 @@ class Bii{
   for(let y=0;y<this.H;y++)for(let x=0;x<W;x++)this.f[y*W+x]=Math.tanh((y+.5-this.w0(x+.5))/1.2);
   this.f0=this.f.slice();this.trace();
   for(const s of[0,1]){const n=Math.round((T.n0+(s?this.hard*2:0))*this.ln[s]);for(let i=0;i<n;i++){const p=this.at(this.L,(i+.5)/n*this.L.len);this.m[s].push({x:p.x,y:p.y,px:p.x,py:p.y,u:0,run:0,id:i,t:0,c:s})}}
-  for(const v of this.sela){const d=v.y-this.H/2;if(v.o<0&&!o.sela)v.o=d>3?0:d<-3?1:-1;v.on=true;v.up=1;v.hot=1}this.step(0)}
+  for(const v of this.sela){const d=v.y-this.H/2;if(v.o<0&&!o.sela)v.o=d>3?0:d<-3?1:-1;v.on=true;v.up=1;v.hot=this.easy?0:1}this.step(0)}
  // одна в мене, така сама навпроти в нього, посередині нічия іншого виду. Ніколи не на воді й не на льоду
  place(o){const H=this.H,m=H/2,k=(o.kinds||CR).slice();if(!o.kinds)for(let i=2;i>0;i--){const j=this.R()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}
   const fl=this.R()<.5,d=H*(.13+this.R()*.03),x=7.5+this.R()*3,X=fl?x:W-x,g=this.geo,q=this.R(),v=(x,y,k)=>({x,y,k,o:-1,up:0,g:0});
@@ -151,8 +151,8 @@ class Bii{
   if(dt)this.flow(dt);
   // 4. звідки люди: із замку і з кожної хатки під твоїм кольором, по одному, на очах
   const live=this.live&&!this.over;
-  for(const v of this.sela){const q=this.val(v.x,v.y),o=q>.35?0:q<-.35?1:v.o;if(o!==v.o){const bulo=v.o;v.o=o;if(!(v.bi>0))v.hot=1;this.ev.push({k:'selo',v,s:o,bulo})}// щойно взята готова одразу, якщо не била хвилину тому з іншого боку
-   if(live){v.bi=Math.max(0,(v.bi||0)-dt);if(this.easy&&v.o===1)v.hot=0;else if(v.o>=0&&v.hot<1){v.hot=Math.min(1,v.hot+dt/(T[ZAR[v.k]]/this.syla(v.o,v.k)));if(v.hot>=1)this.ev.push({k:'hotova',v,s:v.o})}}}
+  for(const v of this.sela){const q=this.val(v.x,v.y),o=q>.35?0:q<-.35?1:v.o;if(o!==v.o){const bulo=v.o;v.o=o;if(!(v.bi>0))v.hot=this.easy?0:1;this.ev.push({k:'selo',v,s:o,bulo})}// щойно взята готова одразу, якщо не била хвилину тому з іншого боку
+   if(live){v.bi=Math.max(0,(v.bi||0)-dt);if(this.easy&&v.o===1)v.hot=0;else if(v.o>=0&&v.hot<1){v.hot=Math.min(1,v.hot+dt/(T[ZAR[v.k]]*(this.easy?.32:1)/this.syla(v.o,v.k)));if(v.hot>=1)this.ev.push({k:'hotova',v,s:v.o})}}}
   if(live)this.zaryad(dt);
   if(this.pryk.length)this.prykoly(dt,live);
   if(live)for(const s of[0,1]){const z=this.z[s];this.gt[s]+=dt;if(z.q>0&&this.gt[s]>=T.fast){this.gt[s]=0;z.q--;this.born(s,z.x+(this.R()-.5)*2,z.y+(s?2:-2),0,0,z)}
