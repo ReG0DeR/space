@@ -80,14 +80,18 @@ function pekty(){brud=false;const st=stage(),e=R.he[st]*S,pw=[232,260,279,326,33
  let sd=17;const rnd=()=>(sd=sd*16807%2147483647,(sd-1)/2147483646),T=ZE.m.tr,der=(a,b,s)=>{zai.push([a,b,20*S]);const nm=T[rnd()*T.length|0];add(b,()=>{const m=nm[0]==='@'?ZE.dereva(nm.slice(1)):G.MATLAS[nm];if(m&&(m.sk||I.mapa))put(q,I.mapa,m,a,b,s)})},n=Math.round(cl(W*H/(S*S)/(land?14e3:15e3),14,60));for(let i=0,j=0;i<n*9&&j<n;i++){const a=rnd()*W,b=(.08+rnd()*.90)*H,s=(24+rnd()*5)*S,kr=Math.min(a,W-a)<54*S;if(!kr&&rnd()<.75||zai.some(z=>Math.hypot(z[0]-a,(z[1]-b)*1.25)<z[2]+16*S)||b>H-92*S&&Math.abs(a-W/2)<(land?190:210)*S)continue;j++;der(a,b,s)}
  if(shyr)for(let i=0;i<60;i++){const a=land?W+rnd()*EW():rnd()*W,b=land?(.08+rnd()*.9)*H:H-20*S+rnd()*(EH()+20*S);if(!land&&Math.abs(a-mx)<44*S||zai.some(z=>Math.hypot(z[0]-a,(z[1]-b)*1.25)<z[2]+16*S))continue;der(a,b,(24+rnd()*5)*S)}
  // місто: велика картинка, а поки вона їде, попередня або та сама з мапи. Біля брами двоє своїх, тими ж шапками
- const v=vel(),vm=ZT[ZA.m.id]&&ZT[ZA.m.id].mz[st];get(v);if(I[v]&&vm&&mis0&&mis0.v!==v){delete I[mis0.v];want[mis0.v]=0}if(I[v]&&vm)mis0={v,vm,im:I[v]};const o=mis0;add(my+pw*.18,()=>{if(o){const s=K.id!=='zhovt'?K.odyn(o.vm,o.im,K.id,'z0'):o.im,z=Math.min((o.v===v?e:R.he[+o.v.slice(-1)]*S)/o.vm[6],(my-by-47*S)/o.vm[5]);q.drawImage(s,mx-o.vm[4]*z,my-o.vm[5]*z,o.vm[2]*z,o.vm[3]*z)}else mput(q,'m'+st,mx,my,e)});
+ const v=vel(),vm=ZT[ZA.m.id]&&ZT[ZA.m.id].mz[st];get(v);if(I[v]&&vm&&mis0&&mis0.v!==v){delete I[mis0.v];want[mis0.v]=0}if(I[v]&&vm)mis0={v,vm,im:I[v]};const o=mis0;add(my+pw*.18,()=>{MS=null;const zn=r=>{const c=mk(r[2],r[3]);c.getContext('2d').drawImage(bg,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);return c},zam=(im,m,z,vz)=>{const r=[Math.floor((mx-m[4]*z-14*S)*d),Math.floor((my-m[5]*z-22*S)*d),Math.ceil((m[2]*z+28*S)*d),Math.ceil((m[3]*z+30*S)*d)];return{r,im,m,z,mx,my,vz,pid:zn(r),zn}};if(o){const s=K.id!=='zhovt'?K.odyn(o.vm,o.im,K.id,'z0'):o.im,z=Math.min((o.v===v?e:R.he[+o.v.slice(-1)]*S)/o.vm[6],(my-by-47*S)/o.vm[5]);if(!G.Hnu.off)MS=zam(s,o.vm,z,'m'+o.v.slice(-1));q.drawImage(s,mx-o.vm[4]*z,my-o.vm[5]*z,o.vm[2]*z,o.vm[3]*z);if(MS)MS.bez=MS.zn(MS.r)}else mput(q,'m'+st,mx,my,e)});
  const c0=obraz('cholovik',K.id,ZA.m.id);if(c0)for(const g of[-1,1]){const a=mx+g*[43,42,38,37,36,34][st]*S*(land?.8:1),b=my+[64,61,54,56,57,62][st]*S*(land?.84:1);add(b,()=>{const m=c0.m,z=[17,16,13,13,13,13][st]*S*(land?.85:1)/m[6];q.save();if(g<0){q.translate(a,0);q.scale(-1,1);q.translate(-a,0)}q.drawImage(c0.c||c0.i,c0.c?0:m[0],c0.c?0:m[1],m[2],m[3],a-m[4]*z,b-m[5]*z,m[2]*z,m[3]*z);q.restore()})}
- Z.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());
+ Z.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());{const kk=K.id+ZA.m.id+st;if(mk0&&mk0!==kk&&MS)G.Hnu.grai('misto',1);if(MS||!mk0)mk0=kk}
  men(brama(),R.brama[2],{id:'brama'});
  // суперник за бочкою лишається рудим, твій у твоєму
  men('ruky',R.ruky[2],{f:K.id==='zhovt'?0:(m,i)=>K.odyn(m,i,K.id,'m00x',.46)});men('kubok',R.kubok[2]);men('kapel',R.kapel[2]);
  for(let i=0;i<nd;i++){const o=slots[i][2],e=(land?14:13)*S,n=zam(o),m=G.MATLAS[n],z=e/m[6];if(I.mapa)rich('druh'+i,m[2]*z+2,m[3]*z+2,m[4]*z+1,m[5]*z+1,q=>mput(q,n,0,0,e,barva(o)))}}
 const z2t=z=>z*2.4;
+let MS=null,mk0='';
+function mistoRuh(dt){const s=MS;if(!s||!G.Hnu.je('misto'))return;const F=G.Hnu.kadr('misto',s.vz,s.im,s.m[6]?[s.im.width===s.m[2]&&s.im.height===s.m[3]?0:s.m[0],s.im.width===s.m[2]&&s.im.height===s.m[3]?0:s.m[1],...s.m.slice(2)]:s.m,ZA.m.id,K.id+'mz');if(!F)return;
+ if(!s.nad){const w=s.r[2],h=s.r[3],a=s.bez.getContext('2d').getImageData(0,0,w,h),c=s.zn(s.r),q=c.getContext('2d'),b=q.getImageData(0,0,w,h),A=new Uint32Array(a.data.buffer),B=new Uint32Array(b.data.buffer);let n=0;for(let i=0;i<A.length;i++)if(A[i]===B[i])B[i]=0;else n++;q.putImageData(b,0,0);s.nad=c;s.bez.width=1;s.je=n}
+ const z=s.z*s.m[6]/F.k,r=s.r;x.drawImage(s.pid,r[0]/d,r[1]/d,r[2]/d,r[3]/d);x.drawImage(F.c,s.mx-F.ax*z,s.my-F.ay*z,F.c.width*z,F.c.height*z);if(s.je)x.drawImage(s.nad,r[0]/d,r[1]/d,r[2]/d,r[3]/d)}
 let mis0=null,shyr=false;const EW=()=>shyr&&land?W*.22+2:0,EH=()=>shyr&&!land?Math.max(0,Y(R.misto[1],'m')-(H-352*u)*.60)+4:0,brama=()=>G.Onlain&&G.Onlain.ye?'brama1':'brama0';
 
 // ---- слово наліпкою, як назва гри: без коробки ----
@@ -122,7 +126,7 @@ function mira(){x=k.x();W=k.W();H=k.H();u=k.u();d=G.Vyd.V.d;const l=W>H;land=l;R
 const live=()=>k.live();let pish=0;
 function menu(dt){G.Mapa.ready&&G.Mapa.ready();if(!K0){K0=1;while(H0.perevir());if(ZP)ZP.start({hra:()=>({lysh:sonia()?0:lyshylos(),dyvo:sonia()?1:0,bij:(D.S.took||[]).length}),zmina(){for(const o of ZP.novi())druh(o);brudno()}});}mira();t+=dt;bizhyt(dt);const go=live(),s=ME.sheet,vyb=s&&(s.k==='shafa'||s.z&&s.z.k==='shafa'),q=pravda();if(vyb&&!shyr)brud=true;if(q!==key||brud||!bg){key=q;shyr=!!vyb||cam>0;pekty()}
  cam+=((vyb?1:0)-cam)*(k.calm()?1:Math.min(1,dt*11));if(cam<.002)cam=0;if(cam>.998)cam=1;
- const mx=X(R.misto[0]),my=Y(R.misto[1],'m'),dy=land?0:-Math.max(0,my-(H-pan.h)*.60)*cam,dx=land?-W*.22*cam:0;x.save();x.translate(dx,dy);if(cam){x.fillStyle=zk()[4];x.fillRect(-dx,-dy,W,H)}x.drawImage(bg,0,0,bg.width/d,bg.height/d);
+ const mx=X(R.misto[0]),my=Y(R.misto[1],'m'),dy=land?0:-Math.max(0,my-(H-pan.h)*.60)*cam,dx=land?-W*.22*cam:0;x.save();x.translate(dx,dy);if(cam){x.fillStyle=zk()[4];x.fillRect(-dx,-dy,W,H)}x.drawImage(bg,0,0,bg.width/d,bg.height/d);G.Hnu.krok(dt);mistoRuh(dt);
  for(const n in pop)if((pop[n]+=dt*3)>=1)delete pop[n];
  const bx=X(R.brama[0]),by=Y(R.brama[1],'t'),tap=!s;stav('brama',bx,by);
  const nd=slots.length;for(let i=0;i<nd;i++){const[a,b]=slots[i];stav('druh'+i,a,b)}
@@ -142,7 +146,7 @@ function menu(dt){G.Mapa.ready&&G.Mapa.ready();if(!K0){K0=1;while(H0.perevir());
  if(t>1&&cam<=0)nazustrich();
  // де можна натиснути: сама річ разом із підписом
  const hr=(id,a,b,w,h,f)=>k.hit(id,a-w/2,b,w,h,f),aa=(id,n,z,w,h,f)=>hr(id,X(R[n][0]),Y(R[n][1],z)-h,w,h+36*S,f);
- hr('kolir2',mx,my-86*S,190*S,150*S,()=>open('shafa'));if(nkR)k.hit('nik',nkR[0],nkR[1],nkR[2],nkR[3],()=>nik());hr('brama',bx,by-86*S,200*S,132*S,()=>on2('brama'));for(let i=0;i<nd;i++)hr('druh'+i,slots[i][0],slots[i][1]-52*S,96*S,82*S,()=>{obr=slots[i][2];open('druh')});
+ hr('kolir2',mx,my-86*S,190*S,150*S,()=>{G.Hnu.grai('misto',1);open('shafa')});if(nkR)k.hit('nik',nkR[0],nkR[1],nkR[2],nkR[3],()=>nik());hr('brama',bx,by-86*S,200*S,132*S,()=>on2('brama'));for(let i=0;i<nd;i++)hr('druh'+i,slots[i][0],slots[i][1]-52*S,96*S,82*S,()=>{obr=slots[i][2];open('druh')});
  aa('ruky','ruky','b',128*S,84*S,()=>{if(ZP)ZP.onov();open('druzi')});aa('kubok','kubok','b',72*S,56*S,()=>open('achivky'));aa('kapel','kapel','b',116*S,96*S,()=>open('shafa'));
  const gz=40*S;k.btn('set',W-k.sa.r-12*S-gz/2,k.sa.t+16*S+gz/2,gz,gz,{icon:'gear',kind:'ghost',round:1,f:()=>open('set')});plius(W-k.sa.r-22*S-gz,k.sa.t+16*S+gz/2,S);
  const nx=D.get(D.next()),h=64*S,y=H-Math.max(14*S+4,k.sa.b+8)-h/2,f=land?330*S:Math.min(W-28*S,470*S),sub=go?'Бій чекає':!D.S.n?'Перший сусід: '+nx.n:'Далі '+nx.n,gp=10*S,p={kind:'gold',icon:'play',label:'Грати',big:25*S/u,sub,f:()=>k.play()};
@@ -306,7 +310,7 @@ function prybr(s){const w=Math.min(W-16,360*u),h=176*u,a=arkush(s,w,h,'Приб�
 const AR={kasa:kasaA,pyt,druzi:druziA,prybr,dar:darA,zapr:zaprA,dary:daryA,shafa,achivky,brama:bramaA,druh:druhA};
 function sheet(dt,s){const f=AR[s.k];if(!f)return false;s.v=k.calm()?1:Math.min(1,s.v+dt*5);f(s);return true}
 // ---- спокій: за пів секунди без пальця десять кадрів на секунду, за вісім секунд жодного ----
-function skip(dt,act){if(brud||act||W!==k.W()||H!==k.H()||cam>0&&cam<1||Object.keys(pop).length||vyd>=0&&vyd!==KS.n||blym>0&&blym<1||ME.sheet&&ME.sheet.v<1){tyho=0;acc=0;return false}tyho+=dt;acc+=dt;if(tyho<.5)return acc=0,false;if(k.calm()||tyho>9||ME.sheet)return true;if(acc<.095)return true;t+=acc-dt;acc=0;return false}
+function skip(dt,act){if(brud||act||G.Hnu.zhyve()||W!==k.W()||H!==k.H()||cam>0&&cam<1||Object.keys(pop).length||vyd>=0&&vyd!==KS.n||blym>0&&blym<1||ME.sheet&&ME.sheet.v<1){tyho=0;acc=0;return false}tyho+=dt;acc+=dt;if(tyho<.5)return acc=0,false;if(k.calm()||tyho>9||ME.sheet)return true;if(acc<.095)return true;t+=acc-dt;acc=0;return false}
 if(G.addEventListener&&G.document&&G.document.addEventListener){const w=()=>{tyho=0};G.addEventListener('pageshow',w);G.document.addEventListener('visibilitychange',w)}
 G.Misto={nik,nikHtml,NKCSS,pytaiNik:()=>pytaiNik(),poklyc,menu,sheet,skip,brudno,druh,zakr,vidchyn,pokl,wake(){tyho=0},get druzi(){return druzi},set druzi(v){druzi=v;brudno()},open,set(i){Object.assign(I,i);brudno()},I,ACH,_:{sp,get slots(){return slots}},home(){brudno();if(H0.perevir())brudno()}};
 // колір за дива: щойно стало чотири, кажемо просто на мапі
