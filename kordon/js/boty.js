@@ -15,8 +15,10 @@ const MEZHI={riz:[5,24],   // скільки людей має бути в яз�
  vidv:[0,1],riat:[0,1],   // відводить, коли його душать; рятує шийку
  dob:[10,90],terp:[0,1.6]};// коли йде добивати замок; терпіння між ударами
 const KEYS=Object.keys(MEZHI);
+// між простою головою й розумною є проміжні: 0, .3, 1.5 …
+const rozum=g=>{const i=Math.max(0,Math.min(GOLOVA.length-1,Math.floor(g))),a=GOLOVA[i],b=GOLOVA[Math.min(GOLOVA.length-1,i+1)],k=Math.min(1,Math.max(0,g-i)),o={};for(const n in a)o[n]=a[n]+(b[n]-a[n])*k;return o};
 class Bot{
- constructor(b,s,P,g=1){this.b=b;this.s=s;this.P=P;this.g=typeof g==='number'?GOLOVA[g]:g;this.buf=[];this.w=1+this.g.pau*.5;this.a=null;this.vt=0;let q=(b.seed*7+s*131+11)%2147483647;this.R=()=>{q=q*16807%2147483647;return(q-1)/2147483646};this.st='zhde'}
+ constructor(b,s,P,g=1){this.b=b;this.s=s;this.P=P;this.g=typeof g==='number'?rozum(g):g;this.buf=[];this.w=1+this.g.pau*.5;this.a=null;this.vt=0;let q=(b.seed*7+s*131+11)%2147483647;this.R=()=>{q=q*16807%2147483647;return(q-1)/2147483646};this.st='zhde'}
  // поле очима цього боку: своє внизу
  look(){const b=this.b,s=this.s,H=b.H,fy=s?y=>H-y:y=>y,L=b.L,nk=q=>{const k=b.neck[q];return k&&{ax:k.ax,ay:fy(k.ay),bx:k.bx,by:fy(k.by),d:k.d,n:k.n,area:k.area}},P=[];for(let u=1.5;u<L.len-1;u+=2.5){const p=b.at(L,u);P.push({x:p.x,y:fy(p.y),d:0})}
   for(const m of b.m[1-s])if(!m.run)for(const p of P)if(Math.abs(m.px-p.x)<4&&Math.abs(fy(m.py)-p.y)<4)p.d++;const f=b.foc[1-s],z=b.z[s],o=b.z[1-s];
@@ -50,7 +52,7 @@ class Bot{
  save(v){const k=v.mine,h=v.hf;if(!k||!h)return false;const a=H2(h.x-k.ax,h.y-k.ay)<H2(h.x-k.bx,h.y-k.by),p=a?[k.ax,k.ay]:[k.bx,k.by],q=a?[k.bx,k.by]:[k.ax,k.ay],l=k.d||1;if(H2(h.x-p[0],h.y-p[1])>5)return false;this.do('riat',[p,[p[0]+(p[0]-q[0])/l*4,p[1]+(p[1]-q[1])/l*4]],.6);return true}
  pick(v){const P=this.P,R=this.R,g=this.g;
   // Мур сам не лізе: ріже, рятує, б'є у відповідь, поки ти тиснеш, і ще трохи, та йде сам, коли він значно дужчий або коли півхвилини й ще трохи ніхто нічого не робить
-  if(v.hf&&v.hf.go||v.his&&v.his.n>3)this.zl=this.b.t;if(P.mur&&!this.nx&&!(this.b.t-this.zl<P.mur)&&v.hz.n>=P.dob&&!(v.hz.n<60&&v.mz.n>v.hz.n*2.2)&&this.b.t-(this.zl||0)<50){if(!this.cut(v))this.w=.25;return}
+  if(v.hf&&v.hf.go||v.his&&v.his.n>3)this.zl=this.b.t;if(P.mur&&!this.nx&&!(this.b.t-this.zl<P.mur)&&v.hz.n>=P.dob&&!(v.hz.n<60&&v.mz.n>v.hz.n*(3.6-1.4*g.duma))&&this.b.t-(this.zl||0)<50){if(!this.cut(v))this.w=.25;return}
   if(this.nx){const n=this.nx;this.nx=null;const p=this.np(v,n[0],v.H/2);return this.do('lize',[[p.x,p.y],[n[0],p.y-P.dal]],P.tryv)}
   if(this.cut(v))return;
   if(v.mine&&v.hf&&R()<P.riat*g.duma&&this.save(v))return;

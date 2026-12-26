@@ -60,7 +60,7 @@ function load(D){S=fresh();mine.clear();let q=null;try{q=JSON.parse(localStorage
   for(let i=0;i<Math.min(6,D.w);i++){const t=next();if(!t)break;take(t,true)}S.pod=null;for(const k of D.own||[])if(KD.includes(k)&&!S.own[k])S.own[k]=1;save()}
  return S}
 const force=s=>Math.round(S.hurt[s.id]||s.p);// скільки в нього людей зараз
-const gain=s=>Math.round(Math.min(40+S.p*.16,(34+s.p*.05)*(1+1.6*cl(s.p/S.p-.62,0,1.1))))*(s.kr?3:1);// слабший за тебе дає мало, рівний у півтора раза більше; стеля росте разом із тобою: шоста частина твоїх і ще сорок
+const gain=s=>Math.round(Math.min(40+S.p*.16,(34+s.p*.05)*(1+1.6*cl(s.p/S.p-.62,0,1.1))))*(s.kr?2:1);// слабший за тебе дає мало, рівний у півтора раза більше; стеля росте разом із тобою: шоста частина твоїх і ще сорок
 const polon=n=>Math.round(Math.min((n||0)*.1,8+S.p*.05));// кожен десятий із полонених лишається назавжди
 function take(id,quiet,pl){pl=polon(pl);const s=get(id);if(mine.has(id)||s.me||s.hole)return null;const g=gain(s),was={p:S.p,own:Object.assign({},S.own)};S.took.push(id);mine.add(id);S.p+=g+pl;S.n++;S.pom=0;if(s.kr)S.kr++;for(const k of s.own)S.own[k]=Math.min(9,(S.own[k]||0)+1);delete S.hurt[id];delete S.bite[id];S.pislia='won';S.pod={k:'won',id,g,pl,p0:was.p};stamp++;if(!quiet)save();return S.pod}
 // програв: своє лишається, він відкушує шматочок краю. Та й сам не цілий: побитих у нього вже нема
@@ -75,7 +75,7 @@ let edge=new Map();const setEdge=m=>{edge=m};
 // без малювання: сусід той, до кого від моєї землі менше кроку сітки
 const near=s=>{if(edge.size)return edge.has(s.id);for(const[u,v]of NB(s.j)){const o=site(s.i+u,s.j+v);if(own(o))return true}return false};
 function front(){const R=[],q=new Set();for(const id of['0_0',...S.took]){const s=get(id);for(const[u,v]of NB(s.j)){let o=site(s.i+u,s.j+v);if(o.hole)o=lord(o);if(!o.hole&&!own(o)&&!q.has(o.id)){q.add(o.id);R.push(get(o.id))}}}return R}
-const next=()=>{let b=null,q=1e9;for(const s of front()){if(edge.size&&!edge.has(s.id))continue;const f=S.n>=3&&!(S.pislia==='lost')?Math.abs(force(s)/me()-.85)*100+hyp(s.x,s.y)*.4:force(s)+hyp(s.x,s.y)*.4;if(f<q){q=f;b=s.id}}return b};
+const next=()=>{let b=null,q=1e9;for(const s of front()){if(edge.size&&!edge.has(s.id))continue;const f=S.n>=6&&!(S.pislia==='lost')?Math.abs(force(s)/me()-.85)*100+hyp(s.x,s.y)*.4:force(s)+hyp(s.x,s.y)*.4;if(f<q){q=f;b=s.id}}return b};
 // ближчий сусід на шляху до далекого: щоб далекий замок теж кудись вів
 const toward=s=>{let b=null,q=1e9;for(const o of front()){if(edge.size&&!edge.has(o.id))continue;const d=hyp(o.x-s.x,o.y-s.y);if(d<q){q=d;b=o.id}}return b};
 
