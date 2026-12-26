@@ -63,15 +63,15 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
  if(B.live&&S.ur){S.ur.step(dt,B,S,B.inp[0].on);r=Math.min(r,S.ur.povil);if(S.demo<0)S.hand=S.ur.hand}
  if(S.demo>=0)demo(dt);
  // правила йдуть рівним кроком 1/60, хоч скільки кадрів тягне телефон: однаковий палець, однаковий бій
- const q=1/60;S.ak=Math.min(.06,(S.ak||0)+(Math.abs(dt-q)<.003?q:dt)*r);while(S.ak>=q-1e-6){S.ak-=q;if(B.live){U.step(q);S.bt+=q}B.step(q);S.ni=(S.ni||0)+1;if(S.ni%6===0&&B.live)B.necks()}neckView('nk1',1,dt);neckView('nk0',0,dt);
+ const q=1/60;S.ak=Math.min(.06,(S.ak||0)+(Math.abs(dt-q)<.003?q:dt)*r);while(S.ak>=q-1e-6){S.ak-=q;if(B.live){U.step(q);S.bt+=q}B.step(q);S.ni=(S.ni||0)+1;if(S.ni%6===0&&B.live)B.necks()}neckView('nk1',1,dt);neckView('nk0',0,dt);{const a=S.nk1,b=S.nk0;if(a&&b&&a.al>.05&&b.al>.05&&Math.hypot(a.tx-b.tx,a.ty-b.ty)<9){const q=a.n>=b.n*1.3?b:a;q.al=Math.max(0,q.al-dt*9)}}
  // тісто поскрипує, поки повзе; під мурами гупає
  const F=B.foc[0];if(B.live&&F&&F.go>.3&&B.inp[0].p>.5&&S.t>creak){creak=S.t+.17;noi(.2,{type:'bandpass',f:260+Math.random()*160,to:420,q:3,v:.07,atk:.06})}if((B.z[0].sg||B.z[1].sg)&&S.t>drum){drum=S.t+.42;ins('bu',B.z[1].sg?50:44,.55);S.shake=Math.max(S.shake,.12)}
  events()}
 
-let last=0,sl=0,fr=0,busy=0;function loop(t){requestAnimationFrame(loop);if(G.PAUZA){last=t;return}if(!V.due(t))return;const n=(t-last)/1000||.016;last=t;const a=performance.now();{const q=cl(n,.001,.045),run=k=>{if(k)step(k);V.frame(B,S,k)};G.Meniu?G.Meniu.tick(q,run):run(q)}call('tick');
+let last=0,sl=0,fr=0,busy=0;let gt=0;function loop(t){requestAnimationFrame(loop);if(G.PAUZA){last=t;return}if(!V.due(t))return;const n=(t-last)/1000||.016;last=t;const a=performance.now();{const q=cl(n,.001,.045),run=k=>{if(k)step(k);V.frame(B,S,k)};G.Meniu?G.Meniu.tick(q,run):run(q)}call('tick');
  // ?m показує, скільки мілісекунд їсть кадр; ?x=6 удає вшестеро слабший процесор
  let ms=performance.now()-a;if(G.SLOW>1){const e=a+ms*G.SLOW;while(performance.now()<e);}if(!G.Meniu||G.Meniu.at==="play")busy=busy*.95+ms*.05;else busy=0;if(G.MET){const x=cv.getContext('2d');x.setTransform(V.V.d,0,0,V.V.d,0,0);x.fillStyle='#000';x.fillRect(4,4,150,20);x.fillStyle='#fff';x.font='13px monospace';x.textAlign='left';x.textBaseline='top';x.fillText(busy.toFixed(1)+'ms '+(1/(fr||.016)).toFixed(0)+'fps d'+V.V.d+' '+(G.ERR||''),8,8)}
- fr=fr*.95+n*.05;if(n>(V.slow()?.045:.026)&&!(G.Meniu&&G.Meniu.at!=='play'))sl++;else sl=Math.max(0,sl-.7);if(busy>10&&!V.slow())V.slow(1);if(sl>50){sl=0;if(dq>1){dq=Math.max(1,dq-.5);V.size(innerWidth,innerHeight,dq,B.H)}else V.slow(1)}}
+ fr=fr*.95+n*.05;if(n>(V.slow()?.045:.026)&&!(G.Meniu&&G.Meniu.at!=='play'))sl++;else sl=Math.max(0,sl-.7);gt=G.Meniu&&G.Meniu.at!=='play'?0:gt+n;if(gt>3&&busy>10&&!V.slow())V.slow(1);if(sl>50){sl=0;if(dq>1){dq=Math.max(1,dq-.5);V.size(innerWidth,innerHeight,dq,B.H)}else V.slow(1)}}
 G.boot=(c,img)=>{cv=c;load();V.init(c,img);start();for(const[k,f]of[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up]])c.addEventListener(k,f,{passive:false});
  addEventListener('resize',()=>{const w=innerWidth,h=innerHeight;if(B.live&&!B.over||Math.abs(V.lenFor(w,h)-B.H)<4)fit();else start()});document.addEventListener('visibilitychange',()=>{if(document.hidden){call('sleep');last=performance.now()}else call('wake',1)});document.addEventListener('contextmenu',e=>e.preventDefault());requestAnimationFrame(loop)};
 G.Hra={step,start,down,move,up,get B(){return B},get S(){return S},get D(){return D},get U(){return U},get J(){return J},zanovo(o){start(o);pid=null},initNode(c,i){cv=c;load();V.init(c,i);start()}}})(typeof globalThis!=='undefined'?globalThis:window);

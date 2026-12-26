@@ -115,7 +115,9 @@ function sample(B){const L=B.L;PT.length=0;if(!L)return PT;const n=Math.max(6,Ma
   for(let k=0;k<4;k++){let a=P[0].a,b=P[0].b;for(let i=1;i<n;i++){const c=P[i],u=c.a,v=c.b;c.a=(a+2*u+P[i+1].a)/4;c.b=(b+2*v+P[i+1].b)/4;a=u;b=v}}
   for(let i=0;i<=n;i++){const p=P[i],a=P[Math.max(0,i-1)],b=P[Math.min(n,i+1)],l=hyp(b.x-a.x,b.y-a.y)||1;p.nx=-(b.y-a.y)/l;p.ny=(b.x-a.x)/l;p.ex=p.ey=0;if(i&&i<n){const e=disp(p.x,p.y,p.nx,p.ny);p.ex=e[0];p.ey=e[1]}}
   for(const p of P){p.x+=p.ex;p.y+=p.ey;p.X=X(p.x,p.y);p.Y=Y(p.x,p.y)}return P}
-function edge(q,P){const n=P.length;q.moveTo(P[0].X,P[0].Y);for(let i=1;i<n-1;i++)q.quadraticCurveTo(P[i].X,P[i].Y,(P[i].X+P[i+1].X)/2,(P[i].Y+P[i+1].Y)/2);q.lineTo(P[n-1].X,P[n-1].Y)}
+function edge(q,P,f){const n=P.length;q[f?'lineTo':'moveTo'](P[0].X,P[0].Y);for(let i=1;i<n-1;i++)q.quadraticCurveTo(P[i].X,P[i].Y,(P[i].X+P[i+1].X)/2,(P[i].Y+P[i+1].Y)/2);q.lineTo(P[n-1].X,P[n-1].Y)}
+// мотузка тягнеться й за край поля, коли вікно ширше за нього
+const zakr=(q,p,B,f)=>{const a=p.x<=.01?-24:p.x>=W-.01?W+24:p.x,b=p.y<=.01?-24:p.y>=B.H-.01?B.H+24:p.y;f?q.moveTo(X(a,b),Y(a,b)):q.lineTo(X(a,b),Y(a,b))};
 const inside=(P,z)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a.y>z.y!==b.y>z.y&&z.x<(b.x-a.x)*(z.y-a.y)/(b.y-a.y)+a.x)r=!r}return r};
 // чужа земля як фігура: лінія плюс край поля
 const M=6;function foe(q,P,op,B){edge(q,P);if(!op){q.closePath();if(!inside(P,B.z[1]))q.rect(-60,-60,V.w+120,V.h+120);return}
@@ -142,14 +144,14 @@ function land(B,P){const c=V.c,d=V.d;
  for(let i=0;i<dirt.length;i++){const q=dirt[i];bake(B,P,q[0],q[1],q[2],q[3])}dirt.length=0}
 let pr=null;
 const keep=P=>{ln=P.length;if(ln<590)for(let i=0;i<ln;i++){lp[i*2]=P[i].X;lp[i*2+1]=P[i].Y}};
-let bk=0;function bake(B,P,a,b,w,h){bk=1;const d=V.d,c=V.c,L=V.loc,q=bx;w+=a;h+=b;a=cl(a,0,cv.width);b=cl(b,0,cv.height);w=cl(w,0,cv.width)-a;h=cl(h,0,cv.height)-b;if(w<=0||h<=0)return;mark(a,b,w,h);
+let bk=0;function bake(B,P,a,b,w,h){bk=1;const d=V.d,c=V.c,L=V.loc,q=bx;w+=a;h+=b;if(P.length){const e=V.ox*d,f=V.oy*d,g=c*3*d;if(e>1){if(a<e+g)a=0;if(w>cv.width-e-g)w=cv.width}if(f>1){if(b<f+g)b=0;if(h>cv.height-f-g)h=cv.height}}a=cl(a,0,cv.width);b=cl(b,0,cv.height);w=cl(w,0,cv.width)-a;h=cl(h,0,cv.height)-b;if(w<=0||h<=0)return;mark(a,b,w,h);
  q.setTransform(1,0,0,1,0,0);q.save();q.beginPath();q.rect(a,b,w,h);q.clip();cop(q,gr[P.length?0:endS],a,b,w,h);
  if(P.length){q.setTransform(d,0,0,d,0,0);q.fillStyle=LITO.mud;q.globalAlpha=.62;trod(q,P,0);q.globalAlpha=1;
  const op=B.L&&B.L.op;// тінь від ковдри, її бік, тоді сама ковдра
  q.save();q.translate(c*.5,c*1.35);q.beginPath();foe(q,P,op,B);q.fillStyle=L.sh;q.fill('evenodd');q.translate(-c*.5,-c*.61);q.beginPath();foe(q,P,op,B);q.fillStyle=L.lip2;q.fill('evenodd');q.translate(0,-c*.3);q.beginPath();foe(q,P,op,B);q.fillStyle=L.lip;q.fill('evenodd');q.restore();
  q.save();q.beginPath();foe(q,P,op,B);q.clip('evenodd');q.setTransform(1,0,0,1,0,0);cop(q,gr[1],a,b,w,h);q.setTransform(d,0,0,d,0,0);q.fillStyle=L.mud;q.globalAlpha=.7;trod(q,P,1);q.restore();
  // сам кордон: смугаста мотузка
- q.lineCap='butt';q.lineJoin='round';q.beginPath();edge(q,P);q.lineWidth=c*.78;q.strokeStyle=INK;q.stroke();q.lineWidth=c*.5;q.strokeStyle=COL[0].c;q.stroke();q.setLineDash([c*.9,c*.9]);q.strokeStyle=COL[1].c;q.stroke();q.setLineDash([]);q.setTransform(1,0,0,1,0,0)}
+ q.lineCap='butt';q.lineJoin='round';q.beginPath();if(op)zakr(q,P[0],B,1);edge(q,P,op);if(op)zakr(q,P[P.length-1],B);q.lineWidth=c*.78;q.strokeStyle=INK;q.stroke();q.lineWidth=c*.5;q.strokeStyle=COL[0].c;q.stroke();q.setLineDash([c*.9,c*.9]);q.strokeStyle=COL[1].c;q.stroke();q.setLineDash([]);q.setTransform(1,0,0,1,0,0)}
  for(const o of ST){if(o.dyn||!o.n)continue;const m=D[o.n];if(!m)continue;const u=o.a*d-m[4],v=o.y*d-m[5];if(u<a+w&&u+m[2]>a&&v<b+h&&v+m[3]>b)put(q,o.n,o.a,o.y)}
  if(mg&&P.length){q.setTransform(d,0,0,d,0,0);q.beginPath();foe(q,P,B.L&&B.L.op,B);q.clip('evenodd');q.imageSmoothingEnabled=true;const k=.25;q.drawImage(mg,a/d*k,b/d*k,w/d*k,h/d*k,a/d,b/d,w/d,h/d)}
  q.restore()}
@@ -223,7 +225,9 @@ function hand(a,b,k){mk4(a-k*3,b-k*2.6,k*6,k*6);x.save();x.translate(a,b);x.scal
 function snip(a,b,r,k,o){mk4(a-k*2,b-k*2,k*4,k*4);x.save();x.translate(a,b);x.rotate(r);x.scale(k,k);x.lineCap='round';for(const s of[-1,1]){for(const[w,c]of[[.42,INK],[.2,'#fff']]){x.lineWidth=w;x.strokeStyle=c;x.beginPath();x.moveTo(-.9,-s*.42*o-s*.1);x.lineTo(1.1,s*.62*o);x.stroke();x.beginPath();x.arc(-1.2,-s*(.34+.3*o),.32,0,TAU);x.stroke()}}x.restore()}
 
 // ---------- один кадр ----------
-function frame(B,S,dt){const t=S.t,c=V.c,d=V.d;spring(B,dt);shx=shy=0;if(S.shake>0){shx=Math.sin(t*90)*S.shake*c*.5*d;shy=Math.cos(t*77)*S.shake*c*.5*d}
+// полотно могло пропасти чи його малював хтось інший: тоді все з початку
+const nanovo=()=>{kk='';if(G.B&&V.w){kartky();ground();need=true}all=2};let tl=0;
+function frame(B,S,dt){const now=performance.now();if(now-tl>400)all=2;tl=now;const t=S.t,c=V.c,d=V.d;spring(B,dt);shx=shy=0;if(S.shake>0){shx=Math.sin(t*90)*S.shake*c*.5*d;shy=Math.cos(t*77)*S.shake*c*.5*d}
  const P=sample(B);S.P=P;const wv=S.wave;zn=0;if(wv)wave(S);stand(B,dt);domy(B,S,dt,t);const zst=zn;if(!wv)land(B,P);else{if(!wv.end&&dirt.length){const q=bx;bx=fin.getContext('2d',{alpha:false});for(const e of dirt)bake(B,NO,e[0],e[1],e[2],e[3]);bx=q;dirt.length=0}if(!wv.end&&wv.t*70>B.H*1.25){wv.end=1;const q=base;base=fin;fin=q;bx=base.getContext('2d',{alpha:false});all=2}}if(wv&&wv.end)land(B,NO);
  x.setTransform(1,0,0,1,0,0);sh_=cv.height/SN;sw_=cv.width/SC;const full=all>0||shx||shy||wv&&!wv.end||S.vid>0;if(shx||shy)all=2;else if(all>0)all--;
  if(full){x.drawImage(base,0,0);if(shx||shy){x.setTransform(1,0,0,1,shx,shy);x.drawImage(base,0,0)}}else restore();
@@ -258,4 +262,4 @@ function button(S){const k=S.btn.k,e=k<1?1-Math.pow(1-k,3)*Math.cos(k*8):1,z=cl(
 function icon(S){const r=Math.max(17,V.c*1.7),a=V.w-r-10-(S.sr||0),b=r+10+(S.st||0);S.ic=[a,b,r*1.5];mk4(a-r,b-r,r*2,r*2);x.globalAlpha=.85;x.fillStyle=INK;x.beginPath();x.arc(a,b,r,0,TAU);x.fill();x.globalAlpha=1;x.save();x.translate(a-r*.08,b);x.scale(r*.5,r*.5);x.fillStyle=x.strokeStyle='#fff3dc';x.lineWidth=.22;x.lineCap='round';x.beginPath();x.moveTo(-.85,-.3);x.lineTo(-.45,-.3);x.lineTo(.05,-.75);x.lineTo(.05,.75);x.lineTo(-.45,.3);x.lineTo(-.85,.3);x.closePath();x.fill();if(S.snd){x.beginPath();x.arc(.15,0,.45,-.8,.8);x.stroke();x.beginPath();x.arc(.15,0,.85,-.8,.8);x.stroke()}else{x.beginPath();x.moveTo(.45,-.35);x.lineTo(1.05,.35);x.moveTo(1.05,-.35);x.lineTo(.45,.35);x.stroke()}x.restore()}
 // коли малювати: не частіше 60 разів на секунду навіть на екранах 90-120 Гц; у меню без пальця і на слабкому телефоні 30
 let lt=0,slab=0;const due=t=>{const m=G.Meniu&&G.Meniu.at!=='play'&&!(G.Meniu.busy&&G.Meniu.busy()),e=t-lt;if(e<(slab||m?29:12.5)&&e>=0)return false;lt=t;return true};
-G.Vyd={due,slow(v){if(v!==undefined)slab=v;return slab},ripple,down,caps,V,X,Y,back,lenFor,size,ground,plan,frame,pocket,puff,num,LOC,init(c,i){cv=c;x=c.getContext('2d',{alpha:false});img=i},clear(){pock.length=nums.length=puf.length=fall.length=caps.length=rip.length=hats.length=0;el.k=el.v=0;land.wave=0;endS=0;hi=0;need=true;was=null;dirt.length=0;ln=-1;pr=null;mt=0},COL,vse(){all=2},mitka:(a,b,w,h)=>mk4(a,b,w,h),again(){need=true},lok,base:()=>base,baked:()=>{const b=bk;bk=0;return b},D:()=>D,ST,da:()=>da,put:(q,n,a,b)=>put(q,n,a,b)}})(typeof globalThis!=='undefined'?globalThis:window);
+G.Vyd={due,slow(v){if(v!==undefined)slab=v;return slab},ripple,down,caps,V,X,Y,back,lenFor,size,ground,plan,frame,pocket,puff,num,LOC,init(c,i){if(cv!==c&&c.addEventListener){c.addEventListener('contextrestored',nanovo);if(G.document&&G.document.addEventListener)G.document.addEventListener('visibilitychange',()=>{if(!G.document.hidden)all=2});if(G.addEventListener)G.addEventListener('pageshow',e=>{if(e.persisted)nanovo()})}cv=c;x=c.getContext('2d',{alpha:false});img=i},clear(){pock.length=nums.length=puf.length=fall.length=caps.length=rip.length=hats.length=0;el.k=el.v=0;land.wave=0;endS=0;hi=0;need=true;was=null;dirt.length=0;ln=-1;pr=null;mt=0},COL,vse(){all=2},mitka:(a,b,w,h)=>mk4(a,b,w,h),again(){need=true},lok,base:()=>base,baked:()=>{const b=bk;bk=0;return b},D:()=>D,ST,da:()=>da,put:(q,n,a,b)=>put(q,n,a,b)}})(typeof globalThis!=='undefined'?globalThis:window);
