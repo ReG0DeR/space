@@ -46,7 +46,7 @@ function neckView(k,s,dt){const n=B.neck[s],o=S[k],n0=S.nk0;let ok=n&&(s?n.n>=4&
   else{const q=1-Math.exp(-dt*9);for(const j of['ax','ay','bx','by'])o[j]+=(n[j]-o[j])*q;o.tx+=(tx-o.tx)*q*.6;o.ty+=(ty-o.ty)*q*.6;if(n.n>o.n)o.up=1;o.n=n.n;o.d=n.d}}const p=S[k];if(p)p.al=cl(p.al+(ok&&!(s&&n0&&n0.al>.4&&n0.n>n.n+4)?dt*5:-dt*6),0,s?1:.85)}
 
 function events(){for(const e of B.ev){
-  if(e.k==='kotel'){const my=e.s===1;V.pocket(e);V.ripple(e.x,e.y,Math.min(1.5,.5+e.n*.035));if(e.vz){V.caps.push({x:e.gx,y:e.gy,s:0,t:0});call('win')}if(e.n>=3){S.stop=.11;S.slow=.4;S.shake=Math.min(1,.35+e.n*.03);Z.cut();if(my){S.kot=(S.kot||0)+1;S.pol=(S.pol||0)+e.n;D.k++;S.nozh=D.k<3;save()}try{if(P.S&&P.S.d.set.vib&&navigator.vibrate)navigator.vibrate(my?[18,40,30]:60)}catch(q){}}}
+  if(e.k==='kotel'){const my=e.s===1;if(e.n>=3)S[my?'nk1':'nk0']=null;V.pocket(e);V.ripple(e.x,e.y,Math.min(1.5,.5+e.n*.035));if(e.vz){V.caps.push({x:e.gx,y:e.gy,s:0,t:0});call('win')}if(e.n>=3){S.stop=.11;S.slow=.4;S.shake=Math.min(1,.35+e.n*.03);Z.cut();if(my){S.kot=(S.kot||0)+1;S.pol=(S.pol||0)+e.n;D.k++;S.nozh=D.k<3;save()}try{if(P.S&&P.S.d.set.vib&&navigator.vibrate)navigator.vibrate(my?[18,40,30]:60)}catch(q){}}}
   else if(e.k==='selo'){e.v.k0=1;Z.selo(e.s===0);if(e.s===0&&S.ur)S.ur.vyvchyv('hatka');V.puff(e.v.x,e.v.y,e.s,12,1.3)}
   else if(e.k==='dim'){B.z[e.s].sc=1;if(S.t-(S.dt||0)>.07){S.dt=S.t;ins('lu',e.s?50:SC[Math.min(11,3+((S.di=(S.t-(S.d0||0)<.6?(S.di||0)+1:0))%8))],.12);S.d0=S.t}}
   else if(e.k==='vbyto'){V.down(e);if(e.s===0&&hyp(e.x-B.z[1].x,e.y-B.z[1].y)<13)S.vbyto=(S.vbyto||0)+1;noi(.05,{type:'highpass',f:1800,v:.16})}
