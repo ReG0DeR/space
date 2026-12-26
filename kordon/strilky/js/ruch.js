@@ -22,7 +22,7 @@ const yaz=(B,s)=>{const n=B.neck[0];if(!n||n.n<5)return false;const u=B.near(B.L
 // як глибоко точка на чужій землі, у клітинах; на своїй менше нуля
 const hlyb=(B,p)=>{const v=B.val(p[0],p[1]),d=B.near(B.L,p[0],p[1]).d;return v<0?d:-d};
 // почав на чужій землі: стрілка лише тоді, коли палець іде ще глибше (почав далеко від лінії, то вирішуємо, коли відпустить). Повернув до своєї, і її вже не буде до кінця дотику (розріз може бути)
-function kudy(B,p,kin){const s=R[0],g=hlyb(B,s);if(g<.3)return true;if(nema)return false;const e=hlyb(B,p)-g,l=hyp(p[0]-s[0],p[1]-s[1]);if(e<-.8)nema=true;return(g<2.5||kin)&&l*V().c>14&&e>(g<2.5?kin?.1:.25:.65)*l}
+function kudy(B,p,kin){const s=R[0],g=hlyb(B,s);if(g<.3){const z=B.z[0],D=q=>hyp(q[0]-z.x,q[1]-z.y),w=hyp(p[0]-s[0],p[1]-s[1]);return!(B.val(p[0],p[1])>.2&&D(s)-D(p)>.72*w&&w>1.2)}/* зі своєї додому теж не стрілка, навіть коли дорогою чужа кишеня: це «назад» */if(nema)return false;const e=hlyb(B,p)-g,l=hyp(p[0]-s[0],p[1]-s[1]);if(e<-.8)nema=true;return(g<2.5||kin)&&l*V().c>14&&e>(g<2.5?kin?.1:.25:.65)*l}
 const chuzha=(B,p)=>B.val(p[0],p[1])<0;
 // наказ: у своїй грі одразу в правила, у грі з другом ще й у мережу (G.Ruch.shly=(c,B)=>true|false)
 let nid=0;const nak=(B,c)=>G.Ruch.shly?G.Ruch.shly(c,B):B.nakS(0,c);
