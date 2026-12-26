@@ -51,10 +51,17 @@ function neckView(k,s,dt){const n=B.neck[s],o=S[k],n0=S.nk0,zam=!s&&B.zamah&&B.z
 function riska(o,n,zam,dt){const h=cl((9.5-n.d)/6.9,0,1);o.hv=o.hv===undefined?h:o.hv+(h-o.hv)*(1-Math.exp(-dt*10));o.zamah=!!zam;if(o.rd!==undefined&&n.d!==o.rd)o.sv=(o.sv||0)*.6+(o.rd-n.d)*10*.4;o.rd=n.d;const hop=Math.max(0,n.d-2.4)*.1;o.chas=B.rk[1]?hop:zam?zam.t+.15+hop:o.sv>.8&&B.inp[1].on?Math.max(0,n.d-2.4)/o.sv:99}
 // чим пишатись: переміг більшого, втримався на волосині чи розрізав більше, ніж будь-коли. Нема чим, то порожньо
 function pamiat(){const k=B.kl||[1,1],a=Math.round(B.z[0].n0*k[0]),b=Math.round(B.z[1].n0*k[1]),m=Math.round(S.mal===undefined?1e9:S.mal*k[0]),r=Math.round(S.mxr||0),rek=r>(D.mr||0);if(rek)D.mr=r;if(!J)return'';if(b>=a*1.2)return'Було '+a+' проти '+b;if(m<=a*.2){const q=Math.max(1,m);return'Трималось на '+q+' '+(q%10===1&&q%100!==11?'людині':'людях')}return rek&&D.n>=4&&r>=30?'Найбільший розріз: '+r:''}
+// Мур: довго стоїш, і твої люди йдуть до нього (це в правилах). Тут лише показ: скільки пішло, рука «тисни» і слово над замком
+function nudno(dt){const z=B.z[0],do_=B.ter-B.tysha;S.nud=do_<0;if(do_>3||B.inp[0].on){S.nh=0;if(S.hand&&S.hand.nud)S.hand=null}else if(!S.hand||S.hand.nud){S.nh=(S.nh||0)+dt;const T=2.6,u=S.nh%T,k=cl((u-.5)/1.2,0,1),q=B.near(B.L,z.x,B.mid),p=B.at(B.L,q.u);S.hand={nud:1,x:p.x,y:p.y+1.5-k*k*(3-2*k)*11,al:cl(Math.min(u/.25,(T-u-.5)/.3),0,1),dn:u>.4&&u<2}}
+ if(S.vt>0){S.vtT=(S.vtT||0)+dt;if(S.vtT>1.9){V.num(z.x,z.y-6,1,Math.max(1,Math.round(S.vt*(B.kl?B.kl[0]:1))));S.vt=0;S.vtT=0}}}
+if(G.document&&G.document.body&&G.setInterval){let el=null;G.setInterval(()=>{const on=B&&S&&S.nud&&B.live&&!B.over&&!G.PAUZA&&(!G.Meniu||G.Meniu.at==='play')&&!(G.Dvoe&&G.Dvoe.on);if(!on){if(el)el.style.opacity=0;return}
+ if(!el){el=document.createElement('div');el.innerHTML='<b>Людям нудно стояти</b><br>Ідуть до Мура. Тисни!';el.style.cssText='position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-100%);background:#fffaf0;color:#2b1d3a;border-radius:16px;padding:8px 16px 9px;font:700 15px/1.25 KorInter,Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 3px 0 #d8c39b;opacity:0;transition:opacity .25s';const h=document.createElement('i');h.style.cssText='position:absolute;left:50%;bottom:-7px;width:15px;height:15px;margin-left:-7px;background:#fffaf0;transform:rotate(45deg)';el.appendChild(h);document.body.appendChild(el)}
+ const z=B.z[0],w=el.offsetWidth/2+10,a=V.X(z.x,z.y);el.style.left=Math.max(w,Math.min(innerWidth-w,a))+'px';el.style.top=V.Y(z.x,z.y)-V.V.c*10+'px';el.style.opacity=1},200)}
 function events(){for(const e of B.ev){
   if(e.k==='kotel'){const my=e.s===1;if(e.n>=3)S[my?'nk1':'nk0']=null;S.ost=e;S.osT=S.t;V.pocket({...e,n:e.v});V.ripple(e.x,e.y,Math.min(1.5,.5+e.n*.035));if(e.vz){V.caps.push({x:e.gx,y:e.gy,s:0,t:0});call('win')}if(e.n>=3){S.stop=.11;S.slow=.4;S.shake=Math.min(1,.35+e.n*.03);Z.cut();if(my){S.kot=(S.kot||0)+1;S.mxr=Math.max(S.mxr||0,e.v*(B.kl?B.kl[1]:1));S.pol=(S.pol||0)+e.n*(B.kl?B.kl[1]:1);D.k++;S.nozh=D.k<3;save()}try{if(P.S&&P.S.d.set.vib&&navigator.vibrate)navigator.vibrate(my?[18,40,30]:60)}catch(q){}}}
   else if(e.k==='selo'){e.v.k0=1;Z.selo(e.s===0);if(e.s===0&&S.ur)S.ur.vyvchyv('hatka');V.puff(e.v.x,e.v.y,e.s,12,1.3)}
   else if(e.k==='dim'){B.z[e.s].sc=1;if(S.t-(S.dt||0)>.07){S.dt=S.t;ins('lu',e.s?50:SC[Math.min(11,3+((S.di=(S.t-(S.d0||0)<.6?(S.di||0)+1:0))%8))],.12);S.d0=S.t}}
+  else if(e.k==='vtik'){if(B.ter&&e.s===0)S.vt=(S.vt||0)+1}
   else if(e.k==='vbyto'){V.down(e);if(e.s===0&&hyp(e.x-B.z[1].x,e.y-B.z[1].y)<13)S.vbyto=(S.vbyto||0)+1;noi(.05,{type:'highpass',f:1800,v:.16})}
   else if(e.k==='vabank'){[50,50,57].forEach((n,i)=>ins('lu',n,.5,i*.16,.6));S.shake=Math.max(S.shake,.35)}
   else if(e.k==='win'){if(!shturm(1))win()}else if(e.k==='lose'){if(!shturm(0))lose()}}B.ev.length=0}
@@ -75,6 +82,7 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
  let r=1;if(S.stop>0){S.stop-=dt;r=.04}else if(S.slow>0){S.slow-=dt;r=.45}
  // навчання: рука показує рух у ту мить, коли він потрібен
  if(B.live&&S.ur){S.ur.step(dt,B,S,B.inp[0].on);r=Math.min(r,S.ur.povil);if(S.demo<0)S.hand=S.ur.hand}
+ if(B.ter&&B.live)nudno(dt)
  if(S.demo>=0)demo(dt);
  // правила йдуть рівним кроком 1/60, хоч скільки кадрів тягне телефон: однаковий палець, однаковий бій
  const q=1/60;S.ak=Math.min(.06,(S.ak||0)+(Math.abs(dt-q)<.003?q:dt)*r);while(S.ak>=q-1e-6){S.ak-=q;if(B.live){U.step(q);S.bt+=q;S.mal=Math.min(S.mal===undefined?1e9:S.mal,B.z[0].n)}B.step(q);S.ni=(S.ni||0)+1;if(S.ni%6===0&&B.live)B.necks()}neckView('nk1',1,dt);neckView('nk0',0,dt);{const a=S.nk1,b=S.nk0;if(a&&b&&a.al>.05&&b.al>.05&&Math.hypot(a.tx-b.tx,a.ty-b.ty)<9){const q=a.n>=b.n*1.3?b:a;q.al=Math.max(0,q.al-dt*9)}}

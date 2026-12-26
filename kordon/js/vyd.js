@@ -198,7 +198,7 @@ function men(B,dt,t){const c=V.c,H=B.H,tu=B.mis==='tuman',FI=B.inp[0],LD=V.land;
   if(b.flip!==undefined&&!b.hm){if(b.sx===undefined)zhurba(b);tx+=(b.sx-tx)*b.sk;ty+=(b.sy-ty)*b.sk}else if(b.sx!==undefined)delete b.sx;
   if(b.rx===undefined){b.rx=tx;b.ry=ty}const q=1-Math.exp(-dt*(b.sx!==undefined?7:b.run?20:13)),ux=(tx-b.rx)*q,uy=(ty-b.ry)*q;b.rx+=ux;b.ry+=uy;b.mv=(b.mv||0)*.85+.15*hyp(ux,uy)/(dt||1);
   if(b.flip!==undefined&&!(b.wait>0)){b.pop=1;delete b.flip;V.onflip&&V.onflip(b);hat(b.rx,b.ry,1-s)}if(b.pop)b.pop=Math.max(0,b.pop-dt*2.2);if(b.nw){b.pop=.8;b.nw=0;if(b.kd&&b.from){puff(b.px,b.py,s,5,1);if(b.from.k0!==undefined&&!(b.from.k0>.5))b.from.k0=.8}}
-  if(b.wait>0&&b.flip===undefined&&!b.hm)continue;if(b.run&&!B.over&&mur(B,b.rx,b.ry))continue;if(tu&&s===1&&!(b.pr>0)&&!b.hm&&b.flip===undefined&&!B.over&&!(FI.p>.3&&hyp(FI.x-b.rx,FI.y-b.ry)<9))continue;const s1=b.flip!==undefined?1-s:s,m=cl(b.mv/9,0,1);
+  if(b.wait>0&&b.flip===undefined&&!b.hm)continue;if(b.run&&!B.over&&mur(B,b.rx,b.ry))continue;if(tu&&s===1&&!(b.pr>0)&&!b.hm&&b.flip===undefined&&!B.over&&!(FI.p>.3&&hyp(FI.x-b.rx,FI.y-b.ry)<9))continue;let s1=b.flip!==undefined?1-s:s;if(b.vt&&B.ter&&s===1){const v=B.f[cl(b.py|0,0,H-1)*W+cl(b.px|0,0,W-1)]>0;if(v)s1=0;else if(b.vv){b.pop=1;hat(b.rx,b.ry,0)}b.vv=v}const m=cl(b.mv/9,0,1);
   if(b.nk>0&&b.kd===1&&!B.over)chval(b,ux,uy,dt,c);
   if(!still||b.mv>6){if(m>.12){fx=ux;fy=uy}else if(!still){fx=0;fy=V.land?0:1;if(V.land)fx=-1}}
   if(b.fx===undefined){b.fx=fx;b.fy=fy}else{const q=Math.min(1,dt*12);b.fx+=(fx/(hyp(fx,fy)||1)-b.fx)*q;b.fy+=(fy/(hyp(fx,fy)||1)-b.fy)*q}
