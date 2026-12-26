@@ -30,7 +30,7 @@ class Bii{
   // замки: мій унизу (сторона 0), його вгорі (сторона 1)
   this.z=[{x:W/2,y:this.H-T.castle,hp:1,n:o.n&&o.n[0]||T.dim,q:0},{x:W/2,y:T.castle,hp:1,n:o.n&&o.n[1]||T.dim,q:0}];
   this.inp=[{on:false,x:0,y:0,p:0},{on:false,x:0,y:0,p:0}];this.foc=[null,null];
-  this.own=[(o.own||[]).slice(),(o.own2||[]).slice()];this.riv=o.riv||[{},{}];this.ot=[{},{}];this.sig=[T.sig,T.sig];this.pryk=[];this.op=o.op||[[-7,0],[7,0],[-7,5.4]];this.op2=o.op2||[[-7.4,-.4],[7.6,-.4],[-7.4,5]];this.rk=[null,null];this.tr=[0,0];this.shb=T.share;this.shots=[];this.ar=[o.ar&&o.ar[0]?[]:null,o.ar&&o.ar[1]?[]:null];this.nk=!!(o.ar&&(o.ar[0]||o.ar[1]));this.nid=0;this.bS=o.bS?1:0;this.gol=[null,null];this.sNk=[null,null];this.sPa=[0,0];this.guard=[0,0];this.lost=[0,0];this.lx=[-99,-99];
+  this.own=[(o.own||[]).slice(),(o.own2||[]).slice()];this.riv=o.riv||[{},{}];this.ot=[{},{}];this.sig=[T.sig,T.sig];this.pryk=[];this.op=o.op||[[-7,0],[7,0],[-7,5.4]];this.op2=o.op2||[[-7.4,-.4],[7.6,-.4],[-7.4,5]];this.rk=[null,null];this.tr=[0,0];this.shb=T.share;this.shots=[];this.ar=[o.ar&&o.ar[0]?[]:null,o.ar&&o.ar[1]?[]:null];this.nk=!!(o.ar&&(o.ar[0]||o.ar[1]));this.nid=0;this.bS=o.bS?1:0;this.gol=[null,null];this.sNk=[null,null];this.sPa=[0,0];this.sZl=[0,0];this.guard=[0,0];this.lost=[0,0];this.lx=[-99,-99];
   this.m=[[],[]];this.gt=[0,0];this.ln=o.ln||[1,1];// ln: у кого густіша лінія на початку (дужчий сусід)
   this.mz=o.mz||[.4,.4];this.hz=o.hz||[1,1];this.ter=o.ter||0;this.tysha=0;for(const z of this.z)z.n0=z.n;// mz: яку частку війська бере один розріз; hz: у скільки разів щедріша хатка на полі; ter: сусід, що не нападає, скільки секунд він терпить твою тишу
   // ватажок сусіда: видно, куди він їде, туди й ударить. Хто відріже його самого, лишить сусіда без голови
@@ -224,7 +224,7 @@ class Bii{
   // перерізав свою стрілку: люди лишаються, де стоять. Підтягнув вістря до себе: стрілка коротша
   if(c[0]==='c'){if(!a||a.drag)return false;this.kinec(a,'nozh');return true}
   if(c[0]==='k'){if(!a||a.drag||a.nz)return false;const d=Math.max(a.k+.8,R(c[2]));if(d>=a.len)return false;const p=this.mitka(a,d);let i=a.S.length-1;while(i>0&&a.S[i]>=d){a.S.pop();a.P.pop();i--}a.P.push(p);a.S.push(d);a.len=d;a.st=0;a.zt=this.t;return true}
-  if(c[0]==='m'){if(a){if(!a.drag)return false;this.shliah(s,a,P(3));return true}for(const q of A.slice())if(q.drag)this.skasuj(s,q);const o=c[2]?A.find(q=>q.id===c[2]&&!q.end&&!q.hid):null,b=this.nova(s,P(3),{drag:1,id});if(!b)return false;if(o&&!b.zam){for(const k of['p','pl','ht','go','w'])b[k]=o[k];b.zam=o;o.hid=1}return true}
+  if(c[0]==='m'){if(a){if(!a.drag)return false;this.shliah(s,a,P(3));this.osnova(a);this.prymir(s,a);return true}for(const q of A.slice())if(q.drag)this.skasuj(s,q);const o=c[2]?A.find(q=>q.id===c[2]&&!q.end&&!q.hid):null,b=this.nova(s,P(3),{drag:1,id});if(!b)return false;if(o&&!b.zam){for(const k of['p','pl','ht','go','w'])b[k]=o[k];b.zam=o;o.hid=1;b.zf=1}return true}
   if(c[0]==='v'){if(!a||!a.drag)return false;if(this.t<this.sPa[s]||a.nz||a.len-a.k<1.3&&!a.zam){this.skasuj(s,a);return false}this.sPa[s]=this.t+T.sPA;this.pryjniav(s,a);return true}
   // назад: стрілки, що звідти вийшли, зникають, а люди біжать додому
   if(a)this.skasuj(s,a);const Q=P(2),l=hyp(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1]);if(l<1)return false;for(const z of this.zhyvi(s)){let m=hyp(z.x-Q[0][0],z.y-Q[0][1])/1.6;for(let d=z.k;d<=z.len;d+=.8){const p=this.mitka(z,d);m=Math.min(m,hyp(p[0]-Q[0][0],p[1]-Q[0][1]))}if(m<4.2)this.kinec(z,'nazad')}
@@ -240,15 +240,21 @@ class Bii{
   let k=-1,ch=0;for(let d=0;d<=a.len;d+=.4){const p=this.mitka(a,d);if(this.val(p[0],p[1])*g<0){if(k<0)k=Math.max(0,d-.4);ch+=.4}}a.ch=ch;a.nz=ch<.8;
   if(a.nz)a.k=0;else{a.k=k;const m=k+T.sLEN;if(a.len>m){const p=this.mitka(a,m);let i=S.length-1;while(i>0&&S[i]>m){S.pop();Q.pop();i--}Q.push(p);S.push(m);a.len=m}}a.mk=a.k;return a}
  nova(s,P,o={}){const L=this.ar[s];if(!L||P.length<2)return null;const a={id:o.id||++this.nid,s,w:o.w||1,p:0,pl:0,t:0,st:0,u:0,d:0,x:0,y:0,ht:T.ht0,go:0,ax:0,ay:0,pull:0,df:0,end:0,drag:!!o.drag,x0:P[0][0],y0:P[0][1]};this.shliah(s,a,P);if(a.len<1)return null;
-  const p=this.mitka(a,a.k),n=this.near(this.L,p[0],p[1]);a.u=n.u;const q=this.at(this.L,n.u);a.x=q.x;a.y=q.y;
-  // та сама стрілка, намальована наново: повертає, а не починає з нуля
-  let R=null;for(const b of L)if(!b.end&&!b.nz&&!a.nz&&Math.abs(b.u-a.u)<4.5&&hyp(b.x-a.x,b.y-a.y)<5&&(!R||Math.abs(b.u-a.u)<Math.abs(R.u-a.u)))R=b;
-  if(R){for(const k of['p','pl','ht','go','w'])a[k]=R[k];a.zam=R;R.hid=1;if(!a.drag)this.pryjniav(s,a)}else if(!a.drag)this.pryjniav(s,a);
+  this.osnova(a);
+  this.prymir(s,a);if(!a.drag)this.pryjniav(s,a);
   L.push(a);return a}
  // палець відпущено: стрілка лишається. Зайва четверта змінює найстарішу
- pryjniav(s,a){a.drag=false;const L=this.ar[s];if(a.zam){// туди ж удруге: стрілка товща, людей туди більше
-   if(!this.bot1(s)){const z=a.zam,p=a.P[a.P.length-1],q=z.P[z.P.length-1];if(hyp(p[0]-q[0],p[1]-q[1])<4.6&&a.w<3){a.w++;a.dv=1;this.ev.push({k:'tovshcha',s,a})}}
-   L.splice(L.indexOf(a.zam),1);a.zam=null}const Q=L.filter(b=>b!==a&&!b.end&&!b.nz);if(!a.nz)while(Q.length>=T.sMAX){let m=Q[0];for(const b of Q)if(b.st-b.t*.01>m.st-m.t*.01)m=b;this.kinec(m,'zmina');Q.splice(Q.indexOf(m),1)}a.st=0;a.mk=a.k}
+ pryjniav(s,a){a.drag=false;const L=this.ar[s];if(a.zam){// туди ж удруге: стрілка товща, людей туди більше. Найтовща просто живе далі
+   const z=a.zam,p=a.P[a.P.length-1],q=z.P[z.P.length-1];if(!a.nz&&(hyp(p[0]-q[0],p[1]-q[1])<4.6||this.razom(a,z,.5))){a.w=Math.min(3,a.w+1);a.dv=(a.dv||0)+1;this.ev.push({k:'tovshcha',s,a})}
+   L.splice(L.indexOf(z),1);a.zam=null}if(!a.nz)for(const b of L.slice())if(b!==a&&!b.end&&!b.nz&&!b.hid&&!b.drag&&this.razom(a,b,.5))this.zlyt(s,a,b,0);const Q=L.filter(b=>b!==a&&!b.end&&!b.nz);if(!a.nz)while(Q.length>=T.sMAX){let m=Q[0];for(const b of Q)if(b.st-b.t*.01>m.st-m.t*.01)m=b;this.kinec(m,'zmina');Q.splice(Q.indexOf(m),1)}a.st=0;a.mk=a.k}
+ osnova(a){const p=this.mitka(a,a.k),n=this.near(this.L,p[0],p[1]);a.u=n.u;const q=this.at(this.L,n.u);a.x=q.x;a.y=q.y}
+ // чи йдуть дві стрілки одним шляхом: яка частка коротшої (від людей до вістря) лежить на другій і в той самий бік. Навхрест і врозтіч не рахується
+ razom(a,b,m){let A=a,B=b;if(A.len-A.k>B.len-B.k){A=b;B=a}const l=A.len-A.k,n=Math.max(3,Math.ceil(l/.8));let c=0,o0=null,o1=0,d0=0,d1=0;for(let i=0;i<=n;i++){const d=A.k+l*i/n,p=this.mitka(A,d),q=this.mitka(A,Math.max(0,d-.6)),r=this.mitka(A,Math.min(A.len,d+.6));let e=3,f=0,g=0;for(let k=Math.max(0,B.k-1);k<B.len;k+=.8){const u=this.mitka(B,k),v=this.mitka(B,Math.min(B.len,k+.8)),x=v[0]-u[0],y=v[1]-u[1],w=hyp(x,y);if(w<.05)continue;const t=clamp(((p[0]-u[0])*x+(p[1]-u[1])*y)/w/w,0,1),X=p[0]-u[0]-x*t,Y=p[1]-u[1]-y*t,z=hyp(X,Y);if(z<e){e=z;f=X*y-Y*x>0?z:-z;g=((r[0]-q[0])*x+(r[1]-q[1])*y)/(w*(hyp(r[0]-q[0],r[1]-q[1])||1))}}if(e<3&&g>.64){c++;if(o0===null){o0=f;d0=d}o1=f;d1=d}}return c/(n+1)>=m&&Math.abs(o1-o0)<=Math.max(1.6,.42*(d1-d0))}
+ // котру зі своїх стрілок ця риска продовжує: ту, що йде тим самим шляхом, або ту, що виходить з того самого місця майже туди ж
+ prymir(s,a){const L=this.ar[s];if(a.zf)return;let R=null,m=1e9;if(!a.nz)for(const b of L){if(b===a||b.end||b.nz||b.drag||b.hid&&b!==a.zam)continue;const u=hyp(b.x-a.x,b.y-a.y),A=a.P[a.P.length-1],B=b.P[b.P.length-1],x=A[0]-a.x,y=A[1]-a.y,X=B[0]-b.x,Y=B[1]-b.y,v=b===a.zam?-3:0;if(this.razom(a,b,b===a.zam?.35:.5)||Math.abs(b.u-a.u)<4.5&&u<5&&(x*X+y*Y)/((hyp(x,y)*hyp(X,Y))||1)>.64)if(u+v<m){m=u+v;R=b}}
+  if(R===a.zam||!R&&!a.zam)return;if(a.zam){a.zam.hid=0;a.zam=null;a.w=a.w0||1}if(R){for(const k of['p','pl','ht','go'])a[k]=R[k];a.w0=a.w;a.w=Math.max(a.w,R.w);a.zam=R;R.hid=1}}
+ // дві живі зійшлись: лишається новіша, і вона товща
+ zlyt(s,a,b,j){const L=this.ar[s],i=L.indexOf(b);if(i<0)return;const w=a.w;a.w=Math.min(3,Math.max(a.w,b.w)+j);a.pl=Math.max(a.pl,b.pl);a.st=0;L.splice(i,1);if(a.w>w){a.dv=(a.dv||0)+1;this.ev.push({k:'tovshcha',s,a})}}
  skasuj(s,a){const L=this.ar[s],i=L.indexOf(a);if(a.zam){a.zam.hid=0;a.zam=null}if(i>=0)L.splice(i,1)}
  kinec(a,why){if(a.end)return;a.end=1;a.why=why;this.ev.push({k:'strkin',s:a.s,why,a})}
  tovshche(s,a){if(a.end||a.nz)return false;a.st=0;a.tz=a.t;if(a.w>=3)return false;a.w++;return true}
@@ -258,6 +264,8 @@ class Bii{
  vaha(A,u,sg){let v=0;for(const a of A)if(!a.hid&&!a.nz)v+=a.w*a.pl*Math.exp(-.5*((u-a.u)/sg)**2);return v}
  // крок усіх стрілок одного боку. Каже true, поки вони є: тоді палець цього боку не рахується
  stril(s,dt){const A=this.ar[s],L=this.L,g=s?-1:1,q=this.inp[s];{const n=this.neck[1-s];if(n&&n.d<10.1&&n.n>2){const o=this.sNk[s]||(this.sNk[s]={});o.k=n;o.t=this.t}}if(!A.length){if(this.bot1(s)){if(q.ar){q.ar=0;this.foc[s]=null}return false}q.on=false;q.p=q.pl=0;this.foc[s]=null;return true}
+  // двічі на десяту секунди: чи не зійшлись дві живі докупи
+  if((this.sZl[s]=(this.sZl[s]||0)-dt)<=0){this.sZl[s]=.2;const V=A.filter(a=>!a.end&&!a.nz&&!a.hid&&!a.drag&&!A.some(b=>b.zam===a));for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){const n=V[i].t<=V[j].t?V[i]:V[j],o=n===V[i]?V[j]:V[i];if(A.includes(n)&&A.includes(o)&&this.razom(n,o,.6))this.zlyt(s,n,o,1)}}
   for(let i=A.length-1;i>=0;i--){const a=A[i];if(a.hid)continue;a.t+=dt;const on=!a.end;a.p+=((on?1:0)-a.p)*Math.min(1,dt*(this.bot1(s)?9:16));a.pl=on?Math.max(a.pl,a.p):a.pl*(1-Math.min(1,dt*(a.why==='dijshla'?T.lyp:T.lyp*2.2)));
    if(a.end){a.te=(a.te||0)+dt;if(a.pl<.05){A.splice(i,1);continue}const n=this.near(L,a.x,a.y),p=this.at(L,n.u);a.u=n.u;a.x=p.x;a.y=p.y;a.go=0;a.pull=0;a.df=0;continue}
    if(a.nz&&a.drag){a.p=a.pl=0;a.go=0;continue}

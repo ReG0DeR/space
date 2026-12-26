@@ -6,7 +6,7 @@ const TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,INK='#33233f';
 let Q=new Map,B0=null;const shyr=w=>w<1?.8*w:.8+(w-1)*.42;
 const pop=k=>k>=1?1:1-Math.pow(1-k,3)*Math.cos(k*7);
 // точки видимої частини на екрані: від лінії до вістря
-function tochky(g,B,a,A){const z=B.z[1-a.s];let L=a.len;/* під мурами стрілка спиняється, на дах не лізе */for(let i=0;i<14&&L>a.k+.6;i++){const p=B.mitka(a,L);if(hyp(p[0]-z.x,(p[1]-z.y-.6)*1.25)>=6.6)break;L-=.7}const n=Math.max(3,Math.min(12,Math.ceil((L-a.k)/1.3)+1)),k0=Math.max(0,a.k-.7);A.length=0;const f=B.mitka(a,a.k),ox=a.x-f[0],oy=a.y-f[1];for(let i=0;i<=n;i++){const u=i/n,p=B.mitka(a,k0+(L-k0)*u),q=(1-u)*(1-u);A.push([g.X(p[0]+ox*q,p[1]+oy*q),g.Y(p[0]+ox*q,p[1]+oy*q)])}return A}
+function tochky(g,B,a,A){const z=B.z[1-a.s];let L=a.len;/* під мурами стрілка спиняється, на дах не лізе */for(let i=0;i<14&&L>a.k+.6;i++){const p=B.mitka(a,L);if(hyp(p[0]-z.x,(p[1]-z.y-.6)*1.25)>=6.6)break;L-=.7}const n=Math.max(3,Math.min(12,Math.ceil((L-a.k)/1.3)+1)),k0=B.ar[1-a.s]&&B.ar[1-a.s].some(b=>!b.end&&!b.nz&&!b.hid&&hyp(b.x-a.x,b.y-a.y)<3.4)?a.k:Math.max(0,a.k-.7);/* чужа виходить із того самого місця: сходяться хвостами на лінії, не лягають одна на одну */A.length=0;const f=B.mitka(a,a.k),ox=a.x-f[0],oy=a.y-f[1];for(let i=0;i<=n;i++){const u=i/n,p=B.mitka(a,k0+(L-k0)*u),q=(1-u)*(1-u);A.push([g.X(p[0]+ox*q,p[1]+oy*q),g.Y(p[0]+ox*q,p[1]+oy*q)])}return A}
 function met(g,A,m){if(A.length>7){const n=A.length,k=Math.ceil(n/3);for(let i=0;i<n-1;i+=k)met1(g,A.slice(i,i+k+1),m);return}met1(g,A,m)}
 function met1(g,A,m){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of A){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}g.mk4(a-m,b-m,c-a+m*2,d-b+m*2)}
 // відріз ламаної від початку завдовжки до L-head, далі вістря
@@ -23,7 +23,7 @@ function kontur(A,S,h,hd,hv){const L=S[S.length-1],b=Math.max(L*.22,L-hd),n=Math
  for(let i=n;i>=0;i--){const p=Q[i*3],q=Q[i*3+1],w=Q[i*3+2];pt(p[0]-p[3]*(q-w),p[1]+p[2]*(q-w),-p[3],p[2])}pt(z[0],z[1],0,0)}
 function figura(x,dx,dy,e){x.beginPath();x.moveTo(FX[0]+FX[2]*e+dx,FX[1]+FX[3]*e+dy);for(let i=4;i<fn;i+=4)x.lineTo(FX[i]+FX[i+2]*e+dx,FX[i+1]+FX[i+3]*e+dy);x.closePath()}
 function strichka(x,g,A,s,o,t){const c=g.c,C=g.col[s],S=dovzh(A),L=S[S.length-1];if(L<c*.6)return;const h=c*o.sh,hd=Math.min(L*.75,h*2.5),hv=[t*7+o.id,.9/c,c*.13];x.lineJoin='round';
- x.globalAlpha=o.al;kontur(A,S,h,hd,hv);figura(x,c*.22,c*.36,c*.1);x.fillStyle='rgba(30,28,60,.30)';x.fill();if(G.STR_OBV){figura(x,0,0,c*G.STR_OBV)}if(G.STR_OBV){x.fillStyle=INK;x.fill();figura(x,0,0,0)}x.lineWidth=c*.5;x.strokeStyle=C.d;x.stroke();x.fillStyle=C.c;x.fill();
+ x.globalAlpha=o.al;kontur(A,S,h,hd,hv);figura(x,c*.22,c*.36,c*.1);x.fillStyle='rgba(30,28,60,.30)';x.fill();if(G.STR_OBV){figura(x,0,0,c*G.STR_OBV)}if(G.STR_OBV){x.fillStyle=INK;x.fill();figura(x,0,0,0)}x.lineWidth=c*.5;x.strokeStyle=C.d;x.stroke();x.fillStyle=C.c;x.fill();if(o.fl>.03){x.globalAlpha=o.al*.7*o.fl;x.fillStyle='#fff';x.fill();x.globalAlpha=o.al}
  if(o.ch)return void(x.globalAlpha=1);
  // шеврони біжать уперед: туди йдуть люди
  const st=c*2.1,b=L-hd*.72,v=c*(o.go?5.5:2);x.lineCap='round';x.lineWidth=c*.3;x.strokeStyle=C.l;for(let d=(t*v)%st+c*.4;d<b;d+=st){const p=na(A,S,d),q=h*.46*(.62+.38*Math.min(1,d/b*1.6)),f=q*.8;x.globalAlpha=o.al*.95*cl(Math.min(d/(c*1.5),(b-d)/(c*1.2)),0,1);x.beginPath();x.moveTo(p[0]+p[3]*q-p[2]*f,p[1]-p[2]*q-p[3]*f);x.lineTo(p[0]+p[2]*f*.4,p[1]+p[3]*f*.4);x.lineTo(p[0]-p[3]*q-p[2]*f,p[1]+p[2]*q-p[3]*f);x.stroke()}x.globalAlpha=1}
@@ -49,9 +49,9 @@ const VY=[0,strichka,stezhka,motuz,bryli,polot];
 function mal(x,g,B,S,dt,t){if(B0!==B){B0=B;Q=new Map}for(const o of Q.values())o.zh=0;const T=G.BT;
  for(const s of[0,1])for(const a of B.ar[s]||[]){if(a.hid||a.end)continue;let o=Q.get(s+'_'+a.id);if(a.nz&&a.drag)continue;if(!o){const z=a.zam&&Q.get(s+'_'+a.zam.id);o=z?{...z,id:a.id,A:[],kt:1}:{id:a.id,s,al:0,sh:.3,A:[],kt:0,t:0};if(z)Q.delete(s+'_'+a.zam.id);Q.set(s+'_'+a.id,o)}
   o.zh=1;o.a=a;o.nz=a.nz;o.go=a.go>.3||a.drag;const zv=a.zt!==undefined&&B.t-a.zt<.25;o.ph=(o.ph===undefined?t*(o.go?5.5:2):o.ph)+dt*(zv?-9:o.go?5.5:2);if(a.nz){const A=o.A,e=a.P[a.P.length-1];A.length=0;for(let i=0;i<=8;i++){const p=B.mitka(a,a.len*i/8);A.push([g.X(p[0],p[1]),g.Y(p[0],p[1])])}}else tochky(g,B,a,o.A)}
- for(const[id,o]of Q){const a=o.a;o.t+=dt;if(o.zh){const vt=a.nz?0:cl((a.st-T.sVT*.55)/(T.sVT*.45),0,1);o.al+=((1-.5*vt)-o.al)*Math.min(1,dt*14);o.ty=vt;const w=shyr(a.nz?1:a.w)*(1-.25*vt);o.vs=(o.vs||0)+((w-o.sh)*260-(o.vs||0)*17)*dt;o.sh+=o.vs*dt}
+ for(const[id,o]of Q){const a=o.a;o.t+=dt;if(o.zh){const vt=a.nz?0:cl((a.st-T.sVT*.55)/(T.sVT*.45),0,1);o.al+=((1-.5*vt)-o.al)*Math.min(1,dt*14);o.ty=vt;const w=shyr(a.nz?1:a.w)*(1-.25*vt);if((a.dv||0)!==(o.dv||0)){o.dv=a.dv;o.fl=1;o.vs=(o.vs||0)+7}o.fl=(o.fl||0)*(1-Math.min(1,dt*6));o.vs=(o.vs||0)+((w-o.sh)*260-(o.vs||0)*17)*dt;o.sh+=o.vs*dt}
   else if(a&&a.why==='nozh'){o.rt=(o.rt||0)+dt/.45;if(o.rt>=1||o.A.length<2){Q.delete(id);continue}met(g,o.A,c4(g,o));x.save();rozpor(x,g,o,a,t);x.restore();continue}
-  else{o.al-=dt*(a&&a.why==='vtoma'?3:5);o.sh*=1-Math.min(1,dt*4);if(o.al<=0){Q.delete(id);continue}}
+  else{o.al-=dt*(!a||a.why==='vtoma'?4:9);o.sh*=1-Math.min(1,dt*4);if(o.al<=0){Q.delete(id);continue}}
   if(o.A.length<2||o.al<.02)continue;met(g,o.A,g.c*(1.6+o.sh*1.6));const tr=o.ty>0?o.ty*g.c*.16:0;let A=o.A;if(tr)A=A.map((p,i)=>[p[0]+Math.sin(t*38+i*2)*tr,p[1]+Math.cos(t*33+i*3)*tr]);
   x.save();(VY[G.STR_VYD||5])(x,o.nz?{...g,col:g.col.map(q=>({...q,c:'#fffaf0'}))}:g,A,o.s,{...o,al:cl(o.al,0,1)*(o.nz?.8:1)},t);x.restore()}
  // намір сусіда: стрілка сходить із його лінії ще до удару
@@ -75,7 +75,7 @@ function zapas(x,g,B,S,dt,t){if(B.over||!B.nk)return;const c=g.c;for(const v of 
   x.restore()}}
 // поверх людей: запас споруд, намічені удари обох сторін і куди цілить палець
 function zverhu(x,g,B,S,dt,t){zapas(x,g,B,S,dt,t);const T=G.BT,c=g.c;
- for(const o of B.pryk){if(!(o.zm>0)||!o.fix)continue;const k=1-o.zm/(o.zT||1),f=o.fix,r=(o.r||rad(o.k,T))*c;let a=g.X(o.v.x,o.v.y),b=g.Y(o.v.x,o.v.y)-c*2,u=g.X(f[0],f[1]),w=g.Y(f[0],f[1]);if(o.k==='koni'){a=g.X(f[0]-f[2]*2.5,f[1]-f[3]*2.5);b=g.Y(f[0]-f[2]*2.5,f[1]-f[3]*2.5);u=g.X(f[0]+f[2]*(o.D-2.5),f[1]+f[3]*(o.D-2.5));w=g.Y(f[0]+f[2]*(o.D-2.5),f[1]+f[3]*(o.D-2.5))}mk2(g,o.k==='koni'?a:u,o.k==='koni'?b:w,u,w,r+c*1.5);x.save();misce(x,g,o.s,o.k,a,b,u,w,r,t,k);x.restore()}
+ for(const o of B.pryk){if(B.over||!(o.zm>0)||!o.fix)continue;const k=1-o.zm/(o.zT||1),f=o.fix,r=(o.r||rad(o.k,T))*c;let a=g.X(o.v.x,o.v.y),b=g.Y(o.v.x,o.v.y)-c*2,u=g.X(f[0],f[1]),w=g.Y(f[0],f[1]);if(o.k==='koni'){a=g.X(f[0]-f[2]*2.5,f[1]-f[3]*2.5);b=g.Y(f[0]-f[2]*2.5,f[1]-f[3]*2.5);u=g.X(f[0]+f[2]*(o.D-2.5),f[1]+f[3]*(o.D-2.5));w=g.Y(f[0]+f[2]*(o.D-2.5),f[1]+f[3]*(o.D-2.5))}mk2(g,o.k==='koni'?a:u,o.k==='koni'?b:w,u,w,r+c*1.5);x.save();misce(x,g,o.s,o.k,a,b,u,w,r,t,k);x.restore()}
  const R=G.Ruch,v=R&&R.k==='dim'?R.v:null,e=v&&R.cel;if(e&&!B.over)pryc(x,g,B,v,e,t)}
 // підпис до руки: лише там, де самої руки мало. Стоїть на своїй землі, над замком, поверх усього
 let PT={s:'',al:0};function pidpys(x,g,B,S,dt){const h=S.hand,on=h&&h.txt&&!B.over;if(on)PT.s=h.txt;PT.al=cl(PT.al+(on?dt*7:-dt*4),0,1);if(PT.al<.03||!PT.s)return;const z=cl(Math.min(g.W,g.H)*.05,17,28);x.save();x.font='900 '+z+'px KorInter,Inter,system-ui,sans-serif';const w=x.measureText(PT.s).width+z*1.7,H=z*2.1,t=B.z[0],a=cl(g.X(t.x,t.y),w/2+6,g.W-w/2-6),b=g.Y(t.x,t.y)-g.c*13.5;g.mk4(a-w/2-3,b-H/2-3,w+6,H+9);x.globalAlpha=PT.al;const r=(dy,c)=>{x.beginPath();x.roundRect(a-w/2,b-H/2+dy,w,H,H*.42);x.fillStyle=c;x.fill()};r(z*.18,'#d8c39b');r(0,'#fffaf0');x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';x.fillText(PT.s,a,b+z*.05);x.restore()}

@@ -1,6 +1,6 @@
 // Палець у режимі стрілок. Один палець, чотири рухи, і всі різняться тим, де рух кінчився:
 //  провів на чужу землю: стрілка, люди йдуть самі; провів крізь чужу шийку: розріз; узяв вістря й потяг додому: стрілка коротшає, далі люди вертаються; чиркнув упоперек своєї стрілки: її нема; торкнувся стрілки: вона товща.
-//  Потягнув із готової споруди: вона б'є туди, де відпустив.
+//  Потягнув із готової споруди: вона б'є туди, де відпустив. Лише торкнувся: рука показує, як тягнути.
 // Вістря біжить попереду пальця (VAR 3), тож його видно завжди. VAR 1: вістря під пальцем, VAR 2: завжди на 72 точки вище
 (function(G){
 'use strict';
@@ -58,7 +58,7 @@ G.Ruch={
  // каже, що вийшло: strilka, nazad, tovshche, udar, riz, ''
  up(_,B){if(k==='kinch'&&md==='dodomu'&&!B.over){k='';if(zar()-t0<300){const C=svoi(B,or);if(C.length){v=null;or.a.rz=C[0][1];if(!or.a.end)nak(B,['c',or.a.id]);if(N){const q=B.ar[0].find(q=>q.id===N);if(q)nak(B,['c',N])}return'svoia'}}const r=tiahny(B,back(fx,fy),1);v=null;return r}const w=k,dt=zar()-t0,tap=mx<10&&dt<420;k='';if(B.over){zirv(B);return''}
   if(w==='riz')return'';if(w==='rano'){v.k0=1;v.rano=1.1;return'dosyt'}
-  if(w==='dim'){const h=v;if(tap||!cel){const F=B.zhyvi(0).filter(a=>!a.nz).sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0];let t=F?[F.x+F.dx*3,F.y+F.dy*3]:null;if(!t){const n=B.near(B.L,h.x,h.y),q=B.at(B.L,n.u),g=B.grad(q.x,q.y);t=[q.x-g[0]*3,q.y-g[1]*3]}return nak(B,['b',B.sela.indexOf(h),R2(t[0]),R2(t[1])])?'udart':''}
+  if(w==='dim'){const h=v;if(tap||!cel){v=h;return'pidkaz'}// дотик не б'є: рука покаже, як потягнути
    if(hyp(cel[0]-h.x,cel[1]-h.y)<3.5)return'';return nak(B,['b',B.sela.indexOf(h),R2(cel[0]),R2(cel[1])])?'udar':''}
   if(tap){let m=24,q=null;for(const b of B.zhyvi(0)){if(b.nz)continue;const d=dist(B,b,fx,fy);if(d<m){m=d;q=b}}if(q)return nak(B,['t',q.id])?'tovshche':'dosyt';
    // торкнувся чужої землі: стрілка туди від найближчого місця лінії
