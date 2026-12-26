@@ -32,18 +32,27 @@ const lut=(p,s)=>{const c=hx(p.c),d=hx(p.d),l=hx(p.l);return ramp(s?[[0,mul(d,.1
 // що лишити, хоч воно й жовте: сіно біля стайні. Частки прямокутника малюнка
 const LYUD=/^(m\d\d|hat|v\d[rsc]|chv|luk)/;const LYSHY={koni:[.66,.6,1,1]};
 const svitlo=(r,g,b)=>r>240&&Math.abs(g-208)<15&&Math.abs(b-97)<27;
+// у замку вікно впізнаємо за темною рамою з обох боків: освітлений дах того ж кольору, але рами в нього нема
+function ramy(a,w,h){const n=w*h,M=new Uint8Array(n),R=new Uint8Array(n),st=new Int32Array(n),L=q=>a[q*4+3]>200&&svitlo(a[q*4],a[q*4+1],a[q*4+2]),T=(x,y)=>{if(x<0||x>=w)return 0;const i=(y*w+x)*4;return a[i+3]>200&&lum(a[i],a[i+1],a[i+2])<125};
+ for(let q=0;q<n;q++)if(!M[q]&&L(q)){let k=0,e=1,x0=w,x1=0,y0=h,y1=0;st[0]=q;M[q]=1;while(k<e){const c=st[k++],x=c%w,y=c/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(const o of[x>0?c-1:-1,x<w-1?c+1:-1,c-w,c+w])if(o>=0&&o<n&&!M[o]&&L(o)){M[o]=1;st[e++]=o}}
+  if(e<6||y1-y0<(x1-x0)*1.5||e<(x1-x0+1)*(y1-y0+1)*.72)continue;let l=0,r=0,z=0;for(let y=y0;y<=y1;y++,z++){for(let j=1;j<6;j++)if(T(x0-j,y)){l++;break}for(let j=1;j<6;j++)if(T(x1+j,y)){r++;break}}if(l<z*.6||r<z*.6)continue;
+  for(let y=Math.max(0,y0-3);y<=y1+3&&y<h;y++)for(let x=Math.max(0,x0-3);x<=x1+3&&x<w;x++)R[y*w+x]=1}
+ return(x,y)=>R[y*w+x]}
 // світло у вікні чи в печі: того ж кольору, що й смужки на освітленому даху, але довкола нього даху нема. 0..1, наскільки це світло
 function vikna(a,w,h){const W=w+1,S=new Uint32Array(W*(h+1)),Y=new Uint32Array(W*(h+1));let any=0;for(let y=0;y<h;y++){let z=0,t=0;for(let x=0;x<w;x++){const i=(y*w+x)*4,r=a[i],g=a[i+1],b=a[i+2];if(a[i+3]>200){if(svitlo(r,g,b))z++,any=1;else if(r>150&&r-b>90&&g>r*.62)t++}const k=(y+1)*W+x+1;S[k]=S[k-W]+z;Y[k]=Y[k-W]+t}}
  const c=(T,x,y,R)=>{const x0=x>R?x-R:0,y0=y>R?y-R:0,x1=x+R<w?x+R+1:w,y1=y+R<h?y+R+1:h;return(T[y1*W+x1]-T[y0*W+x1]-T[y1*W+x0]+T[y0*W+x0])/(2*R+1)**2};return any&&((x,y)=>ss(.12,.22,c(S,x,y,3))*(1-ss(.2,.36,c(Y,x,y,5))))}
-function farba(a,w,h,p,s,n){const T=p['_'+s]||(p['_'+s]=lut(p,s)),B=p.b?hx(p.b):0,Y=!s&&p.y&&!/^(m\d|hat|fl|z|v|chv|luk|sp|str)/.test(n)?p._y||(p._y=lut({c:p.y,d:'#c98212',l:'#fff1b8'},0)):0,L=LYSHY[n.replace(/a$/,'')],man=LYUD.test(n),kor=/^m\d3/.test(n),N=man?0:vikna(a,w,h);
+// вінець ватажка світліший і жовтіший за бриль. Поодинокі точки брешуть, тож питаємо в сусідів
+function vinets(a,w,h,p){const n=w*h,H=new Float32Array(n);for(let q=0,i=0;q<n;q++,i+=4){const r=a[i],g=a[i+1],b=a[i+2],m=Math.min(g,b);if(a[i+3]>200&&r-m>60&&r>=g)H[q]=(g-b)/(r-m)*60*(r>205?1:.8)}
+ return(x,y)=>{let c=0,z=0;for(let v=Math.max(0,y-2);v<=y+2&&v<h;v++)for(let u=Math.max(0,x-1);u<=x+1&&u<w;u++){const e=H[v*w+u];if(e>25){c++;z+=e}}return c?ss(47+p,48.6+p,z/c):0}}
+function farba(a,w,h,p,s,n){const T=p['_'+s]||(p['_'+s]=lut(p,s)),B=p.b&&n.slice(-1)!=='~'?hx(p.b):0,Y=!s&&p.y&&!/^(m\d|hat|fl|z|v|chv|luk|sp|str)/.test(n)?p._y||(p._y=lut({c:p.y,d:'#c98212',l:'#fff1b8'},0)):0,L=LYSHY[n.replace(/a$/,'')],man=LYUD.test(n),kor=/^m\d3/.test(n)&&!s&&n.slice(-2)!=='~~'&&vinets(a,w,h,n.slice(-1)==='~'?2.5:0),N=man?0:/^z\d|^m\d$/.test(n)?ramy(a,w,h):vikna(a,w,h),ZH=w*h*(/^hat/.test(n)?.62:.42);
  for(let i=0,q=0;i<a.length;i+=4,q++){if(!a[i+3])continue;const r=a[i],g=a[i+1],b=a[i+2],x=r>g?(r>b?r:b):g>b?g:b,m=r<g?(r<b?r:b):g<b?g:b,e=x-m;if(e<26||x!==r&&!(g>=r&&g-r<12))continue;const H=(g-b)/e*60,S=e/x;let k,U=T;// H відтінок від червоного: 0..60 жовтий
   if(s){k=(1-ss(12,20,Math.abs(H)))*ss(.5,.62,S)}
   else{k=ss(28,34,H)*(1-ss(62,70,H))*ss(.48,.6,S);if(k>0&&man&&x<150)k*=ss(31,37,H);
     if(N&&k>0&&H<47)k*=1-N(q%w,q/w|0);// світло у вікні лишається світлом
-   if(k>0&&kor)k*=1-ss(44.5,47.5,H);// вінець ватажка лишається золотим
+   if(k>0&&kor)k*=1-kor(q%w,q/w|0);// вінець ватажка лишається золотим
    if(k>0&&L){const u=q%w/w,v=(q/w|0)/h;if(u>L[0]&&v>L[1]&&u<L[2]&&v<L[3])k=0}
    if(k>0&&Y&&H<40)U=Y;
-   if(man&&B&&k<.9&&q<w*h*.62&&(H<17&&H>-14&&S>.52||H>=17&&H<37&&S>.74&&x>140)){const z=(H<17?ss(.52,.64,S):ss(.74,.8,S))*(1-k),f=.35+.85*r/205;a[i]=r+(B[0]*f-r)*z;a[i+1]=g+(B[1]*f-g)*z;a[i+2]=b+(B[2]*f-b)*z;continue}}
+   if(man&&B&&k<.9&&q<ZH&&(H<17&&H>-14&&S>.52||H>=17&&H<37&&S>.74&&x>140)){const z=(H<17?ss(.52,.64,S):ss(.74,.8,S))*(1-k),f=.35+.85*r/205;a[i]=r+(B[0]*f-r)*z;a[i+1]=g+(B[1]*f-g)*z;a[i+2]=b+(B[2]*f-b)*z;continue}}
   if(k<=0)continue;const z=lum(r,g,b)*3|0,j=(z/3|0)*3;a[i]=r+(U[j]-r)*k;a[i+1]=g+(U[j+1]-g)*k;a[i+2]=b+(U[j+2]-b)*k}}
 
 // ---- хто чий: за іменем малюнка. Моє: z0..z3, zl, m0.., hat0, fl0, хатки на «a» (і будь-яка нова: є така сама сіра на «n»); його: на «b», z0s, zv, m1.. ----
@@ -59,11 +68,12 @@ function misce(w,h){let o=F[F.length-1];if(o&&o.x+w>1024){o.x=0;o.y+=o.r;o.r=0}i
 // перефарбувати шматок картинки i, описаний m, у барви p. nm: ім'я для правил farba, zl: 0 жовте, 1 червоне, do_: яку частку ширини чіпати
 function shmat(m,i,p,s,nm,do_){const w=m[2]+2,h=m[3]+2;if(!tmp||tmp.width<w||tmp.height<h)tmp=mk(Math.max(w,tmp?tmp.width:420),Math.max(h,tmp?tmp.height:310));const q=tmp.getContext('2d',{willReadFrequently:true});q.clearRect(0,0,w,h);q.drawImage(i,m[0],m[1],m[2],m[3],1,1,m[2],m[3]);const W=do_?Math.round(w*do_):w,d=q.getImageData(0,0,W,h);farba(d.data,W,h,p,s,nm);return d}
 // малюнок n з аркуша A (картинка i): той самий опис, а .sk каже, звідки брати
+// ~ у кінці імені: люди в іншому вигляді, пояска на брилі нема; ~~ ще й без жовтого вінця
 // вигляд замку й людей (G.Zamok): mo мій аркуш, fo аркуш друга, кожен {id,A,i} або null. У друга те саме намальоване для «мого» боку, лише в його кольорі
 const VY=K.VY={mo:null,fo:null},druge=n=>n==='zv'?'z1':n.replace(/^(m|v|chv|hat|fl|luk|spv|spy|str)1/,'$10');
 K.a=(n,A,i)=>{if(n[0]==='@')return G.Zemlia?G.Zemlia.dereva(n.slice(1)):null;const m=A[n];if(!m||!i)return m;const mp=A===G.MATLAS;let s=(mp?mapne(n):moje(n,A))?0:!mp&&joho(n,A)?1:-1;if(s<0)return m;
  const zs=s&&/^z\ds$/.test(n),z=zs?VY.mo:n==='zl'?VY.fo:s?VY.fo:VY.mo,p=s?K.f:K.m,q=z&&((mp?'M_':'')+(zs?n.slice(0,2):n==='zl'?'z1':s?druge(n):n)),nm=z&&z.A[q]&&q;
- if(nm){const M=z.A[nm];if(p.id==='zhovt'){if(!M.sk)M.sk=z.i;return M}return cherez('V'+z.id+nm+s,M,z.i,p,0,nm.replace('M_',''))}
+ if(nm){const M=z.A[nm];if(p.id==='zhovt'){if(!M.sk)M.sk=z.i;return M}return cherez('V'+z.id+nm+s,M,z.i,p,0,nm.replace('M_','')+(LYUD.test(nm)?/^(sich|prianyk)/.test(z.id)?'~~':'~':''))}
  if(!s&&p.id==='zhovt'||s&&p===RED)return m;return cherez((mp?'M':A===G.ATLAS?'':nomer(i))+n,m,i,p,s,n)};
 let nn=0;const NM=new WeakMap(),nomer=i=>{let k=NM.get(i);if(!k)NM.set(i,k='#'+ ++nn);return k};
 // для битви: вона вже вибрала опис і картинку [m,i,частка], ми міняємо на свої
@@ -84,5 +94,6 @@ K.farba=(id,fo)=>{K.m=BY[id]||BY.zhovt;K.id=K.m.id;K.f=fo||RED;zhyt(COL[0]);zhyt
 // бій, що завмер, і мапа беруть нові барви
 K.onovy=()=>{const v=G.Vyd&&G.Vyd.V;if(v&&v.w&&G.B&&v.bv!==K.v){v.bv=K.v;G.Vyd.size(v.w,v.h,v.d,v.H);G.Vyd.vse&&G.Vyd.vse()}if(G.Mapa&&G.Mapa.kolir)G.Mapa.kolir()};
 K.stor=()=>{K.v++;stor()};
+K.pusto=()=>stor();// усе потрібне вже на аркуші екрана (vyd.js), полотна відпускаємо
 K.farba('zhovt');
 G.Kolir=K})(typeof globalThis!=='undefined'?globalThis:window);

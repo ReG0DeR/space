@@ -90,7 +90,7 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
  if(B.over&&S.shturm&&!S.shturm.k){S.nk0=S.nk1=S.hand=null;bizhat(dt);return}
  if(B.over){S.end+=dt;S.nk0=S.nk1=S.hand=null;S.wave.t+=dt;S.fall.t+=dt;S.word.t+=dt;for(const s of[0,1])for(const b of B.m[s])if(b.wait>0)b.wait-=dt;for(const v of B.sela){const o=S.won?0:1;if(v.o!==o&&hyp(v.x-S.wave.x,v.y-S.wave.y)<S.wave.t*70){v.o=o;v.k0=1}}
   if(S.gift&&S.end>1.25){if(!S.neww){S.neww=S.gift;S.own.push(S.gift);S.newt=0}const o=S.newt;S.newt+=dt;if(o<.45&&S.newt>=.45){S.shake=.5;ins('bu',48,.7);[62,69,74].forEach((n,i)=>ins('lu',n,.35,.05+i*.05,.8));V.puff(W/2,B.H-5,0,14,1.4)}}
-  if(S.end>(S.gift?2.1:1.5)){S.btn=S.btn||{k:0,s:S.won?'Далі':'Ще раз'};S.btn.k=Math.min(1,S.btn.k+dt*2.6)}return}
+  if(S.end>(S.gift?2.1:1.5)){S.btn=S.btn||{k:0,s:S.won?'Далі':S.pid?'Ще раз, +'+S.pid:'Ще раз'};S.btn.k=Math.min(1,S.btn.k+dt*2.6)}return}
  let r=1;if(S.stop>0){S.stop-=dt;r=.04}else if(S.slow>0){S.slow-=dt;r=.45}
  // навчання: рука показує рух у ту мить, коли він потрібен
  if(B.live&&S.ur){S.ur.step(dt,B,S,B.inp[0].on);r=Math.min(r,S.ur.povil);if(S.demo<0)S.hand=S.ur.hand}
