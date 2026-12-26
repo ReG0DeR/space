@@ -145,7 +145,7 @@ M.kit={btn,text,box,icon,hit,rr,wide,u:()=>u,W:()=>W,H:()=>Hh,get sa(){return sa
 function home(){if(M.at==='menu')return;go(()=>{M.at='menu';M.t=0;L.f=null;hist()},[W/2,Hh/2])}
 const open=k=>{M.sheet={k,v:0};hist()};
 function back(){if(wv)return true;if(M.at==='map'&&G.Mapa.back())return true;if(M.at!=='menu'){home();return true}const s=M.sheet;if(!s)return false;if(s.k==='wipe')M.sheet={k:'set',v:1};else M.sheet=null;hist();return true}
-function wipe(){try{localStorage.removeItem('kordon-1');localStorage.removeItem('kordon-mapa')}catch(e){}if(M.reload)M.reload();else location.reload()}
+function wipe(){try{localStorage.removeItem('kordon-1');for(const k of['kordon-mapa','kordon-reklama','kordon-proba'])localStorage.removeItem(k)}catch(e){}if(M.reload)M.reload();else location.reload()}
 // «назад» телефона: з бою в меню, з налаштувань у меню, а з самого меню як завжди. Один запис на все, що не меню
 let dep=0,ign=0;const root=()=>M.at==='menu'&&!M.sheet;
 function hist(){const h=G.history;if(!h||!h.pushState||ign)return;try{if(!root()){if(!dep){h.pushState({kordon:1},'');dep=1}}else if(dep){dep=0;ign=1;h.back()}}catch(e){}}

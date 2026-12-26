@@ -180,7 +180,7 @@ function walkers(Z){if(!M.walk||!sc||!sc.t1)return;const s=sc.s,q=sc.t-sc.t1;for
 const KN={zuby:['Кузня','дає списників','кузню','списники частіше','ще одну кузню'],koni:['Стайня','дає вершників','стайню','вершники частіше','ще одну стайню'],hata:['Хати','виходять по двоє','хати','люди частіше','ще хати']};
 let sheet=0,cardY=1e9;
 // норов і місце: словом, по чому впізнати, без повчань
-const NV={hariachyj:['Гарячий','лізе далеко й не вертає'],hospodar:['Господар','іде по хатки'],hytrun:['Хитрун','тикає тут, б\'є там'],rybalka:['Рибалка','відступає й заманює'],lavyna:['Лавина','тисне по всій лінії'],mur:['Мур','стоїть і чекає на тебе']},
+const NV={hariachyj:['Гарячий','лізе далеко й не вертає'],hospodar:['Господар','іде по хатки'],hytrun:['Хитрун','тикає тут, б\'є там'],rybalka:['Рибалка','відступає й заманює'],lavyna:['Лавина','тисне по всій лінії'],mur:['Мур','сам не лізе, б\'є у відповідь']},
  MS={lid:['На льоду','лінія летить удвічі швидше'],osin:['Через річку','перейти можна лише бродами'],speka:['У пісках','там лінія в\'язне'],tuman:['У тумані','його людей видно лише біля пальця']};
 const cardH=s=>(s.me?150:D.own(s)?96:(D.near(s)?236:230)+(MS[s.mis]?24:0))*u;
 function card(dt){const id=M.sel;sheet+=((id?1:0)-sheet)*Math.min(1,dt*(calm()?60:13));if(id)M.last=id;if(sheet<.01){cardY=1e9;return}const s=D.get(M.last),{box,text,btn,hit}=K,w=Math.min(W-16,land?400*u:430*u),h=cardH(s),bot=H-(land?16:10)-(K.sa.b||0),cx=land?W-w/2-18-(K.sa.r||0):W/2,y=bot-h+(1-sheet)*(h+40),l=cx-w/2,p=16*u;cardY=y;box('rgba(30,24,48,.28)',l,y+5,w,h,22*u);box('#fffaf0',l,y,w,h,22*u);hit('pan',l,y,w,h,null,{exact:1,quiet:1});
@@ -196,7 +196,7 @@ function card(dt){const id=M.sel;sheet+=((id?1:0)-sheet)*Math.min(1,dt*(calm()?6
  // що візьмеш
  const gy=y+108*u+hd,riv=!!(G.BT&&G.BT.riv),nw=s.own.filter(k=>riv||!D.S.own[k]).slice(0,s.kr?3:2),n=nw.length;let a=L;T('Візьмеш',a,gy,14,{c:'#7a6a86'});a+=K.wide('Візьмеш',14,700)+12*u;{const f=face(0,'c',0)[0],mw=30*u*f.width/f.height;x.drawImage(f,a-4*u,gy-17*u,mw,30*u);a+=mw}{const t='+'+nf(D.gain(s));T(t,a,gy-8*u,17,{w:900});T('людей',a,gy+9*u,12.5,{c:'#7a6a86'});a+=Math.max(K.wide(t,17,900),K.wide('людей',12.5,700))+14*u}for(const k of nw){spr(x,k,a+22*u,gy+8*u,14*u);a+=48*u;if(n===1){const o=D.S.own[k]|0;T(o?KN[k][4]:KN[k][2],a,gy-8*u,15,{w:900,max:l+w-p-a});T(o?KN[k][3]:KN[k][1],a,gy+9*u,12.5,{c:'#7a6a86',max:l+w-p-a})}}
  const near=D.near(s),yb=y+h-14*u-28*u;if(near)btn('go',cx,yb-2*u,w-2*p,56*u,{kind:'gold',label:M.again===s.id?'Ще раз':'Напасти',big:22,icon:'swords',f:()=>attack(s.id)});else{const t=D.toward(s),z=t&&D.get(t);if(z)btn('go',cx,yb,w-2*p,48*u,{label:'Спершу '+z.n,icon:'swords',f:()=>pick(t)})}}
-const coord=(s,a,b)=>K.text(Math.round(s.x)+' : '+Math.round(-s.y),a,b,13.5,{c:'#9a8fa8',al:'right'});
+const coord=(s,a,b)=>K.text('('+Math.round(s.x)+' | '+Math.round(-s.y)+')',a,b,13.5,{c:'#9a8fa8',al:'right'});
 function pick(id){const s=D.get(id);M.sel=id;mv.sel=D.edge.has(id)&&!D.own(s)?id:null;mv.k=0;mv.kv=0;pop(id,.7);snd('lu',D.own(s)?69:62,.3);snd('lu',D.own(s)?74:65,.22,.06);const e=mv.sel&&D.edge.get(id),h=cardH(s)+20,fy=land?H/2:(H-h)*.52+20,fx=land?(W-420*u)/2:W/2,c=Math.max(cam.c,cN()*.9),tx=e?lerp(e.x,s.x,.6):s.x,ty=e?lerp(e.y,s.y,.6):s.y;fly(tx-(fx-W/2)/c,ty-(fy-H/2)/c,c,.45)}
 const drop=()=>{M.sel=null;mv.sel=null;mv.out=1};
 
