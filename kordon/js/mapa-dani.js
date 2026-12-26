@@ -60,10 +60,11 @@ function load(D){S=fresh();mine.clear();let q=null;try{q=JSON.parse(localStorage
   for(let i=0;i<Math.min(6,D.w);i++){const t=next();if(!t)break;take(t,true)}S.pod=null;for(const k of D.own||[])if(KD.includes(k)&&!S.own[k])S.own[k]=1;save()}
  return S}
 const force=s=>Math.round(S.hurt[s.id]||s.p);// скільки в нього людей зараз
-const gain=s=>Math.round((34+s.p*.05)*(1+1.6*cl(s.p/S.p-.62,0,1.1)))*(s.kr?3:1);// слабший за тебе дає мало, рівний у півтора раза більше, вдвічі дужчий майже втричі
-function take(id,quiet){const s=get(id);if(mine.has(id)||s.me||s.hole)return null;const g=gain(s),was={p:S.p,own:Object.assign({},S.own)};S.took.push(id);mine.add(id);S.p+=g;S.n++;S.pom=0;if(s.kr)S.kr++;for(const k of s.own)S.own[k]=Math.min(9,(S.own[k]||0)+1);delete S.hurt[id];delete S.bite[id];S.pod={k:'won',id,g,p0:was.p};stamp++;if(!quiet)save();return S.pod}
+const gain=s=>Math.round(Math.min(40+S.p*.16,(34+s.p*.05)*(1+1.6*cl(s.p/S.p-.62,0,1.1))))*(s.kr?3:1);// слабший за тебе дає мало, рівний у півтора раза більше; стеля росте разом із тобою: шоста частина твоїх і ще сорок
+const polon=n=>Math.round(Math.min((n||0)*.1,8+S.p*.05));// кожен десятий із полонених лишається назавжди
+function take(id,quiet,pl){pl=polon(pl);const s=get(id);if(mine.has(id)||s.me||s.hole)return null;const g=gain(s),was={p:S.p,own:Object.assign({},S.own)};S.took.push(id);mine.add(id);S.p+=g+pl;S.n++;S.pom=0;if(s.kr)S.kr++;for(const k of s.own)S.own[k]=Math.min(9,(S.own[k]||0)+1);delete S.hurt[id];delete S.bite[id];S.pislia='won';S.pod={k:'won',id,g,pl,p0:was.p};stamp++;if(!quiet)save();return S.pod}
 // програв: своє лишається, він відкушує шматочок краю. Та й сам не цілий: побитих у нього вже нема
-function lose(id,left){const s=get(id);if(mine.has(id)||s.me)return null;const a=force(s),b=Math.round(cl(a*(1-Math.max(0,.6-cl(left,0,1))*.4),s.p*.75,a));if(b<a)S.hurt[id]=b;S.bite[id]=1;S.n++;S.pom=0;S.pod={k:'lost',id,a,b};stamp++;save();return S.pod}
+function lose(id,left){const s=get(id);if(mine.has(id)||s.me)return null;const a=force(s),b=Math.round(cl(a*(1-Math.max(0,.6-cl(left,0,1))*.4),s.p*.75,a));if(b<a)S.hurt[id]=b;S.bite[id]=1;S.n++;S.pom=0;S.pod={k:'lost',id,a,b};S.pislia='lost';stamp++;save();return S.pod}
 
 // ---- земля: додатне число моє, від'ємне чуже, кордон там, де нуль ----
 const WZ=(x,y)=>Math.min(1,hyp(x,y)/9);const WX=(x,y)=>(vn(x*.24,y*.24,20)-.5)*1.7+(vn(x*.7,y*.7,22)-.5)*.7,WY=(x,y)=>(vn(x*.24+40,y*.24,21)-.5)*1.7+(vn(x*.7,y*.7+40,23)-.5)*.7;
@@ -74,7 +75,7 @@ let edge=new Map();const setEdge=m=>{edge=m};
 // без малювання: сусід той, до кого від моєї землі менше кроку сітки
 const near=s=>{if(edge.size)return edge.has(s.id);for(const[u,v]of NB(s.j)){const o=site(s.i+u,s.j+v);if(own(o))return true}return false};
 function front(){const R=[],q=new Set();for(const id of['0_0',...S.took]){const s=get(id);for(const[u,v]of NB(s.j)){let o=site(s.i+u,s.j+v);if(o.hole)o=lord(o);if(!o.hole&&!own(o)&&!q.has(o.id)){q.add(o.id);R.push(get(o.id))}}}return R}
-const next=()=>{let b=null,q=1e9;for(const s of front()){if(edge.size&&!edge.has(s.id))continue;const f=force(s)+hyp(s.x,s.y)*.4;if(f<q){q=f;b=s.id}}return b};
+const next=()=>{let b=null,q=1e9;for(const s of front()){if(edge.size&&!edge.has(s.id))continue;const f=S.n>=3&&!(S.pislia==='lost')?Math.abs(force(s)/me()-.85)*100+hyp(s.x,s.y)*.4:force(s)+hyp(s.x,s.y)*.4;if(f<q){q=f;b=s.id}}return b};
 // ближчий сусід на шляху до далекого: щоб далекий замок теж кудись вів
 const toward=s=>{let b=null,q=1e9;for(const o of front()){if(edge.size&&!edge.has(o.id))continue;const d=hyp(o.x-s.x,o.y-s.y);if(d<q){q=d;b=o.id}}return b};
 
@@ -82,6 +83,6 @@ const toward=s=>{let b=null,q=1e9;for(const o of front()){if(edge.size&&!edge.ha
 const DIM=130;let cur=null;
 // підмога на один бій: караван привів, у бою згоріла
 const me=()=>S.p+S.pom;const dar=n=>{S.pom=Math.min(1e4,S.pom+Math.max(0,n|0));save();return S.pom};
-const bii=id=>{const s=get(id||cur||next());if(!s||s.me)return null;const f=force(s),m=me(),q=cl(f/m,.45,1.7);return{id:s.id,n:s.n,lv:s.lv,hard:Math.max(0,Math.round(s.lv)),dim:[DIM,Math.round(DIM*q)],kl:[m/DIM,f/Math.round(DIM*q)],own:KD.filter(k=>S.own[k]),rivni:Object.assign({},S.own),foe:s.own.slice(),vd:s.vd,sk:s.sk,mis:s.mis,v:s.v,seed:1+((h2(s.i,s.j,40)*1e6)|0)+S.n*97}};
+const bii=id=>{const s=get(id||cur||next());if(!s||s.me)return null;const f=force(s),m=me(),r=f/m,q=cl(r<1.4?r:1.4+(r-1.4)*.75,.45,2.6);return{id:s.id,n:s.n,lv:s.lv,hard:Math.max(0,Math.round(s.lv)),dim:[DIM,Math.round(DIM*q)],kl:[m/DIM,f/Math.round(DIM*q)],own:KD.filter(k=>S.own[k]),rivni:Object.assign({},S.own),ln:[1,1+.22*cl(r-1.15,0,1.4)],foe:s.own.slice(),vd:s.vd,sk:s.sk,mis:s.mis,v:s.v,seed:1+((h2(s.i,s.j,40)*1e6)|0)+S.n*97}};
 G.MD={KEY,KD,VD,KRAI,krai,DX,DY,P0,h2,vn,site,get,put,inBox,lord,own,load,save,force,gain,take,lose,land,setEdge,near,front,next,toward,bii,me,dar,wipe(){S=fresh();mine.clear();stamp++},get S(){return S},get stamp(){return stamp},get edge(){return edge},get cur(){return cur},set cur(v){cur=v}}
 })(typeof globalThis!=='undefined'?globalThis:window);
