@@ -47,13 +47,13 @@ function rozpor(x,g,o,a,t){const c=g.c,C=g.col[o.s],A=o.A,S=dovzh(A),L=S[S.lengt
  if(L-g2>c*.6)strichka(x,g,pol(g2,L,g2,-1),o.s,{id:o.id,al,sh:o.sh*(1-.3*u),ch:1},t);x.globalAlpha=1}
 const VY=[0,strichka,stezhka,motuz,bryli,polot];
 function mal(x,g,B,S,dt,t){if(B0!==B){B0=B;Q=new Map}for(const o of Q.values())o.zh=0;const T=G.BT;
- for(const s of[0,1])for(const a of B.ar[s]||[]){if(a.hid||a.end)continue;let o=Q.get(a.id);if(a.nz&&a.drag)continue;if(!o){const z=a.zam&&Q.get(a.zam.id);o=z?{...z,id:a.id,A:[],kt:1}:{id:a.id,s,al:0,sh:.3,A:[],kt:0,t:0};if(z)Q.delete(a.zam.id);Q.set(a.id,o)}
+ for(const s of[0,1])for(const a of B.ar[s]||[]){if(a.hid||a.end)continue;let o=Q.get(s+'_'+a.id);if(a.nz&&a.drag)continue;if(!o){const z=a.zam&&Q.get(s+'_'+a.zam.id);o=z?{...z,id:a.id,A:[],kt:1}:{id:a.id,s,al:0,sh:.3,A:[],kt:0,t:0};if(z)Q.delete(s+'_'+a.zam.id);Q.set(s+'_'+a.id,o)}
   o.zh=1;o.a=a;o.nz=a.nz;o.go=a.go>.3||a.drag;const zv=a.zt!==undefined&&B.t-a.zt<.25;o.ph=(o.ph===undefined?t*(o.go?5.5:2):o.ph)+dt*(zv?-9:o.go?5.5:2);if(a.nz){const A=o.A,e=a.P[a.P.length-1];A.length=0;for(let i=0;i<=8;i++){const p=B.mitka(a,a.len*i/8);A.push([g.X(p[0],p[1]),g.Y(p[0],p[1])])}}else tochky(g,B,a,o.A)}
  for(const[id,o]of Q){const a=o.a;o.t+=dt;if(o.zh){const vt=a.nz?0:cl((a.st-T.sVT*.55)/(T.sVT*.45),0,1);o.al+=((1-.5*vt)-o.al)*Math.min(1,dt*14);o.ty=vt;const w=shyr(a.nz?1:a.w)*(1-.25*vt);o.vs=(o.vs||0)+((w-o.sh)*260-(o.vs||0)*17)*dt;o.sh+=o.vs*dt}
   else if(a&&a.why==='nozh'){o.rt=(o.rt||0)+dt/.45;if(o.rt>=1||o.A.length<2){Q.delete(id);continue}met(g,o.A,c4(g,o));x.save();rozpor(x,g,o,a,t);x.restore();continue}
   else{o.al-=dt*(a&&a.why==='vtoma'?3:5);o.sh*=1-Math.min(1,dt*4);if(o.al<=0){Q.delete(id);continue}}
   if(o.A.length<2||o.al<.02)continue;met(g,o.A,g.c*(1.6+o.sh*1.6));const tr=o.ty>0?o.ty*g.c*.16:0;let A=o.A;if(tr)A=A.map((p,i)=>[p[0]+Math.sin(t*38+i*2)*tr,p[1]+Math.cos(t*33+i*3)*tr]);
-  x.save();(VY[G.STR_VYD||5])(x,g,A,o.s,{...o,al:cl(o.al,0,1)*(o.nz?.8:1)},t);x.restore()}
+  x.save();(VY[G.STR_VYD||5])(x,o.nz?{...g,col:g.col.map(q=>({...q,c:'#fffaf0'}))}:g,A,o.s,{...o,al:cl(o.al,0,1)*(o.nz?.8:1)},t);x.restore()}
  // намір сусіда: стрілка сходить із його лінії ще до удару
  const U=G.Hra&&G.Hra.U,p=U&&U.pl;if(p&&B.ar[1]&&B.live&&!B.over&&p.a&&p.a[1]&&p.a[1].length>1){const k=cl(1-p.t/p.m,0,1),P=p.a[1].map(q=>[q[0],B.H-q[1]]),A=[],e=k*k*(3-2*k);if(!p._a){p._a=B.shliah(1,{},P)}const a=p._a,k0=a.k,L=k0+(a.len-k0)*(.18+.5*e);for(let i=0;i<=8;i++){const q=B.mitka(a,k0+(L-k0)*i/8);A.push([g.X(q[0],q[1]),g.Y(q[0],q[1])])}met(g,A,g.c*3);x.save();VY[G.STR_VYD||5](x,g,A,1,{id:3,al:.62*cl(k*4,0,1),sh:.62,go:0},t);x.restore()}
  const h=S.hand;if(h&&h.a&&h.dn&&h.al>.05&&!B.over){const[p,e]=h.a,dx=h.x-p[0],dy=h.y-p[1],l=hyp(dx,dy)||1,L=l+3.4*e,A=[];for(let i=0;i<=6;i++)A.push([g.X(p[0]+dx/l*L*i/6,p[1]+dy/l*L*i/6),g.Y(p[0]+dx/l*L*i/6,p[1]+dy/l*L*i/6)]);if(l>1&&h.v)pryc(x,g,B,h.v,[p[0]+dx/l*Math.min(L,h.L||L),p[1]+dy/l*Math.min(L,h.L||L)],t);else if(l>1){met(g,A,g.c*3);x.save();VY[G.STR_VYD||5](x,g,A,0,{id:5,al:.8*h.al,sh:.8,go:1},t);x.restore()}}
