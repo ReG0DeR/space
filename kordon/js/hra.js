@@ -25,9 +25,11 @@ function down(e){e.preventDefault&&e.preventDefault();call('wake');if(P.S)P.S.d.
  const i=S.ic;if(i&&hyp(e.clientX-i[0],e.clientY-i[1])<i[2]){D.snd=S.snd=D.snd?0:1;if(P.S)P.S.d.set.snd=P.S.d.set.mus=D.snd;save();return}
  if(B.over){if(S.btn&&S.btn.k>.5){S.btn.dn=1;call('btn')}return}if(pid!==null)return;pid=e.pointerId;
  if(S.demo>=0){S.demo=-1;S.hand=null;B.inp[0].on=false;B.live=true;S.bt=0}
- const I=B.inp[0],q=at(e);I.on=true;I.nw=1;I.x=q[0];I.y=q[1];S.tap=1}
+ S.dot=0;const I=B.inp[0],q=at(e);I.on=true;I.nw=1;I.x=q[0];I.y=q[1];S.tap=1}
 function move(e){if(e.pointerId!==pid||B.over)return;const q=at(e);B.inp[0].x=q[0];B.inp[0].y=q[1]}
-function up(e){if(S.btn&&S.btn.dn){start();pid=null;return}if(e.pointerId!==pid)return;pid=null;B.inp[0].on=false}
+function up(e){if(S.btn&&S.btn.dn){start();pid=null;return}if(e.pointerId!==pid)return;pid=null;
+ // швидкий помах через шийку: рука вже пішла, а люди ще дотискають
+ const n=B.neck[1],F=B.foc[0];if(n&&F&&!B.over&&n.d<9&&Math.min(hyp(F.x-n.ax,F.y-n.ay),hyp(F.x-n.bx,F.y-n.by))<4.5&&F.d>1.2){S.dot=1.3;S.k0=D.k}else B.inp[0].on=false}
 
 // показ перед першим боєм: рука тисне, лінія повзе, відпустила, лінія вертається
 function demo(dt){S.demo+=dt;const T=3.6,u=S.demo%T,I=B.inp[0],y0=B.mid,x0=W/2+Math.sin(Math.floor(S.demo/T)*2.1)*7;const h=S.hand=S.hand||{};h.al=cl(Math.min(u/.3,(T-u-.7)/.3),0,1);h.dn=u>.5&&u<2.3;const k=cl((u-.6)/1.3,0,1);h.x=x0;h.y=y0+1.5-k*k*(3-2*k)*13;if(u<=.5)h.y+=(.5-u)*5;
@@ -40,16 +42,19 @@ function events(){for(const e of B.ev){
   else if(e.k==='selo'){e.v.k0=1;Z.selo(e.s===0);V.puff(e.v.x,e.v.y,e.s,12,1.3)}
   else if(e.k==='dim'){B.z[e.s].sc=1}
   else if(e.k==='win')win();else if(e.k==='lose')lose()}B.ev.length=0}
-function win(){const z=B.z[1],c=B.sela.filter(v=>v.on&&v.o===0&&!D.own.includes(v.k)).map(v=>v.k);S.won=1;S.end=0;S.wave={x:z.x,y:z.y,t:0};S.fall={s:1,t:0};S.shake=1;S.slow=.5;for(const b of B.m[1]){b.c=0;b.wait=.1+hyp(b.x-z.x,b.y-z.y)/60;b.flip=1;B.m[0].push(b)}B.m[1]=[];B.cheer=1;D.w++;D.n++;D.ls=0;if(c.length)S.gift=c[c.length-1];if(S.gift)D.own.push(S.gift);save();call('win')}
-function lose(){const z=B.z[0];S.lost=1;S.end=0;S.wave={x:z.x,y:z.y,t:0};S.fall={s:0,t:0};S.shake=1;S.slow=.5;for(const b of B.m[0]){b.c=1;b.wait=.1+hyp(b.x-z.x,b.y-z.y)/60;b.flip=1;B.m[1].push(b)}B.m[0]=[];D.n++;D.ls++;save();call('lose')}
+// по бою всі біжать до замку й стрибають довкола
+function home(M,z){M.forEach((b,i)=>{const k=i%2,n=Math.ceil(M.length/2),a=((i>>1)/n+k*.5/n)*Math.PI*2,r=k?10.2:8.6;b.hm=[cl(z.x+Math.cos(a)*r*1.05,1,W-1),cl(z.y+Math.sin(a)*r*.86,1,B.H-.8)];b.wait=Math.max(b.wait||0,.55+Math.random()*.5);b.run=0})}
+function win(){const z=B.z[1],c=B.sela.filter(v=>v.on&&v.o===0&&!D.own.includes(v.k)).map(v=>v.k);S.won=1;S.end=0;S.wave={x:z.x,y:z.y,t:0};S.fall={s:1,t:0};S.shake=1;S.slow=.5;for(const b of B.m[1]){b.c=0;b.wait=.1+hyp(b.x-z.x,b.y-z.y)/60;b.flip=1;B.m[0].push(b)}B.m[1]=[];home(B.m[0],B.z[0]);D.w++;D.n++;D.ls=0;if(c.length)S.gift=c[c.length-1];if(S.gift)D.own.push(S.gift);save();call('win')}
+function lose(){const z=B.z[0];S.lost=1;S.end=0;S.wave={x:z.x,y:z.y,t:0};S.fall={s:0,t:0};S.shake=1;S.slow=.5;for(const b of B.m[0]){b.c=1;b.wait=.1+hyp(b.x-z.x,b.y-z.y)/60;b.flip=1;B.m[1].push(b)}B.m[0]=[];home(B.m[1],B.z[0]);D.n++;D.ls++;save();call('lose')}
 
 function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.vid-dt*2.4);
- if(B.over){S.end+=dt;S.wave.t+=dt;S.fall.t+=dt;for(const s of[0,1])for(const b of B.m[s])if(b.wait>0)b.wait-=dt;
+ if(B.over){S.end+=dt;S.nk0=S.nk1=S.hand=null;S.wave.t+=dt;S.fall.t+=dt;for(const s of[0,1])for(const b of B.m[s])if(b.wait>0)b.wait-=dt;for(const v of B.sela){const o=S.won?0:1;if(v.on&&v.o!==o&&hyp(v.x-S.wave.x,v.y-S.wave.y)<S.wave.t*70){v.o=o;v.k0=1}}
   if(S.gift&&S.end>1.25){if(!S.neww){S.neww=S.gift;S.own.push(S.gift);S.newt=0}const o=S.newt;S.newt+=dt;if(o<.45&&S.newt>=.45){S.shake=.5;ins('bu',48,.7);[62,69,74].forEach((n,i)=>ins('lu',n,.35,.05+i*.05,.8));V.puff(W/2,B.H-5,0,14,1.4)}}
   if(S.end>(S.gift?2.1:1.5)){S.btn=S.btn||{k:0};S.btn.k=Math.min(1,S.btn.k+dt*2.6)}return}
  let r=1;if(S.stop>0){S.stop-=dt;r=.04}else if(S.slow>0){S.slow-=dt;r=.45}
  // перша нагода відрізати: час тягнеться, рука показує рух поперек язика
  if(S.first&&!D.k&&B.live){const n=B.neck[1];if(S.teach===undefined&&n&&n.n>=9&&n.d<8.5&&n.area>70)S.teach=7;if(S.teach>0){S.teach-=dt;if(n&&n.d<9.5){r=Math.min(r,.22);if(!B.inp[0].on){const u=(S.t*.75)%1,k=cl((u-.15)/.6,0,1),l=n.d||1,ux=(n.bx-n.ax)/l,uy=(n.by-n.ay)/l;S.hand={x:n.ax-ux*2+(n.bx-n.ax+ux*4)*k,y:n.ay-uy*2+(n.by-n.ay+uy*4)*k,al:cl(Math.min(u/.12,(1-u)/.12),0,1),dn:u>.1&&u<.85}}else S.hand=null}else S.hand=null}else if(S.demo<0)S.hand=null}
+ if(S.dot>0){S.dot-=dt*r;if(S.dot<=0||D.k!==S.k0){S.dot=0;if(pid===null)B.inp[0].on=false}}
  if(S.demo>=0)demo(dt);
  const n=dt>.022?2:1,q=dt*r/n;for(let i=0;i<n;i++){if(B.live)U.step(q);B.step(q);S.bt+=B.live?q:0}
  S.ni=(S.ni||0)+1;if(S.ni%6===0&&B.live)B.necks();neckView('nk1',1,dt);neckView('nk0',0,dt);
@@ -61,7 +66,7 @@ function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.
 
 let last=0,sl=0,fr=0,busy=0;function loop(t){requestAnimationFrame(loop);const n=(t-last)/1000||.016;last=t;const a=performance.now();step(cl(n,.001,.045));V.frame(B,S,cl(n,.001,.045));call('tick');
  // ?m показує, скільки мілісекунд їсть кадр; ?x=6 удає вшестеро слабший процесор
- let ms=performance.now()-a;if(G.SLOW>1){const e=a+ms*G.SLOW;while(performance.now()<e);}busy=busy*.95+ms*.05;if(G.MET){const x=cv.getContext('2d');x.setTransform(V.V.d,0,0,V.V.d,0,0);x.fillStyle='#000';x.fillRect(4,4,150,20);x.fillStyle='#fff';x.font='13px monospace';x.textAlign='left';x.textBaseline='top';x.fillText(busy.toFixed(1)+'ms '+(1/(fr||.016)).toFixed(0)+'fps d'+V.V.d,8,8)}
+ let ms=performance.now()-a;if(G.SLOW>1){const e=a+ms*G.SLOW;while(performance.now()<e);}busy=busy*.95+ms*.05;if(G.MET){const x=cv.getContext('2d');x.setTransform(V.V.d,0,0,V.V.d,0,0);x.fillStyle='#000';x.fillRect(4,4,150,20);x.fillStyle='#fff';x.font='13px monospace';x.textAlign='left';x.textBaseline='top';x.fillText(busy.toFixed(1)+'ms '+(1/(fr||.016)).toFixed(0)+'fps d'+V.V.d+' '+(G.ERR||''),8,8)}
  fr=fr*.95+n*.05;if(n>.026)sl++;else sl=Math.max(0,sl-.7);if(sl>50&&dq>1){sl=0;dq=Math.max(1,dq-.5);V.size(innerWidth,innerHeight,dq,B.H)}}
 G.boot=(c,img)=>{cv=c;load();V.init(c,img);start();for(const[k,f]of[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up]])c.addEventListener(k,f,{passive:false});
  addEventListener('resize',()=>{const w=innerWidth,h=innerHeight;if(B.live&&!B.over||Math.abs(V.lenFor(w,h)-B.H)<4)fit();else start()});document.addEventListener('visibilitychange',()=>{if(document.hidden){call('sleep');last=performance.now()}else call('wake',1)});document.addEventListener('contextmenu',e=>e.preventDefault());requestAnimationFrame(loop)};
