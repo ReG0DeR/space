@@ -152,7 +152,7 @@ class Bii{
   if(dt)this.flow(dt);
   // 4. звідки люди: із замку і з кожної хатки під твоїм кольором, по одному, на очах
   const live=this.live&&!this.over;
-  for(const v of this.sela){const q=this.val(v.x,v.y),o=q>.35?0:q<-.35?1:v.o;if(o!==v.o){const bulo=v.o;v.o=o;if(this.easy&&bulo===0)v.hz=v.hot;/* перший бій: відібрали хатку, але наповнювати її наново не доведеться */if(this.nk)v.hot=this.easy&&o===0?v.hz||0:0;else if(!(v.bi>0))v.hot=this.easy?v.hz||0:1;this.ev.push({k:'selo',v,s:o,bulo})}// щойно взята готова одразу, якщо не била хвилину тому з іншого боку
+  for(const v of this.sela){const q=this.val(v.x,v.y),o=q>.35?0:q<-.35?1:v.o<0&&this.nk&&live?this.nichyia(v,dt):v.o;if(o!==v.o){const bulo=v.o;v.o=o;if(this.easy&&bulo===0)v.hz=v.hot;/* перший бій: відібрали хатку, але наповнювати її наново не доведеться */if(this.nk)v.hot=this.easy&&o===0?v.hz||0:0;else if(!(v.bi>0))v.hot=this.easy?v.hz||0:1;this.ev.push({k:'selo',v,s:o,bulo})}// щойно взята готова одразу, якщо не била хвилину тому з іншого боку
    if(live){v.bi=Math.max(0,(v.bi||0)-dt);if(this.easy&&v.o===1)v.hot=0;else if(v.o>=0&&v.hot<1){v.hot=Math.min(1,v.hot+dt/(T[ZAR[v.k]]*(this.easy?.24:1)/this.syla(v.o,v.k)));if(v.hot>=1)this.ev.push({k:'hotova',v,s:v.o})}}}
   if(live)this.zaryad(dt);
   if(this.pryk.length)this.prykoly(dt,live);
@@ -181,6 +181,7 @@ class Bii{
  // один упав: на його місце виходить інший із замку
  vpav(e,b){const i=this.m[e].indexOf(b);if(i<0)return;this.m[e].splice(i,1);const z=this.z[e];if(z.n>0){z.n=Math.max(0,z.n-1);z.q++}this.ev.push({k:'vbyto',s:e,x:b.px,y:b.py,kd:b.kd})}
  // --- приколи ---
+ nichyia(v,dt){let m=0;for(const s of[0,1])for(const b of this.m[s])if(!b.run&&hyp(b.px-v.x,b.py-v.y)<5)m+=s?-1:1;const l=m>=2?1:m<=-2?-1:0;v.nc=l&&(v.nc||0)*l>=0?(v.nc||0)+l*dt:0;return v.nc>=1?0:v.nc<=-1?1:-1}
  syla(s,k){return(1+.12*(Math.min(4,this.riv[s][k]||1)-1))*this.hz[s]}
  // хто справді тисне на лінію, у того б'є найближча готова споруда. Дотик, розріз чи відступ її не чіпають
  zaryad(dt){for(const s of[0,1]){if(this.nk)continue;const q=this.inp[s],F=this.foc[s];q.zp=Math.max(0,(q.zp||0)-dt);const ok=q.on&&F&&F.go>.3&&F.pull<.1&&q.p>.6&&!this.rk[s]&&!q.cut;q.zt=ok?(q.zt||0)+dt:0;if(q.zt<T.zarP||q.zp>0)continue;
