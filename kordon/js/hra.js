@@ -14,10 +14,12 @@ V.V.onflip=()=>{const n=S.t;if(n-flT>.05){flT=n;Z.flip()}};
 
 // J: бій, який замовила мапа. start({...}) починає його, start() повторює, start(null) вертає звичайний бій. Див. VHID.md
 let J=null;
-// голова сусіда: дві перемоги поспіль, і він уже думає швидше, п'ять, і ще; програв, і наступний на щабель простіший. Людей не додаю
-const holova=k=>Math.max(0,Math.min(2,(k===undefined?1:k)+(D.ws>=5?2:D.ws>=2?1:0)-(D.ls?1:0)));
+// хатки біля замку: узяв другу кузню, списники йдуть частіше. У дужчого сусіда хатки теж старші
+const riven=J=>{const n=Math.max(1,Math.min(4,1+(J.lv||0)*.5)),r={};for(const k of J.jogo||[])r[k]=n;return r};
+// голова сусіда: виграв з повним замком двічі поспіль, і він уже думає швидше, чотири рази, і ще; виграв ледь-ледь, нічого не міняється; програв, і наступний на щабель простіший. Людей не додаю
+const holova=k=>Math.max(0,Math.min(2,(k===undefined?1:k)+(D.ws>=8?2:D.ws>=4?1:0)-(D.ls?1:0)));
 function start(o){if(o!==undefined)J=o;const w=innerWidth,h=innerHeight,H=V.lenFor(w,h),first=!D.n&&!(J&&J.lv>=0),own=J&&J.my||D.own;const lv=J&&J.lv!==undefined?J.lv:first?-1:Math.max(-.6,Math.min(6,(D.w-1.5)*.5)-Math.min(3,D.ls)*.5);
- const l3=J&&J.zamok!==undefined?J.zamok:Math.min(3,D.w),dx=6.9+l3*1.15;B=G.B=new G.Bii({H,op:w>h?[[-7.2-l3*.35,0],[8.6+l3*.2,0],[-6.6-l3*.3,-8]]:[[-dx,-.6],[dx,-.6],[-dx,5]],op2:w>h?[[-7.2,0],[8.6,0],[-6.6,7.5]]:0,easy:first,own,own2:J&&J.jogo,n:J&&J.liudy,kinds:J&&J.hatky,mis:J&&J.mis||G.MISC||'zyma',hard:J&&J.vd?0:Math.max(0,Math.round(lv)),seed:J&&J.seed||G.SEED||0});B.kl=J&&J.kl||[1,1];const nr=J&&J.vd&&G.NOROV&&G.NOROV[J.vd];U=nr?new G.Bot(B,1,nr.P,holova(J.sk)):new G.Susid(B,1,lv);V.clear();V.plan(B);
+ const l3=J&&J.zamok!==undefined?J.zamok:Math.min(3,D.w),dx=6.9+l3*1.15;B=G.B=new G.Bii({H,op:w>h?[[-7.2-l3*.35,0],[8.6+l3*.2,0],[-6.6-l3*.3,-8]]:[[-dx,-.6],[dx,-.6],[-dx,5]],op2:w>h?[[-7.2,0],[8.6,0],[-6.6,7.5]]:0,easy:first,own,own2:J&&J.jogo,riv:J&&J.rivni?[J.rivni,riven(J)]:0,n:J&&J.liudy,kinds:J&&J.hatky,mis:J&&J.mis||G.MISC||'zyma',hard:J&&J.vd?0:Math.max(0,Math.round(lv)),seed:J&&J.seed||G.SEED||0});B.kl=J&&J.kl||[1,1];const nr=J&&J.vd&&G.NOROV&&G.NOROV[J.vd];U=nr?new G.Bot(B,1,nr.P,holova(J.sk)):new G.Susid(B,1,lv);V.clear();V.plan(B);
  S={t:0,bt:0,rate:1,snd:D.snd,lvl:l3,own:own.slice(),nozh:D.k<3,first,rv:0,hand:null,nk0:null,nk1:null,word:null,shake:0,vid:first?0:.6,stop:0,sr:sa('r'),st:sa('t')};
  S.ur=G.Uroky&&!(J&&J.bezUrokiv)?new G.Uroky(D.l|(D.k>=4?1:0),D.n,l=>{D.l=l;save()}):null;fit();B.live=!first;S.demo=first?0:-1;P.P={L:{u:[]},id:1001+5*(D.n%5),st:{}};P.Scr={at:'play'}}
 const sa=k=>{try{return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'+k))||0}catch(e){return 0}};
@@ -53,7 +55,7 @@ function events(){for(const e of B.ev){
 // по бою всі біжать до замку й стрибають довкола
 function home(M,z){M.forEach((b,i)=>{const k=i%2,n=Math.ceil(M.length/2),a=((i>>1)/n+k*.5/n)*Math.PI*2,r=k?10.2:8.6;b.hm=[cl(z.x+Math.cos(a)*r*1.05,1,W-1),cl(z.y+Math.sin(a)*r*.86,1,B.H-.8)];b.wait=Math.max(b.wait||0,.55+Math.random()*.5);b.run=0})}
 const take=s=>{for(const b of B.dom||[]){b.c=s;delete b.flip;B.m[s].push(b)}B.dom=null};
-function win(){const z=B.z[1],c=B.sela.filter(v=>v.o===0&&!D.own.includes(v.k)).map(v=>v.k);S.won=1;S.end=0;S.word={s:'Перемога!',c:'#ffd23e',t:-.45};S.wave={x:z.x,y:z.y,t:0};S.fall={s:1,t:0};S.shake=1;S.slow=.5;for(const b of B.m[1]){b.c=0;b.wait=.1+hyp(b.x-z.x,b.y-z.y)/60;b.flip=1;B.m[0].push(b)}B.m[1]=[];take(0);home(B.m[0],B.z[0]);D.w++;D.n++;D.ls=0;D.ws++;if(c.length&&!J)S.gift=c[c.length-1];if(S.gift)D.own.push(S.gift);save();call('win')}
+function win(){const z=B.z[1],c=B.sela.filter(v=>v.o===0&&!D.own.includes(v.k)).map(v=>v.k);S.won=1;S.end=0;S.word={s:'Перемога!',c:'#ffd23e',t:-.45};S.wave={x:z.x,y:z.y,t:0};S.fall={s:1,t:0};S.shake=1;S.slow=.5;for(const b of B.m[1]){b.c=0;b.wait=.1+hyp(b.x-z.x,b.y-z.y)/60;b.flip=1;B.m[0].push(b)}B.m[1]=[];take(0);home(B.m[0],B.z[0]);D.w++;D.n++;D.ls=0;{const m=B.z[0].n/(J&&J.liudy?J.liudy[0]:130);D.ws+=m>=1.2?2:m>=1?1:0}if(c.length&&!J)S.gift=c[c.length-1];if(S.gift)D.own.push(S.gift);save();call('win')}
 function lose(){const z=B.z[0];S.lost=1;S.end=0;S.word={s:B.z[1].n<26?'Майже!':'Замок узяли',c:'#ff8f7a',t:-.45};S.wave={x:z.x,y:z.y,t:0};S.fall={s:0,t:0};S.shake=1;S.slow=.5;for(const b of B.m[0]){b.c=1;b.wait=.1+hyp(b.x-z.x,b.y-z.y)/60;b.flip=1;B.m[1].push(b)}B.m[0]=[];take(1);home(B.m[1],B.z[0]);D.n++;D.ls++;D.ws=0;save();call('lose')}
 
 function step(dt){S.t+=dt;S.shake=Math.max(0,S.shake-dt*2.6);S.vid=Math.max(0,S.vid-dt*2.4);
