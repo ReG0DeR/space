@@ -67,7 +67,7 @@ function rozmir(){const{W,H,u,land,sa}=E.v(),p=8*u;if(land){const s=Math.round(M
  const ih=76*u,s=Math.round(Math.min(W-8-2*p,H-sa.t-sa.b-ih-3*p-16)),l=(W-s-2*p)/2,h=s+ih+3*p,t=sa.t+(H-sa.t-sa.b-h)/2;return{x:l+p,y:t+p,s,p,X:l,Y:t,W:s+2*p,H:h,ix:l+p,iy:t+s+2*p,iw:s,ih}}
 function pekty(s,d){const u=E.v().u,q={...V.v},X=a=>(a-q.cx)*q.k+s/2,Y=b=>(b-q.cy)*q.k+s/2,h=s/2/q.k,t=q.k*8;if(V.pic)V.pic.width=1;const c=V.pic=mk(s*d,s*d),x=c.getContext('2d');V.q=q;x.scale(d,d);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  // чужа земля: одна точка на пляму й розтягнуто, тож краї сходяться м'яко
- {const N=cl(Math.round(s/2.8),90,150),z=mk(N,N),y=z.getContext('2d'),e=s/N;for(let j=0;j<N;j++)for(let i=0;i<N;i++){y.fillStyle=E.kr(D.krai(q.cx+((i+.5)/N-.5)*s/q.k,q.cy+((j+.5)/N-.5)*s/q.k));y.fillRect(i,j,1,1)}x.drawImage(z,0,0,N,N,-e,-e,s+2*e,s+2*e);z.width=1}
+ {const N=cl(Math.round(s/2.8),90,150),z=mk(N,N),y=z.getContext('2d'),e=s/N;const I=y.createImageData(N,N),C={};for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k+=4){const n=D.krai(q.cx+((i+.5)/N-.5)*s/q.k,q.cy+((j+.5)/N-.5)*s/q.k),c=C[n]||(C[n]=[1,3,5].map(e=>parseInt(E.kr(n).slice(e,e+2),16)));I.data[k]=c[0];I.data[k+1]=c[1];I.data[k+2]=c[2];I.data[k+3]=255}y.putImageData(I,0,0);x.imageSmoothingQuality='medium';x.drawImage(z,0,0,N,N,0,0,s,s);x.imageSmoothingQuality='high';z.width=1}
  x.beginPath();for(const o of L){let a=1e9,b=1e9,f=0;for(let i=0;i<o.n;i++){const p=X(o.x[i]),r=Y(o.y[i]);if(hyp(p-a,r-b)<1.4)continue;a=p;b=r;f++?x.lineTo(p,r):x.moveTo(p,r)}x.closePath()}x.fillStyle=E.zem();x.fill('evenodd');x.lineJoin='round';x.lineWidth=4*u;x.strokeStyle='#33233f';x.stroke();x.lineWidth=2.2*u;x.strokeStyle=E.kol();x.stroke();
  // замки тими самими малюнками: свої й ті, з ким межую, на повну, далекі бліді
  const S=D.inBox(q.cx-h-4,q.cy-h-4,q.cx+h+4,q.cy+h+4).sort((a,b)=>a.y-b.y),e=q.k*(t<34?1.75:t<60?1.45:1.15),me=D.me();
@@ -83,13 +83,13 @@ function pekty(s,d){const u=E.v().u,q={...V.v},X=a=>(a-q.cx)*q.k+s/2,Y=b=>(b-q.c
  const nx=E.nxt(),g=G.Dyva&&G.Dyva.goal();if(nx){const o=D.get(nx),R=cl(t*.17,7*u,12*u),a=X(o.x),b=Y(o.y)-t*.42-R*.4;x.beginPath();x.moveTo(a-R,b-R*.85);x.lineTo(a+R,b-R*.85);x.lineTo(a,b+R*.85);x.closePath();x.lineWidth=5*u;x.strokeStyle='#33233f';x.stroke();x.fillStyle='#ffcb30';x.fill()}
  if(g){const it=g.it,R=13*u,a=cl(X(g.s.x),R+3,s-R-3),b=cl(Y(g.s.y)-t*.36,R+3,s-R-3);x.beginPath();x.arc(a,b,R,0,TAU);x.lineWidth=4*u;x.strokeStyle='#33233f';x.stroke();x.fillStyle='#fffaf0';x.fill();G.Dyva.icon(x,it.k,a,b,R*1.65)}}
 function velyka(dt,K){const{W,H,d,u,land,cam}=E.v(),x=E.x();if(W!==V.W||H!==V.H){zakryty();return false}const R=rozmir(),s=R.s;
- if(!V.bg){const c=V.bg=mk(W/2,H/2),q=c.getContext('2d');q.drawImage(E.cv(),0,0,W/2,H/2);q.fillStyle='rgba(30,24,48,.62)';q.fillRect(0,0,W,H);const z=kadr(s);V.b={cx:z.cx,cy:z.cy,k:z.k};V.v={...V.b};V.z=1}
+ if(!V.bg){const c=V.bg=mk(W/2,H/2),q=c.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(E.cv(),0,0,W/2,H/2);q.fillStyle='rgba(30,24,48,.62)';q.fillRect(0,0,W,H);const z=kadr(s);V.b={cx:z.cx,cy:z.cy,k:z.k};V.v={...V.b};V.z=1}
  if(!V.q||!VP.size&&(V.st+=dt)>.12&&(V.v.k!==V.q.k||V.v.cx!==V.q.cx||V.v.cy!==V.q.cy))pekty(s,d);
  V.t+=dt;V.k=E.calm()?1:Math.min(1,V.k+Math.min(dt,.034)*5);const e=1-Math.pow(1-V.k,3),v=V.v,q=V.q,X=a=>(a-v.cx)*v.k+s/2+R.x,Y=b=>(b-v.cy)*v.k+s/2+R.y;
- x.drawImage(V.bg,0,0,W,H);x.save();if(e<1){const b=box(),k=b.s/s+(1-b.s/s)*e;x.translate(b.x*(1-e)+R.x*e,b.y*(1-e)+R.y*e);x.scale(k,k);x.translate(-R.x,-R.y)}
+ x.save();x.imageSmoothingEnabled=true;x.drawImage(V.bg,0,0,W,H);if(e<1){const b=box(),k=b.s/s+(1-b.s/s)*e;x.translate(b.x*(1-e)+R.x*e,b.y*(1-e)+R.y*e);x.scale(k,k);x.translate(-R.x,-R.y)}
  const rr=(a,c,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,c,w,h,r):x.rect(a,c,w,h)};rr(R.X,R.Y+4*u,R.W,R.H,20*u);x.fillStyle='#d9c39a';x.fill();rr(R.X,R.Y,R.W,R.H,20*u);x.fillStyle='#fff4dc';x.fill();
  x.save();rr(R.x,R.y,s,s,13*u);x.clip();{const k=v.k/q.k,z=s*k;x.fillStyle='#d9c39a';x.fillRect(R.x,R.y,s,s);x.drawImage(V.pic,X(q.cx)-z/2,Y(q.cy)-z/2,z,z)}
- const S=V.id&&D.get(V.id);if(S&&!S.hole){const r=cl(v.k*3.1,13*u,40*u),m=E.calm()?0:Math.sin(V.t*5)*1.5*u;x.beginPath();x.ellipse(X(S.x),Y(S.y+.3),r+m,(r+m)*.8,0,0,TAU);x.lineWidth=5*u;x.strokeStyle='#33233f';x.stroke();x.lineWidth=2.6*u;x.strokeStyle='#fff';x.stroke()}
+ const S=V.id&&D.get(V.id);if(S&&!S.hole){const r=cl(v.k*3.1,13*u,40*u)*(S.me?1.55:1),m=E.calm()?0:Math.sin(V.t*5)*1.5*u;x.beginPath();x.ellipse(X(S.x),Y(S.y+.3),r+m,(r+m)*.8,0,0,TAU);x.lineWidth=5*u;x.strokeStyle='#33233f';x.stroke();x.lineWidth=2.6*u;x.strokeStyle='#fff';x.stroke()}
  napady(x,X,Y,u*1.35);ramka(x,v,R.x,R.y,s,V.x,V.y,W/Math.max(cam.c,1),H/Math.max(cam.c,1),u*1.2);x.restore();
  // хто це
  const T=(t,a,b,z,o)=>K.text(t,a,b,z,{c:'#33233f',al:'left',...o}),n=zhyvi()[0],l=R.ix+6*u,w=R.iw-12*u,my=S&&D.own(S);let nm='',o1='',ic=0;

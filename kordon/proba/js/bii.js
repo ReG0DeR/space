@@ -67,13 +67,13 @@ class Bii{
   const pt=e=>{if(e<N){const x=e%W,y=e/W|0,k=f[e]/(f[e]-f[e+1]);return[x+.5+k,y+.5]}e-=N;const x=e%W,y=e/W|0,k=f[e]/(f[e]-f[e+W]);return[x+.5,y+.5+k]};
   const cs=[],go=(e,op)=>{const xs=[],ys=[];const e0=e;let p=-1;while(e>=0&&st[e]===s){st[e]=-s;const q=pt(e);xs.push(q[0]);ys.push(q[1]);const a=nb[e*2],b=nb[e*2+1],n=a!==p&&a>=0&&st[a]===s?a:b>=0&&st[b]===s?b:-1;p=e;e=n}
    // клітинка кожного боку біля першої точки: чия земля поруч
-   const k=e0<N?[e0,e0+1]:[e0-N,e0-N+W];cs.push({x:xs,y:ys,op,a:f[k[0]]>0?k[0]:k[1],b:f[k[0]]>0?k[1]:k[0]})};
+   const k=e0<N?[e0,e0+1]:[e0-N,e0-N+W];const ca=f[k[0]]>0?k[0]:k[1];/* куди йде лінія, видно з двох клітинок обабіч першої точки: нахил на крутому краї вирви зрідка бреше, і земля вивертається */cs.push({x:xs,y:ys,op,a:ca,b:f[k[0]]>0?k[1]:k[0],o:xs.length>1?(xs[1]-xs[0])*((ca/W|0)+.5-ys[0])-(ys[1]-ys[0])*(ca%W+.5-xs[0]):0})};
   for(const e of E)if(st[e]===s&&nb[e*2+1]<0)go(e,true);for(const e of E)if(st[e]===s)go(e,false);
   // відкриті кінці дотягуємо до краю поля
   for(const c of cs){if(c.op){for(const j of[0,1]){const n=c.x.length,i=j?n-1:0,x=c.x[i],y=c.y[i];let X=x,Y=y;if(x<.6)X=0;else if(x>W-.6)X=W;else if(y<.6)Y=0;else if(y>H-.6)Y=H;if(X!==x||Y!==y){if(j){c.x.push(X);c.y.push(Y)}else{c.x.unshift(X);c.y.unshift(Y)}}}}
    else{c.x.push(c.x[0]);c.y.push(c.y[0])}
    // моя земля завжди праворуч по ходу: зліва направо, коли я внизу
-   const n=c.x.length,q=Math.min(n-2,n>>1);if(q>=0){const dx=c.x[q+1]-c.x[q],dy=c.y[q+1]-c.y[q],mx=(c.x[q]+c.x[q+1])/2,my=(c.y[q]+c.y[q+1])/2,g=this.grad(mx,my);if(-dy*g[0]+dx*g[1]<0){c.x.reverse();c.y.reverse()}}
+   const n=c.x.length,q=Math.min(n-2,n>>1);if(q>=0){const dx=c.x[q+1]-c.x[q],dy=c.y[q+1]-c.y[q],mx=(c.x[q]+c.x[q+1])/2,my=(c.y[q]+c.y[q+1])/2,g=this.grad(mx,my);if(c.o<0){c.x.reverse();c.y.reverse()}}
    const s=c.s=new Float32Array(n);for(let i=1;i<n;i++)s[i]=s[i-1]+hyp(c.x[i]-c.x[i-1],c.y[i]-c.y[i-1]);c.len=s[n-1]||.01}
   this.cs=cs;if(!cs.length)return;if(cs.length===1){this.L=cs[0];return}
   this.split()}

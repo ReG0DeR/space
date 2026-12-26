@@ -68,7 +68,7 @@ function objs(ix,iy){// дерева, кущі, каміння: від місц�
    if(k>.55&&e<.86){const p=D.vn(a*.09,b*.09,66)>.5;R.push({a,b,k:'t',t:p?w<.8?0:1:w<.45?1:w<.85?2:3,s:z})}else if(e<.05)R.push({a,b,k:'t',t:w*4|0,s:z});else if(e<.09)R.push({a,b,k:'ku',s:z});else if(e<.115)R.push({a,b,k:'ka',s:z*.9});else if(e<.121)R.push({a,b,k:'o',t:w<.5?0:1,s:z})}
  for(const s of L)if(s.hole==='hora')R.push({a:s.x,b:s.y+.7,k:'h',s:1});R.L=L;return R.sort((p,q)=>p.b-q.b)}
 const TW=6.2;// скільки клітинок у плитці землі
-function fill(q,t,x0,y0,k){const i=tile[t.g];if(!i){q.fillStyle=t.b;q.fillRect(x0-1,y0-1,CH+2,CH+2);return}for(let b=Math.floor((y0-.1)/TW);b*TW<y0+CH+.2;b++)for(let a=Math.floor((x0-.1)/TW);a*TW<x0+CH+.2;a++)q.drawImage(i,a*TW,b*TW,TW+.02,TW+.02);if(t!==LITO&&t.g===LITO.g){q.fillStyle=G.Zemlia.TIN;q.fillRect(x0-1,y0-1,CH+2,CH+2)}}
+function fill(q,t,x0,y0,k){const i=tile[t.g];if(!i){q.fillStyle=t.b;q.fillRect(x0-1,y0-1,CH+2,CH+2);return}for(let b=Math.floor((y0-.1)/TW);b*TW<y0+CH+.2;b++)for(let a=Math.floor((x0-.1)/TW);a*TW<x0+CH+.2;a++)q.drawImage(i,a*TW,b*TW,TW+.02,TW+.02);if(t===LITO?t.ton:t.g===LITO.g&&!LITO.ton){q.fillStyle=t===LITO?t.ton:G.Zemlia.TIN;q.fillRect(x0-1,y0-1,CH+2,CH+2)}}
 const pole=()=>{const a=(x,y)=>val(g,g.f,x,y),w=mv.wave;return w?[a,w.f0]:[a]},zrub=o=>G.Mezha.pidpys(o.O,pole());
 function bake(ix,iy,w,c0,oo){const px=Math.ceil(CH*c0*d),c=mk(px+2,px+2),q=c.getContext('2d'),k=px/CH,x0=ix*CH,y0=iy*CH;q.setTransform(k,0,0,k,-x0*k,-y0*k);const O=oo&&oo.O||objs(ix,iy),L=O.L;let Zr=null;if(G.Mezha&&oo){oo.O=O;if(oo.z===undefined)oo.z=zrub(oo);Zr=new Set(oo.z.split(',').map(e=>e===''?-1:+e))}const T=(a,b)=>w?KR[D.krai(a,b)]:LITO;
  // які краї сходяться в цьому шматку; де їх кілька, другий лягає м'якими плямами поверх першого

@@ -1,5 +1,5 @@
 // ЗРОБЛЕНО zibraty-pravyla.mjs із js/bii.js. Руками не правити: сервер і сторінка мусять мати той самий файл.
-(function(G){'use strict';const R=G.KP={ver:'39f8b251'};
+(function(G){'use strict';const R=G.KP={ver:'fbfbdcbf'};
 // математика, однакова до останнього знака в Chrome, Safari й на сервері
 const sq=x=>x*x,ET=new Float64Array(2050);{let s=1;for(let n=14;n>0;n--)s=1-s/(64*n);ET[0]=1;for(let i=1;i<2050;i++)ET[i]=ET[i-1]*s}
 const dexp=x=>{if(x>0)return 1/dexp(-x);x*=-64;if(x>=2048)return 0;const i=x|0;return ET[i]+(ET[i+1]-ET[i])*(x-i)},dtanh=x=>{const e=dexp(-2*Math.abs(x)),r=(1-e)/(1+e);return x<0?-r:r};
@@ -193,7 +193,7 @@ class Bii{
    let v=null,m=1e9;for(const h of this.sela)if(h.o===s&&h.hot>=1){const d=hyp(h.x-F.x,h.y-F.y);if(d<m){m=d;v=h}}if(!v)continue;q.zp=T.zarM;v.hot=0;v.bi=5;const P=this.syla(s,v.k),o={k:v.k,s,v,x:v.x,y:v.y,t:0,n:0};
    if(v.k==='koni')Object.assign(o,{st:0,d:0,dx:0,dy:s?1:-1,D:T.klD*P,r:T.klR});else if(v.k==='hata')Object.assign(o,{z:0,r:T.strR,L:[]});else Object.assign(o,{a:0,b:0,T:0,r:T.harR*Math.sqrt(P)});this.pryk.push(o);this.ev.push({k:'pryk',s,kd:v.k,v})}}
  // точка на лінії під пальцем і куди він тисне
- cil(s,o){const F=this.foc[s];if(F&&(this.inp[s].on||!o.c)){const k=s?1:-1,l=hyp(F.ax-F.x,F.ay-F.y);let x=l>.1?(F.ax-F.x)/l:0,y=l>.1?(F.ay-F.y)/l:k;y+=k*.7;const m=hyp(x,y)||1;return o.c=[F.x,F.y,x/m,y/m]}return o.c||[o.x,o.y,0,s?1:-1]}
+ cil(s,o){const F=this.foc[s];if(F&&(this.inp[s].on||!o.c)){const k=s?1:-1,l=hyp(F.ax-F.x,F.ay-F.y);let x=l>.1?(F.ax-F.x)/l:0,y=l>.1?(F.ay-F.y)/l:k;y+=k*.7;const m=hyp(x,y)||1;return o.c=[F.x,F.y,x/m,y/m,clamp(l*.55,2.4,4.4)]}return o.c||[o.x,o.y,0,s?1:-1,2.6]}
  // людину підкинуло: летить і гепається, далі біжить назад на лінію
  kyd(b,x,y,T0){b.x0=b.px;b.y0=b.py;b.x=b.px=clamp(x,1,W-1);b.y=b.py=clamp(y,1.5,this.H-1.5);b.run=1;b.wait=b.pol=b.polT=T0;b.nk=0}
  // земля в крузі одразу стає моєю
@@ -208,10 +208,10 @@ class Bii{
      if(c.d>=c.D||hyp(c.x-z.x,c.y-z.y)<T.shR+1||c.x<2.5||c.x>W-2.5||!live){c.st=3;c.t=0}}
     else if(c.t>=.8)c.end=1;continue}
    if(c.k==='hata'){// лучники: кілька залпів, кожен падає туди, де палець тоді
-    if(c.z<T.strN&&c.t>=.15+c.z*.45){c.z++;const q=this.cil(s,c),a=clamp(q[0]+q[2]*2.6,1,W-1),b=q[1]+q[3]*2.6;c.a=a;c.b=b;c.L.push({a,b,t:0,T:.45+hyp(a-c.x,b-c.y)/70});this.ev.push({k:'zalp',s,v:c.v,a,b})}
+    if(c.z<T.strN&&c.t>=.15+c.z*.45){c.z++;const q=this.cil(s,c),a=clamp(q[0]+q[2]*q[4],1,W-1),b=q[1]+q[3]*q[4];c.a=a;c.b=b;c.L.push({a,b,t:0,T:.45+hyp(a-c.x,b-c.y)/70});this.ev.push({k:'zalp',s,v:c.v,a,b})}
     for(const o of c.L){o.t+=dt;if(o.t<o.T||o.end)continue;o.end=1;let n=0;for(const m of this.m[e].slice())if(!m.run&&hyp(m.px-o.a,m.py-o.b)<c.r){n++;if(n===1){this.vpav(e,m);continue}this.kyd(m,m.px+(this.R()-.5)*2,m.py+(e?-1:1)*(1.5+this.R()*2),T.strL+this.R()*.7);m.lez=1}this.ev.push({k:'strily',s,a:o.a,b:o.b,x:o.a,y:o.b,r:c.r,n})}
     c.L=c.L.filter(o=>!o.end);if(c.z>=T.strN&&!c.L.length)c.end=1;continue}
-   if(!c.T){if(c.t<.22)continue;const q=this.cil(s,c);c.a=clamp(q[0]+q[2]*2.8,2,W-2);c.b=clamp(q[1]+q[3]*2.8,T.castle+c.r+2,this.H-T.castle-c.r-2);c.t=0;c.T=.4+hyp(c.a-c.v.x,c.b-c.v.y)/60;this.ev.push({k:'postril',s,v:c.v,a:c.a,b:c.b})}
+   if(!c.T){if(c.t<.22)continue;const q=this.cil(s,c);c.a=clamp(q[0]+q[2]*q[4],2,W-2);c.b=clamp(q[1]+q[3]*q[4],T.castle+c.r+2,this.H-T.castle-c.r-2);c.t=0;c.T=.4+hyp(c.a-c.v.x,c.b-c.v.y)/60;this.ev.push({k:'postril',s,v:c.v,a:c.a,b:c.b})}
    else if(c.t>=c.T){c.end=1;this.vyrv(s,c.a,c.b,c.r);let n=0;for(const m of this.m[e].slice())if(!m.run){const X=m.px-c.a,Y=m.py-c.b,d=hyp(X,Y)||1;if(d<c.r+1){n++;if(n<=T.harV){this.vpav(e,m);continue}const u=c.r+1.5+this.R()*4;this.kyd(m,c.a+X/d*u,c.b+Y/d*u,.75+this.R()*.35)}}this.ev.push({k:'vybuh',s,x:c.a,y:c.b,a:c.a,b:c.b,r:c.r,n})}}
   this.pryk=this.pryk.filter(c=>!c.end)}
  born(s,x,y,w,kd=0,v=null){this.m[s].push({uid:this.uid=(this.uid|0)+1,from:v,kd,x,y,px:x,py:y,u:0,run:1,wait:w,id:this.m[s].length+(this.t*10|0),t:0,c:s,nw:1})}

@@ -10,7 +10,7 @@ const ZEM=[
  {id:'lito',nm:'Літо',za:'',mis:'',g:'g_lito',tr:['jas','jbs','dvs','dus','jas','kus','jbs','kas']},
  {id:'vesna',nm:'Вишневий сад',za:'kolek',mis:'',g:'g_lito',sh:1,tr:['@vy1','@vy2','@vy3','@vy1','dus','@tiu','@vy2','@tiu'],mapa:{tr:['@vy1','dus','@vy2','@vy3'],ku:'@tiu'}},
  {id:'zyma',nm:'Зима',za:'kup',mis:'zyma',g:'g_zyma',tr:['jaw','jbw','jaw','dvw','jbw','kuw','duw','kaw']},
- {id:'osin',nm:'Осінь',za:'kup',mis:'osin',g:'g_osin',tr:['do','dp','dq','jas','dq','do','kas','dp']},
+ {id:'osin',nm:'Осінь',za:'kup',mis:'osin',g:'g_osin',ton:'rgba(238,186,38,.36)',mapa:{ton:'rgba(238,186,38,.36)',b:'#cfa24a'},tr:['do','dp','dq','jas','dq','do','kas','dp']},
  {id:'speka',nm:'Пустеля',za:'kup',mis:'speka',g:'g_speka',tr:['pa','kt','pa','kas','pa','kt','kas','pa']},
  {id:'novyi',nm:'Новий рік',za:'kup',mis:'zyma',g:'g_zyma',sh:1,tr:['@ny1','@ny2','jaw','@ny1','@dar','jbw','@ny2','@ny1'],mapa:{tr:['@ny1','jaw','@ny2','@ny1'],ku:'@dar',odd:['sn','@ny1']}}];
 // ---- замок разом із людьми. Полиця показує лише ті, для яких уже є картинки
