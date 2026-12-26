@@ -60,7 +60,7 @@ class Bii{
  split(){const f=this.f,H=this.H,N=this.N,lab=this.lab,cs=this.cs;lab.fill(0);let n=0;const size=[0],mine=[0],Q=this.q||(this.q=new Int32Array(N));
   for(let i=0;i<N;i++){if(lab[i])continue;const m=f[i]>0;n++;let a=0,b=0;Q[b++]=i;lab[i]=n;while(a<b){const c=Q[a++],x=c%W;if(x>0&&!lab[c-1]&&f[c-1]>0===m){lab[c-1]=n;Q[b++]=c-1}if(x<W-1&&!lab[c+1]&&f[c+1]>0===m){lab[c+1]=n;Q[b++]=c+1}if(c>=W&&!lab[c-W]&&f[c-W]>0===m){lab[c-W]=n;Q[b++]=c-W}if(c<N-W&&!lab[c+W]&&f[c+W]>0===m){lab[c+W]=n;Q[b++]=c+W}}size[n]=b;mine[n]=m}
   const ci=s=>(this.z[s].y|0)*W+(this.z[s].x|0),h=[lab[ci(0)],lab[ci(1)]];
-  if(f[ci(0)]<=0||f[ci(1)]>0){this.L=cs.reduce((a,b)=>b.len>a.len?b:a);return}
+  if(f[ci(0)]<=0||f[ci(1)]>0){if(!this.L)this.L=cs.reduce((a,b)=>b.len>a.len?b:a);return}
   let main=null;for(const c of cs)if(lab[c.a]===h[0]&&lab[c.b]===h[1]&&(!main||c.len>main.len))main=c;
   if(main)this.L=main;else if(!this.L)this.L=cs[0];
   const near=(b,L)=>{let q=1e9;for(let i=0;i<L.x.length;i++){const d=(L.x[i]-b.px)**2+(L.y[i]-b.py)**2;if(d<q)q=d}return q};
